@@ -60,9 +60,8 @@ internal fun LegalScreen() {
         contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { MenuPageTitle { Text("Лицензии и права", style = MaterialTheme.typography.headlineLarge) } }
         item { Text("Swypent · © 2026 RoyMatus", style = MaterialTheme.typography.titleMedium) }
-        item { Text("Логотип, значок, иллюстрация кубка, игровые звуки и музыкальные " +
-            "записи созданы для Swypent. Сведения о сторонних источниках " +
-            "приведены ниже.") }
+        item { Text("Логотип, значок и музыка меню созданы для Swypent. Иллюстрация кубка, " +
+            "звуки и игровые аранжировки перенесены из Swypetris. Источники и лицензии приведены ниже.") }
         sections.forEach { section ->
             item { Text(section.title, style = MaterialTheme.typography.titleLarge) }
             item { Text(section.introduction, style = MaterialTheme.typography.bodyMedium) }

@@ -6,7 +6,8 @@
       "items": [
         {
           "title": "Тема меню Swypent",
-          "credit": "Оригинальная синтезированная запись для Swypent."
+          "credit": "Оригинальная синтезированная запись для Swypent.",
+          "source": "https://github.com/RoyMatus/Swypent"
         },
         {
           "title": "Калинка",

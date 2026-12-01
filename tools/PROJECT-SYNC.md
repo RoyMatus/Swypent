@@ -6,14 +6,14 @@ also hide existing items through filters, or items may be archived.
 Inspect membership and view filters without changing anything:
 
 ```powershell
-./tools/Sync-IssueProject.ps1 -Inspect
+./tools/Sync-IssueProject.ps1 -ProjectNumber <number> -Inspect
 ```
 
 Preview and then repair missing or archived open issues:
 
 ```powershell
-./tools/Sync-IssueProject.ps1 -WhatIf
-./tools/Sync-IssueProject.ps1
+./tools/Sync-IssueProject.ps1 -ProjectNumber <number> -WhatIf
+./tools/Sync-IssueProject.ps1 -ProjectNumber <number>
 ```
 
 The script handles pagination, excludes pull requests, avoids duplicate items,

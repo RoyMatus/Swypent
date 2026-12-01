@@ -134,7 +134,7 @@ private fun StartingLevelSetting(model: GameViewModel) {
     val sliderInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         SettingsLabel("Начальный уровень: ${model.startingLevel}",
-            "Чем выше начальный уровень, тем быстрее падают фигуры. Применяется к новой игре.",
+            "Чем выше начальный уровень, тем быстрее движется змейка. Применяется к новой игре.",
             subtitleMaxLines = Int.MAX_VALUE)
         Slider(value = model.startingLevel.toFloat(),
             interactionSource = sliderInteraction,
