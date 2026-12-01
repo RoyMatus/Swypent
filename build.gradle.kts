@@ -12,7 +12,7 @@ sonar {
     properties {
         property("sonar.projectKey", "RoyMatus_Swypent")
         property("sonar.organization", providers.environmentVariable("SONAR_ORGANIZATION").orNull ?: "")
-        property("sonar.exclusions", "**/build/**,**/generated/**,**/*.png,**/*.ogg,**/*.wav")
+        property("sonar.exclusions", "**/build/**,**/generated/**,**/*.png,**/*.webp,**/*.ogg,**/*.wav")
     }
 }
 

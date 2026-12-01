@@ -43,7 +43,7 @@ Use a single risk-based plan per ticket. Reuse successful evidence only while it
 
 Provide the Swypent organization/project configuration and an analysis token to the local scanner through private local configuration/environment. Never print, commit or upload the token. A GitHub Actions secret cannot be read back to provision a local token. Keep automatic analysis disabled to avoid duplicate scans. App changes require a successful Quality Gate (`sonar.qualitygate.wait=true`); missing credentials, failed analysis or timeout block verification. Documentation-only changes need no Sonar scan.
 
-The dedicated Swypent gate retains new-code reliability/maintainability A, duplication at most 3%, and no High-or-higher new security issues. Medium/Low findings and hotspots require review. Coverage remains reported without a gate threshold; do not silently change these rules. The scanner excludes generated/build directories and PNG/OGG/WAV assets, includes Kotlin/Java sources and consumes complete debug JVM JaCoCo XML. Check imported coverage and analysis identity rather than equating scanner startup with success.
+The dedicated Swypent gate retains new-code reliability/maintainability A, duplication at most 3%, and no High-or-higher new security issues. Medium/Low findings and hotspots require review. Coverage remains reported without a gate threshold; do not silently change these rules. The scanner excludes generated/build directories and PNG/WebP/OGG/WAV assets, includes Kotlin/Java sources and consumes complete debug JVM JaCoCo XML. Check imported coverage and analysis identity rather than equating scanner startup with success.
 
 ## Local release and historical evidence
 

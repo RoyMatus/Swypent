@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -16,6 +17,9 @@ class SmokeTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun launchGamePauseAndContinue() {
+        compose.runOnIdle {
+            ViewModelProvider(compose.activity)[GameViewModel::class.java].navigation.finishLaunchIntro()
+        }
         compose.onNodeWithTag("newGame").performClick()
         compose.onNodeWithTag("snakeBoard").assertIsDisplayed()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
