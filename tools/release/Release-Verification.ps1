@@ -5,7 +5,7 @@ function Get-ReleaseGradleOptions {
 
 function Get-ReleaseCertificateDigest {
     param([string[]]$Output, [switch]$Apk)
-    $pattern = if ($Apk) { '(?m)^(?:Signer #\d+|V[234] Signer:) certificate SHA-256 digest:\s*([a-fA-F0-9]{64})\s*$' } else { '(?m)^\s*SHA256:\s*([a-fA-F0-9:]+)\s*$' }
+    $pattern = if ($Apk) { '(?m)^(?:Signer #\d+|V[234](?:\.\d+)? Signer:) certificate SHA-256 digest:\s*([a-fA-F0-9]{64})\s*$' } else { '(?m)^\s*SHA256:\s*([a-fA-F0-9:]+)\s*$' }
     $digests = [regex]::Matches(($Output -join "`n"), $pattern)
     if ($digests.Count -ne 1) { throw 'Expected exactly one signing certificate SHA-256 digest.' }
     $digest = $digests[0].Groups[1].Value.Replace(':', '').ToLowerInvariant()
