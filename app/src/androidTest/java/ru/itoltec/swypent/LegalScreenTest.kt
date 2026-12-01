@@ -24,7 +24,7 @@ class LegalScreenTest {
         compose.onNodeWithTag("contactsPage").performScrollToNode(hasTestTag("legal"))
         compose.onNodeWithTag("legal").performClick()
         compose.onNodeWithTag("legalPage").assertIsDisplayed()
-        compose.onNodeWithText("Коробейники").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Тема меню Swypent").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("legalPage").performScrollToNode(hasTestTag("license-vscode-monokai.txt"))
         compose.onNodeWithTag("license-vscode-monokai.txt").performClick()
         compose.onNodeWithText("MIT License", substring = true).assertIsDisplayed()

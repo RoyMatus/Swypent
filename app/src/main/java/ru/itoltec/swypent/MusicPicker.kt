@@ -47,7 +47,7 @@ internal fun MusicPicker(model: GameViewModel) {
     val accent = palette.piece(MosaicShape.J)
     val description = when (model.musicSelection) {
         MusicSelection.Off -> "Музыка выключена"
-        MusicSelection.ShuffleAll -> "Восемь песен по кругу"
+        MusicSelection.ShuffleAll -> "${Song.entries.size} песен по кругу"
         is MusicSelection.Track -> "Повтор выбранной песни"
     }
     val selectionLabel = when (model.musicSelection) {
