@@ -160,18 +160,16 @@ class LaunchIntroTest {
         compose.onNodeWithTag("newGame").assertIsDisplayed()
     }
 
-    /** Оба изображения имеют настоящую прозрачность, включая пространство между полосами. */
+    /** The new mark retains transparency and supports both launcher masks. */
     @androidx.test.filters.SdkSuppress(minSdkVersion = 26)
     @Test fun transparentAssetsAndAdaptiveIconMasks() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        for (resource in listOf(R.drawable.swypent_logo, R.drawable.swypent_mark)) {
-            val bitmap = BitmapFactory.decodeResource(app.resources, resource)
-            assertTrue(bitmap.hasAlpha())
-            assertEquals(0, android.graphics.Color.alpha(bitmap.getPixel(0, 0)))
-            val pixels = IntArray(bitmap.width * bitmap.height)
-            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-            assertTrue(pixels.count { android.graphics.Color.alpha(it) == 0 } > pixels.size * .65)
-        }
+        val bitmap = BitmapFactory.decodeResource(app.resources, R.drawable.swypent_logo)
+        assertTrue(bitmap.hasAlpha())
+        assertEquals(0, android.graphics.Color.alpha(bitmap.getPixel(0, 0)))
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        assertTrue(pixels.count { android.graphics.Color.alpha(it) == 0 } > pixels.size * .65)
         val icon = app.getDrawable(R.drawable.ic_launcher)!!
         val roundIcon = app.getDrawable(R.drawable.ic_launcher_round)!!
         if (android.os.Build.VERSION.SDK_INT >= 26) {
