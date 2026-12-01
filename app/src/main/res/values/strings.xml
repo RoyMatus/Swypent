@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Swypent</string>
+    <string name="app_download_url">https://github.com/RoyMatus/Swypent</string>
 </resources>
