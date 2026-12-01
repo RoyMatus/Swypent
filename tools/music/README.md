@@ -1,7 +1,7 @@
 # Нотные источники и собственные записи
 
-Gameplay recordings are locally synthesized Ogg Vorbis arrangements. The menu uses an original Swypent loop.
-Нотные данные и источники сохраняются рядом с генератором.
+Игровые треки записаны собственным синтезатором в Ogg Vorbis. Для меню создана отдельная мелодия Swypent.
+Готовые записи входят в APK. Нотные данные для синтеза хранятся в `tools/music/scores/`.
 
 | Трек | Источник нот | Использование |
 |---|---|---|
@@ -26,8 +26,7 @@ https://github.com/pnlong/PDMX — опубликованный корпус pub
 
 Нужны Python 3.11+ с numpy 2.3.5 и PowerShell 7.
 `tools/music/Setup-Music.ps1 -Python <python.exe>` устанавливает локальные зависимости и закреплённый кодировщик.
-Для повторного извлечения нот из сохранённых источников: `python tools/music/build_scores.py` (mido 1.3.3).
-В обычной генерации используются уже сохранённые, проверенные `scores/*.json`.
+Генератор звука читает готовые события из `tools/music/scores/*.json`. Сборка APK использует записи из ресурсов приложения.
 
 FFmpeg 8.1.2 essentials build:
 https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-8.1.2-essentials_build.zip
@@ -45,6 +44,26 @@ FFmpeg используется только как инструмент сбо�
 `playlist-report.json` (форма, длительности, хеши) и `decoded-validation.json` (пики после Vorbis).
 Проверка: `pwsh -File tools/Check-Music.ps1 -Python <python.exe>`.
 
+
+## Повторное извлечение нот
+
+Чтобы заново получить JSON с нотами, скачайте четыре MIDI из каталога FreeSheetMusic по ссылкам в таблице и сохраните их под указанными именами в `tools/music/sources/`. PDF нужны только для сверки нот. Сравните SHA-256 командой `Get-FileHash` и запускайте извлечение при совпадении всех четырёх MIDI. При расхождении хешей существующие JSON остаются доступны для синтеза.
+
+Установите зависимости через `tools/music/Setup-Music.ps1`, затем запустите `python tools/music/build_scores.py` из корня проекта. Скрипт использует mido 1.3.3, извлекает мелодию с канала 0 и пересоздаёт семь файлов в `tools/music/scores/`. Проверьте результат командой `git diff -- tools/music/scores`.
+
+| Локальный файл | Ссылка на источник | SHA-256 исходных байтов |
+|---|---|---|
+| `kalinka.mid` | [MID](https://www.freesheetmusic.net/music/worldfolk/russian/kalinka.mid) | `527d70dc40bad5f97cb69a3ccf909705cec2289b64bc22953dc004f9d264f554` |
+| `kalinka.pdf` | [PDF](https://www.freesheetmusic.net/music/worldfolk/russian/kalinka.pdf) | `385462c2159e58b7f6f93e539abafd3a2b3536bcc05eb2225870d56106c268ee` |
+| `kamarinskaya.mid` | [MID](https://www.freesheetmusic.net/music/worldfolk/russian/kamarynska.mid) | `304236c1bc1412c5337e5e9ee3e8da0eb70b57da101d2ef98d8ffb09a0256e92` |
+| `kamarinskaya.pdf` | [PDF](https://www.freesheetmusic.net/music/worldfolk/russian/kamarynska.pdf) | `d7cdeea96e3c0c5085be5dc823c5ccc30b0cbfb93bfd2bbf53cb0bc0fc722314` |
+| `barynya.mid` | [MID](https://www.freesheetmusic.net/music/worldfolk/russian/barinya.mid) | `1f64ba74d649eacf3fa65daa4fb2a8fe9c1cae3c06fcb6a517985a1d02dde6bf` |
+| `barynya.pdf` | [PDF](https://www.freesheetmusic.net/music/worldfolk/russian/barinya.pdf) | `9fa09b98f7d2344eb65a78f026e8752eeafb66623ccec5faee92f0ec48ffddc8` |
+| `vo_sadu.mid` | [MID](https://www.freesheetmusic.net/music/worldfolk/russian/vo%20sadu%20ly%20v%20ohorode.mid) | `c07bd9ad985af46ed27343a1a4eb9a77a86d4d7d4ee713dceeb60998acaa92b8` |
+| `vo_sadu.pdf` | [PDF](https://www.freesheetmusic.net/music/worldfolk/russian/vo%20sadu%20ly%20v%20ohorode.pdf) | `67555164e466cdccd1c8c4dd5df0cbed9e57989ba54078856e85fa7f3f065066` |
+| `svetit-mesyac-tabs.pdf` | [Табулатура «Светит месяц», раздел «Скачать табы»](https://balalaika.org.ru/svetit-mesyac.htm) | `d0a1eda5ccdd9ad7efc2aeefb37acf7cb5a72ad62fce0f7b62744ec826b93700` |
+
+Для «Светит месяц» в скрипте записаны 16 тактов народной темы. Табулатура служит справочным источником.
 
 ## Насыщенная Sega-аранжировка
 

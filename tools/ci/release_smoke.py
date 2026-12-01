@@ -65,24 +65,29 @@ def main():
         xml = adb('shell', 'cat', '/sdcard/swypent-release-smoke.xml')
         return list(ET.fromstring(xml).iter('node'))
 
-    def find(label, prefix=False):
+    def find(*labels):
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             for node in nodes():
                 values = (node.get('text', ''), node.get('content-desc', ''))
-                matches = any(value.startswith(label) if prefix else value == label for value in values)
-                if matches and node.get('enabled') == 'true':
+                if any(value in labels for value in values) and node.get('enabled') == 'true':
                     return node
             time.sleep(.5)
-        raise RuntimeError(f'Release UI did not expose {label!r}')
+        raise RuntimeError(f'Release UI did not expose any of {labels!r}')
 
-    def click(label):
+    def click(label, pause_during_play=False):
         node = find(label)
         bounds = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
         if not bounds:
             raise RuntimeError('Release UI node has invalid bounds')
         left, top, right, bottom = map(int, bounds.groups())
-        adb('shell', 'input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
+        x, y = (left + right) // 2, (top + bottom) // 2
+        if pause_during_play:
+            # Issue Back on the device while Snake is alive. Waiting for an
+            # accessibility dump here can let the snake hit the first wall.
+            adb('shell', f'input tap {x} {y} && sleep 0.45 && input keyevent KEYCODE_BACK')
+        else:
+            adb('shell', 'input', 'tap', str(x), str(y))
         observations.append(f'clicked {label}')
 
     def screenshot(name):
@@ -101,16 +106,18 @@ def main():
         screenshot('release-settings')
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
         find('Новая игра')
-        click('Новая игра')
-        find('Очки ', prefix=True)
-        screenshot('release-game')
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-        find('Продолжить')
+        click('Новая игра', pause_during_play=True)
+        click('Продолжить', pause_during_play=True)
         click('Продолжить')
-        find('Очки ', prefix=True)
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-        find('Продолжить')
-        observations.append('signed release launch, settings, game, pause/continue passed')
+        screenshot('release-game')
+        # A randomly placed fruit on the straight path can prompt for a record name.
+        end_screen = find('Игра окончена', 'Новый рекорд')
+        if 'Новый рекорд' in (end_screen.get('text'), end_screen.get('content-desc')):
+            adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+            find('Игра окончена')
+        find('РЕЗУЛЬТАТ ПАРТИИ')
+        screenshot('release-result')
+        observations.append('signed release launch, settings, game, pause/continue and wall collision passed')
     print('Actual signed release smoke passed: menu, settings, new game, pause and Continue.')
 
 

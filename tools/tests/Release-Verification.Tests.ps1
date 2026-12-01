@@ -114,6 +114,16 @@ Describe 'Local release verification' {
         Get-ReleaseCertificateDigest -Output ('Signer #1 certificate SHA-256 digest: ' + ('ab' * 32)) -Apk | Should -Be ('ab' * 32)
         Get-ReleaseCertificateDigest -Output ('V2 Signer: certificate SHA-256 digest: ' + ('ab' * 32)) -Apk | Should -Be ('ab' * 32)
     }
+    It 'reads the v3.0 signer printed by Android SDK Build Tools 37' {
+        Get-ReleaseCertificateDigest -Output ('V3.0 Signer: certificate SHA-256 digest: ' + ('ab' * 32)) -Apk | Should -Be ('ab' * 32)
+    }
+    It 'rejects a second APK signer printed with a minor scheme version' {
+        $signers = @(
+            'V2 Signer: certificate SHA-256 digest: ' + ('ab' * 32)
+            'V3.0 Signer: certificate SHA-256 digest: ' + ('cd' * 32)
+        )
+        { Get-ReleaseCertificateDigest -Output $signers -Apk } | Should -Throw '*exactly one*'
+    }
     It 'rejects missing or malformed fingerprints' {
         { Get-ReleaseCertificateDigest -Output 'no certificate' } | Should -Throw
         { Get-ReleaseCertificateDigest -Output ' SHA256: AA:BB' } | Should -Throw

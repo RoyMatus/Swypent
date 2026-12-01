@@ -25,3 +25,14 @@ tools/music/output/
 tools/music/generated/
 tools/music/previews/
 *.hprof
+
+# Optional original sheet music and MIDI used for score extraction
+/tools/music/sources/kalinka.mid
+/tools/music/sources/kalinka.pdf
+/tools/music/sources/kamarinskaya.mid
+/tools/music/sources/kamarinskaya.pdf
+/tools/music/sources/barynya.mid
+/tools/music/sources/barynya.pdf
+/tools/music/sources/vo_sadu.mid
+/tools/music/sources/vo_sadu.pdf
+/tools/music/sources/svetit-mesyac-tabs.pdf
