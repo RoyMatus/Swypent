@@ -75,6 +75,7 @@ FULL_SOURCES = {
     "BackgroundStore.kt",
     "BlockAppearance.kt",
     "BlockMaterial.kt",
+    "BoardFruitArt.kt",
     "CustomBackground.kt",
     "GameBoard.kt",
     "GameContent.kt",
