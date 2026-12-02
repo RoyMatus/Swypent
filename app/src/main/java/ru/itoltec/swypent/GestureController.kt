@@ -39,9 +39,9 @@ internal class GestureController(
         } else {
             if (dy > 0) Direction.DOWN else Direction.UP
         }
-        if (direction == lastSwipe) return
+        val changedDirection = direction != lastSwipe
         lastSwipe = direction
-        if (turn(direction, now) && segmentStart != null && !holdScheduled) {
+        if (changedDirection && turn(direction, now) && segmentStart != null && !holdScheduled) {
             holdScheduled = true
             holdDeadline = now + GameRules.HOLD_DELAY_MILLIS
         }
