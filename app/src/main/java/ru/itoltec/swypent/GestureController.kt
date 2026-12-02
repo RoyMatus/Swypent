@@ -41,7 +41,8 @@ internal class GestureController(
         }
         val changedDirection = direction != lastSwipe
         lastSwipe = direction
-        if (changedDirection && turn(direction, now) && segmentStart != null && !holdScheduled) {
+        val accepted = changedDirection && turn(direction, now)
+        if (accepted && segmentStart != null && !holdScheduled) {
             holdScheduled = true
             holdDeadline = now + GameRules.HOLD_DELAY_MILLIS
         }
