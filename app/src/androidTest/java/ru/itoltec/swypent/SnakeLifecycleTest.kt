@@ -1,6 +1,10 @@
 package ru.itoltec.swypent
 
 import android.app.Application
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -9,7 +13,8 @@ import org.junit.Rule
 import org.junit.Test
 
 class SnakeLifecycleTest {
-    @get:Rule val storage = IsolatedStorageRule()
+    @get:Rule(order = 0) val storage = IsolatedStorageRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
     private val app: Application get() = ApplicationProvider.getApplicationContext()
     private var time = 0L
     private val lane = GameState(listOf(Cell(3, 5), Cell(2, 5), Cell(1, 5)),
@@ -17,6 +22,54 @@ class SnakeLifecycleTest {
 
     private fun model(state: GameState? = lane) = GameViewModel(app, state, { time }, false)
     private fun onMain(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
+
+    @Test fun heldGameAreaSwipeQueuesThirdBendAfterMovementTick() {
+        compose.mainClock.autoAdvance = false
+        val model = compose.runOnIdle {
+            time = compose.mainClock.currentTime
+            model()
+        }
+        compose.setContent { SwypentApp(model) {} }
+        val field = compose.onNodeWithTag("gameArea")
+        val stepMillis = lane.stepMillis
+        // Start the drag late enough for the first movement tick to precede the hold deadline.
+        compose.mainClock.advanceTimeBy(320)
+        field.performTouchInput {
+            val upPoint = Offset(center.x, center.y - height * .2f)
+            val leftPoint = Offset(center.x - width * .2f, upPoint.y)
+            down(center)
+            moveTo(upPoint, 40)
+            moveTo(leftPoint, 40)
+        }
+        compose.runOnIdle {
+            assertEquals(listOf(Direction.UP, Direction.LEFT), model.game!!.turns)
+            assertEquals(lane.body, model.game!!.body)
+            time += stepMillis
+            model.simulation.advanceFrame(time)
+            assertEquals(listOf(Direction.LEFT), model.game!!.turns)
+            assertEquals(Direction.UP, model.game!!.direction)
+            assertEquals(Cell(3, 4), model.game!!.body.first())
+        }
+        // Keep the same pointer down; once one buffered turn is consumed, the third bend fits.
+        compose.mainClock.advanceTimeBy(time - compose.mainClock.currentTime)
+        field.performTouchInput { moveTo(Offset(center.x - width * .2f, center.y), 40) }
+        compose.runOnIdle {
+            assertEquals(listOf(Direction.LEFT, Direction.DOWN), model.game!!.turns)
+        }
+        field.performTouchInput { up() }
+        compose.runOnIdle {
+            time += stepMillis
+            model.simulation.advanceFrame(time)
+            assertEquals(listOf(Direction.DOWN), model.game!!.turns)
+            assertEquals(Direction.LEFT, model.game!!.direction)
+            assertEquals(Cell(2, 4), model.game!!.body.first())
+            time += stepMillis
+            model.simulation.advanceFrame(time)
+            assertTrue(model.game!!.turns.isEmpty())
+            assertEquals(Direction.DOWN, model.game!!.direction)
+            assertEquals(Cell(2, 5), model.game!!.body.first())
+        }
+    }
 
     @Test fun boostStartsAfter300MillisAndCancellationRestoresNormalDeadline() = onMain {
         val model = model()
@@ -56,6 +109,22 @@ class SnakeLifecycleTest {
         model.simulation.advanceFrame(time)
         assertEquals(Cell(5, 5), model.game!!.body.first())
         assertEquals(1L, model.game!!.score)
+    }
+
+    @Test fun bendOnReleaseEndsBoostEvenIfTheHoldDeadlineWasPending() = onMain {
+        val model = model()
+        model.input.pointerDown(0f, 0f, time)
+        model.input.pointerMove(0f, -26f, time)
+        time = 400
+        model.input.pointerUp(-26f, -26f, time)
+        assertEquals(listOf(Direction.UP, Direction.LEFT), model.game!!.turns)
+
+        time = 441
+        model.simulation.advanceFrame(time)
+        assertEquals(lane.body, model.game!!.body)
+        time = 442
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(3, 4), model.game!!.body.first())
     }
 
     @Test fun backgroundWhileHeldRestoresPausedStateAndBaseRemainder() = onMain {
