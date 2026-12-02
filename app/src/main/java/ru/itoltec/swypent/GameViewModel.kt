@@ -331,8 +331,8 @@ class GameViewModel internal constructor(
 
         fun pointerUp(x: Float, y: Float, time: Long) {
             if (!simulation.playing) return
-            releaseAcceleration(time)
             gestures.up(x, y, time)
+            releaseAcceleration(time)
             simulation.scheduleNextEvent()
         }
 

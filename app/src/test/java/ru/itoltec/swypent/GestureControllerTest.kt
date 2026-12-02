@@ -33,6 +33,48 @@ class GestureControllerTest {
         assertTrue(taps.isEmpty())
     }
 
+    @Test fun oneContactRecognizesThreeTurnsAndIgnoresStraightMovementAndJitter() {
+        val gestures = GestureController(GestureConfig(), { direction, _ ->
+            turns.add(direction)
+        }, { taps.add(it) })
+
+        gestures.down(100f, 100f, 0)
+        gestures.move(100f, 79f, 20)
+        gestures.move(100f, 50f, 40)
+        gestures.move(96f, 48f, 50)
+        gestures.move(100f, 50f, 60)
+        assertEquals(listOf(Direction.UP), turns)
+
+        gestures.move(79f, 50f, 80)
+        gestures.move(79f, 71f, 100)
+        assertEquals(listOf(Direction.UP, Direction.LEFT, Direction.DOWN), turns)
+        assertEquals(320L, gestures.holdDeadline)
+
+        gestures.up(79f, 71f, 110)
+        assertNull(gestures.holdDeadline)
+        assertTrue(taps.isEmpty())
+    }
+
+    @Test fun laterTurnsDoNotRestartConsumedHold() {
+        gestures.down(0f, 0f, 0)
+        gestures.move(0f, -21f, 20)
+        gestures.consumeHold()
+        gestures.move(21f, -21f, 350)
+
+        assertEquals(listOf(Direction.UP, Direction.RIGHT), turns)
+        assertNull(gestures.holdDeadline)
+    }
+
+    @Test fun acceptedBendAfterRejectedSwipeCanStartHold() {
+        gestures.down(0f, 0f, 0)
+        gestures.move(-21f, 0f, 20)
+        assertNull(gestures.holdDeadline)
+        gestures.move(-21f, -21f, 60)
+
+        assertEquals(listOf(Direction.LEFT, Direction.UP), turns)
+        assertEquals(360L, gestures.holdDeadline)
+    }
+
     @Test fun longPressAndRejectedSwipeNeverScheduleBoost() {
         gestures.down(0f, 0f, 0)
         gestures.up(0f, 0f, 350)
