@@ -9,15 +9,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -28,8 +25,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 internal const val FRUIT_GAP = 4f
-private const val FOOD_CELL_FRACTION = .92f
-private val FoodBackdrop = Color(0xff171b24)
 
 internal data class GameplayGeometry(val safeTop: Float, val cellHeight: Float)
 
@@ -83,16 +78,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                 SnakeBoard(state, palette)
                 val cellWidth = maxWidth / BoardGeometry.WIDTH
                 val cellHeight = maxHeight / BoardGeometry.HEIGHT
-                val fruitSize = minOf(cellWidth, cellHeight) * FOOD_CELL_FRACTION
-                state.food?.let { food ->
-                    Box(Modifier.offset(
-                        x = cellWidth * food.cell.x + (cellWidth - fruitSize) / 2,
-                        y = cellHeight * food.cell.y + (cellHeight - fruitSize) / 2
-                    ).size(fruitSize).background(FoodBackdrop,
-                        androidx.compose.foundation.shape.CircleShape)) {
-                        FruitIcon(food.fruit, Modifier.fillMaxSize().padding(1.dp).testTag("food"))
-                    }
-                }
+                state.food?.let { food -> BoardFruitArt(food, cellWidth, cellHeight) }
             }
         }
     }
