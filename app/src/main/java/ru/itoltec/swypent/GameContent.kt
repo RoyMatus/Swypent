@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
@@ -53,6 +55,14 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
     val palette = LocalGamePalette.current
     val playing = model.screen == GameScreen.PLAYING
     val density = LocalDensity.current.density
+    val impact = model.collisionImpact
+    if (model.autoTick && impact != null) {
+        LaunchedEffect(model, impact) {
+            while (model.collisionImpact === impact) {
+                withFrameNanos { model.simulation.advanceFrame() }
+            }
+        }
+    }
     Box(Modifier.fillMaxSize().background(palette.glass)) {
         if (model.background.enabled) BackgroundImageLayer(model.background.image, model.background.crop)
         else ThemedFieldBackground(palette)
@@ -75,7 +85,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                     )
                 }) {
                 GameGridBackground()
-                SnakeBoard(state, palette)
+                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs)
                 val cellWidth = maxWidth / BoardGeometry.WIDTH
                 val cellHeight = maxHeight / BoardGeometry.HEIGHT
                 state.food?.let { food -> BoardFruitArt(food, cellWidth, cellHeight) }

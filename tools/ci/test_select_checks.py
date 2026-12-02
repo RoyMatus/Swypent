@@ -147,6 +147,21 @@ class SelectionTests(unittest.TestCase):
         self.assertIn("GameEngineTest", result["jvm"])
         self.assertIn("SmokeTest", result["android"])
 
+    def test_collision_changes_cover_placement_and_terminal_routing(self):
+        for path in (
+            "app/src/main/java/ru/itoltec/swypent/CollisionImpactPose.kt",
+            "app/src/main/java/ru/itoltec/swypent/ImpactAtlases.kt",
+            "app/src/main/java/ru/itoltec/swypent/GameEngine.kt",
+            "app/src/main/assets/swypent_impact/atlases.json",
+            "app/src/main/res/drawable-nodpi/impact_nord_wall.webp",
+        ):
+            with self.subTest(path=path):
+                result = select([path])
+                self.assertEqual("selected", result["mode"])
+                self.assertIn("ru.itoltec.swypent.CollisionImpactPoseTest", result["jvm"].split(","))
+                for name in ("CollisionLifecycleTest", "ImpactArtworkTest", "SmokeTest"):
+                    self.assertIn("ru.itoltec.swypent." + name, result["android"].split(","))
+
     def test_all_current_sources_are_classified(self):
         source_dir = Path("app/src/main/java/ru/itoltec/swypent")
         paths = {file.relative_to(source_dir).as_posix() for file in source_dir.rglob("*.kt")}

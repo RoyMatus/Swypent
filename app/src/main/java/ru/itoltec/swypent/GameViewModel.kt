@@ -11,10 +11,11 @@ import androidx.core.content.edit
 import androidx.lifecycle.viewModelScope
 
 private enum class MusicPopupTransfer { NONE, OPENING, CLOSING }
+private const val COLLISION_DURATION_MS = 840L
 
 /** A paused game is owned by the model while the ordinary menu is displayed. */
 enum class GameScreen {
-    MENU, SETTINGS, HELP, CONTACTS, PRIVACY, LEGAL, PLAYING, GAME_OVER, RESULTS, RECORD, VICTORY
+    MENU, SETTINGS, HELP, CONTACTS, PRIVACY, LEGAL, PLAYING, COLLISION, GAME_OVER, RESULTS, RECORD, VICTORY
 }
 
 /**
@@ -26,12 +27,13 @@ class GameViewModel internal constructor(
     application: Application,
     initialState: GameState?,
     private val clock: () -> Long,
-    autoTick: Boolean,
+    internal val autoTick: Boolean,
     feedback: GameFeedback? = null,
     musicPlayback: MusicPlayback? = null,
     showLaunchIntro: Boolean = autoTick && initialState == null,
     timer: GameTimer? = null,
-    private val paletteRandom: kotlin.random.Random = kotlin.random.Random(System.nanoTime())
+    private val paletteRandom: kotlin.random.Random = kotlin.random.Random(System.nanoTime()),
+    private val animationsEnabled: () -> Boolean = { systemAnimationsEnabled(application.contentResolver) }
 ) : AndroidViewModel(application) {
     internal val input = Input()
     internal val simulation = Simulation()
@@ -101,6 +103,11 @@ class GameViewModel internal constructor(
         private set
     var victoryAnimationMillis by mutableStateOf(0L)
         private set
+    internal var collisionImpact by mutableStateOf<CollisionImpactPose?>(null)
+        private set
+    internal var collisionElapsedMs by mutableStateOf(0L)
+        private set
+    private var collisionStartedAt = 0L
     val engine = GameEngine()
     var game by mutableStateOf<GameState?>(initialState ?: restored?.state)
         private set
@@ -149,7 +156,7 @@ class GameViewModel internal constructor(
     }
 
     fun newGame() {
-        if (!activeForeground) return
+        if (!activeForeground || screen == GameScreen.COLLISION) return
         sessionId = java.util.UUID.randomUUID().toString()
         finishedAt = 0L
         record = statistics.bestFor()
@@ -189,6 +196,11 @@ class GameViewModel internal constructor(
 
     /** Freeze the current movement interval and release the held swipe. */
     fun pause() {
+        if (screen == GameScreen.COLLISION) {
+            simulation.finishCollision()
+            simulation.scheduleNextEvent()
+            return
+        }
         if (screen == GameScreen.PLAYING) {
             val now = clock()
             simulation.account(now)
@@ -198,7 +210,7 @@ class GameViewModel internal constructor(
         gestures.cancel()
         simulation.syncOrdinaryMusic()
         feedback.stop()
-        simulation.saveSession()
+        if (game?.gameOver != true) simulation.saveSession()
         simulation.scheduleNextEvent()
     }
 
@@ -343,7 +355,7 @@ class GameViewModel internal constructor(
                 !musicEnabled || !activeForeground -> MusicMode.SILENT
                 screen == GameScreen.PLAYING -> MusicMode.GAME
                 screen == GameScreen.VICTORY || screen == GameScreen.RECORD -> MusicMode.RECORD
-                screen == GameScreen.GAME_OVER -> MusicMode.SILENT
+                screen == GameScreen.GAME_OVER || screen == GameScreen.COLLISION -> MusicMode.SILENT
                 else -> MusicMode.MENU
             }
             music?.setMode(next)
@@ -351,22 +363,22 @@ class GameViewModel internal constructor(
 
         fun scheduleNextEvent() {
             val timer = timer ?: return
-            if (!playing) {
-                timer.cancel()
-                scheduledAt = null
-                return
+            val deadline = when {
+                playing -> minOf(timeline.deadline, gestures.holdDeadline ?: Long.MAX_VALUE)
+                collisionImpact != null -> collisionStartedAt + COLLISION_DURATION_MS
+                else -> null
             }
-            val deadline = minOf(timeline.deadline, gestures.holdDeadline ?: Long.MAX_VALUE)
-            if (scheduledAt != deadline) {
-                scheduledAt = deadline
-                timer.schedule((deadline - clock()).coerceAtLeast(0L)) {
-                    scheduledAt = null
-                    advanceFrame(clock())
-                }
+            if (scheduledAt == deadline) return
+            scheduledAt = deadline
+            if (deadline == null) timer.cancel()
+            else timer.schedule((deadline - clock()).coerceAtLeast(0L)) {
+                scheduledAt = null
+                advanceFrame()
             }
         }
 
-        fun advanceFrame(now: Long) {
+        fun advanceFrame(now: Long = clock()) {
+            advanceCollision(now)
             while (playing) {
                 val holdAt = gestures.holdDeadline ?: Long.MAX_VALUE
                 val at = minOf(holdAt, timeline.deadline)
@@ -389,19 +401,12 @@ class GameViewModel internal constructor(
         }
 
         fun step(at: Long, manual: Boolean) {
-            val previous = game ?: return
+            val previous = game?.takeIf { playing && !it.gameOver } ?: return
             val next = engine.step(previous, manual)
             game = next
             if (manual) timeline.retime(at, next.stepMillis) else timeline.nextStep(at, next.stepMillis)
             when {
-                next.gameOver -> {
-                    finishedAt = System.currentTimeMillis()
-                    gestures.cancel()
-                    feedback.stop()
-                    saveSession()
-                    statistics.saveResult(next)
-                    screen = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
-                }
+                next.gameOver -> commitLoss(previous, next)
                 next.victoryPending -> {
                     gestures.cancel()
                     feedback.stop()
@@ -414,6 +419,39 @@ class GameViewModel internal constructor(
             if (next != previous && !next.gameOver) saveSession()
             if (next.gameOver || next.victoryPending) syncOrdinaryMusic()
         }
+
+        private fun commitLoss(previous: GameState, next: GameState) {
+            val contactAt = clock()
+            finishedAt = System.currentTimeMillis()
+            gestures.cancel()
+            feedback.stop()
+            saveSession()
+            statistics.saveResult(next)
+            val impact = CollisionImpactPose.fromStep(previous, next)?.takeIf { animationsEnabled() }
+            if (impact == null) screen = lossScreen()
+            else {
+                collisionStartedAt = contactAt
+                collisionElapsedMs = 0L
+                collisionImpact = impact
+                screen = GameScreen.COLLISION
+            }
+        }
+
+        private fun advanceCollision(now: Long) {
+            if (collisionImpact == null) return
+            val elapsed = (now - collisionStartedAt).coerceAtLeast(collisionElapsedMs)
+            if (elapsed < COLLISION_DURATION_MS && animationsEnabled()) collisionElapsedMs = elapsed
+            else finishCollision()
+        }
+
+        fun finishCollision() {
+            collisionImpact = null
+            collisionElapsedMs = 0L
+            screen = lossScreen()
+            syncOrdinaryMusic()
+        }
+
+        private fun lossScreen() = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
 
         fun saveSession() {
             val state = game ?: return
@@ -598,7 +636,11 @@ class GameViewModel internal constructor(
         fun back() {
             if (launchIntroPending) { finishLaunchIntro(); return }
             if (screen == GameScreen.PRIVACY || screen == GameScreen.LEGAL) { contacts(); return }
-            if (screen == GameScreen.RECORD) statistics.saveRecordName("") else menu()
+            when (screen) {
+                GameScreen.COLLISION -> pause()
+                GameScreen.RECORD -> statistics.saveRecordName("")
+                else -> menu()
+            }
         }
     }
 

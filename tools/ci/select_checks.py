@@ -20,7 +20,7 @@ LOCAL_VERIFICATION_TOOLS = {
 # Each entry is deliberately explicit. A new production file gets full regression
 # until its dependencies are reviewed and recorded here.
 SOURCE_GROUPS = {
-    "GameEngine.kt": ("engine",),
+    "GameEngine.kt": ("engine", "collision"),
     "GameRules.kt": ("engine",),
     "GestureController.kt": ("input",),
     "GameMusic.kt": ("music",),
@@ -34,7 +34,9 @@ SOURCE_GROUPS = {
     "VictoryScreen.kt": ("results",),
     "FruitQuantityLabel.kt": ("visual",),
     "DigitalScore.kt": ("visual",),
-    "GameArt.kt": ("visual",),
+    "GameArt.kt": ("visual", "collision"),
+    "CollisionImpactPose.kt": ("collision",),
+    "ImpactAtlases.kt": ("collision",),
     "GameBrand.kt": ("visual",),
     "MenuSkyMotion.kt": ("visual",),
     "PixelFruit.kt": ("visual",),
@@ -47,7 +49,7 @@ SOURCE_GROUPS = {
     "Difficulty.kt": ("settings",),
     "GamePalette.kt": ("settings",),
     "SettingsScreen.kt": ("settings",),
-    "GameTimer.kt": ("lifecycle",),
+    "GameTimer.kt": ("lifecycle", "collision"),
     "GameStorage.kt": ("lifecycle",),
     "AndroidGameFeedback.kt": ("feedback",),
     "GameFeedback.kt": ("feedback",),
@@ -113,6 +115,7 @@ FULL_SOURCES = {
 
 GROUP_TESTS = {
     "engine": (('GameEngineTest',), ('SnakeLifecycleTest', 'StartingLevelTest')),
+    "collision": (('CollisionImpactPoseTest',), ('CollisionLifecycleTest', 'ImpactArtworkTest')),
     "input": (('GestureControllerTest',), ('SnakeLifecycleTest',)),
     "music": (('PlaylistClockTest',), ('MenuPreparationTest', 'MusicIntegrationTest')),
     "results": (('FruitQuantityLabelTest', 'VictoryMotionTest'), ('SnakeLifecycleTest',)),
@@ -211,6 +214,13 @@ def select(paths: list[str]) -> dict[str, str]:
             app = True
             group = "visual" if name == "menu_sky_registration.json" else "music" if name.endswith(".ogg") else "feedback"
             unit, device = GROUP_TESTS[group]
+            jvm.update(unit)
+            android.update(device)
+            continue
+        if (path == "app/src/main/assets/swypent_impact/atlases.json" or
+                path.startswith("app/src/main/res/drawable-nodpi/impact_") and name.endswith(".webp")):
+            app = True
+            unit, device = GROUP_TESTS["collision"]
             jvm.update(unit)
             android.update(device)
             continue
