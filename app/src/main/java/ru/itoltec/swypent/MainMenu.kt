@@ -33,15 +33,10 @@ import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,8 +48,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -66,37 +59,42 @@ import kotlin.math.abs
 private const val MENU_COLUMN_FRACTION = .5f
 private const val MENU_THEME_SWIPE_DISTANCE_DP = 48
 private const val MENU_THEME_HORIZONTAL_BIAS = 1.5f
+private val MENU_MAX_WIDTH = 480.dp
+private val MENU_EXIT_HEIGHT = 48.dp
 
 /** Primary gameplay actions sit above compact navigation; the logo keeps the final intro position. */
 @Composable
 internal fun MainMenu(model: GameViewModel, onExit: () -> Unit, onCheckUpdates: () -> Unit) {
-    var menuOrigin by remember { mutableStateOf(Offset.Zero) }
-    var logoBounds by remember { mutableStateOf(Rect.Zero) }
     val intro = model.launchIntroPending
     val palette = menuUiPalette()
+    val wordmark = rememberMenuWordmark(LocalGamePalette.current.id)
     val primary = primaryMenuActions(model, palette)
     val secondary = secondaryMenuActions(model, palette)
-    Box(Modifier.fillMaxSize().testTag("mainMenuSurface").menuThemeSwipes(model, intro)
-        .onGloballyPositioned { menuOrigin = it.positionInRoot() }) {
+    Box(Modifier.fillMaxSize().testTag("mainMenuSurface").menuThemeSwipes(model, intro)) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
             contentAlignment = Alignment.BottomCenter) {
             val gap = (maxHeight * .01f).coerceIn(3.dp, 8.dp)
             val primaryHeight = (maxHeight * .11f).coerceIn(48.dp, 64.dp)
             val secondaryHeight = (maxHeight * .10f).coerceIn(48.dp, 56.dp)
-            val exitHeight = 48.dp
-            val controlsHeight = primaryHeight + secondaryHeight * 2 + exitHeight + gap * 4
-            val bottomSpace = maxHeight * .12f
-            val logoHeight = minOf(maxHeight * .30f, 260.dp,
-                maxHeight - controlsHeight - bottomSpace).coerceAtLeast(0.dp)
+            val controlsHeight = primaryHeight + secondaryHeight * 2 + MENU_EXIT_HEIGHT + gap * 4
+            val wordmarkHeight = minOf(MENU_MAX_WIDTH, maxWidth) * (wordmark.height.toFloat() / wordmark.width)
+            val bottomSpace = (maxHeight - controlsHeight - wordmarkHeight).coerceIn(0.dp, maxHeight * .12f)
+            val logoHeight = minOf(maxHeight * .30f, 260.dp, maxHeight - controlsHeight - bottomSpace)
+                .coerceAtLeast(wordmarkHeight)
             val reveal = Modifier.graphicsLayer {
                 val buttonsAlpha = LaunchIntroMotion.buttonsAlpha(model.launchIntroMillis)
                 alpha = buttonsAlpha
                 translationY = 12.dp.toPx() * (1f - buttonsAlpha)
             }.then(if (intro) Modifier.clearAndSetSemantics {} else Modifier)
-            Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(bottom = bottomSpace).testTag("mainMenu"),
+            Column(Modifier.widthIn(max = MENU_MAX_WIDTH).fillMaxWidth().padding(bottom = bottomSpace)
+                .testTag("mainMenu"),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(gap)) {
-                MainMenuLogo(model, intro, logoHeight, menuOrigin) { logoBounds = it }
+                Box(Modifier.fillMaxWidth().height(logoHeight), contentAlignment = Alignment.BottomCenter) {
+                    MenuWordmark(wordmark, if (intro) Modifier.clearAndSetSemantics {} else Modifier) {
+                        if (model.launchLogoAssembled) 1f else LaunchIntroMotion.wordmarkReveal(model.launchIntroMillis)
+                    }
+                }
                 PrimaryMenuActions(primary, primaryHeight, gap, intro, reveal)
                 secondary.chunked(2).forEach { row ->
                     Row(Modifier.fillMaxWidth().height(secondaryHeight).then(reveal),
@@ -112,7 +110,7 @@ internal fun MainMenu(model: GameViewModel, onExit: () -> Unit, onCheckUpdates: 
                 }
                 Box(Modifier.fillMaxWidth(MENU_COLUMN_FRACTION).then(reveal)) {
                     MenuTile("Выход", palette.piece(MosaicShape.Z), "exitGame",
-                        Icons.Outlined.ExitToApp, ActionStyle.SECONDARY, exitHeight,
+                        Icons.Outlined.ExitToApp, ActionStyle.SECONDARY, MENU_EXIT_HEIGHT,
                         enabled = !intro, destructive = true, onClick = onExit)
                 }
             }
@@ -123,7 +121,7 @@ internal fun MainMenu(model: GameViewModel, onExit: () -> Unit, onCheckUpdates: 
                     style = MaterialTheme.typography.labelSmall)
             }
         }
-        if (intro) LaunchIntroOverlay(model, logoBounds, Modifier.matchParentSize())
+        if (intro) LaunchIntroOverlay(model, Modifier.matchParentSize())
     }
 }
 
@@ -232,19 +230,6 @@ private fun secondaryMenuActions(model: GameViewModel, palette: GamePalette): Li
         MenuAction("Контакты", palette.piece(MosaicShape.L), "contacts", Icons.Outlined.MailOutline,
             model.navigation::contacts)
     )
-}
-
-@Composable
-private fun MainMenuLogo(model: GameViewModel, intro: Boolean, logoHeight: Dp, menuOrigin: Offset,
-    onLogoBounds: (Rect) -> Unit) {
-    Box(Modifier.fillMaxWidth().height(logoHeight), contentAlignment = Alignment.Center) {
-        GameTitle(Modifier.onGloballyPositioned {
-            onLogoBounds(Rect(it.positionInRoot() - menuOrigin, Size(it.size.width.toFloat(),
-                it.size.height.toFloat())))
-        }.graphicsLayer { alpha = if (model.launchLogoAssembled) 1f else 0f }
-            .then(if (intro) Modifier.clearAndSetSemantics {} else Modifier),
-            wordmarkOnly = true, heightLimit = logoHeight)
-    }
 }
 
 @Composable

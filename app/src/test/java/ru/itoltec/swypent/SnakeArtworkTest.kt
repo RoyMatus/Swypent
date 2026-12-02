@@ -1,0 +1,61 @@
+package ru.itoltec.swypent
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Test
+
+class SnakeArtworkTest {
+    @Test fun everyPaletteSelectsDistinctHeadAndArmorWithClassicFallback() {
+        val classic = snakeArtworkFor("classic")
+        assertEquals(R.drawable.snake_head_classic, classic.head)
+        assertEquals(R.drawable.snake_armor_classic, classic.armor)
+        assertEquals(classic, snakeArtworkFor("retired-palette"))
+
+        val artwork = GamePalettes.all.map { snakeArtworkFor(it.id) }
+        assertEquals(12, artwork.map { it.head }.toSet().size)
+        assertEquals(12, artwork.map { it.armor }.toSet().size)
+    }
+
+    @Test fun committedRotationAndInkSizeFitSquareAndRectangularCells() {
+        val classic = snakeArtworkFor("classic").headBounds
+        val rotations = mapOf(Direction.UP to 0f, Direction.RIGHT to 90f,
+            Direction.DOWN to 180f, Direction.LEFT to 270f)
+        rotations.forEach { (direction, degrees) ->
+            assertEquals(degrees, direction.snakeRotation, .001f)
+            assertEquals(90f / 256, classic.scaleFor(direction, 60f, 60f), .001f)
+        }
+
+        assertEquals(60f / 217, classic.scaleFor(Direction.UP, 40f, 80f), .001f)
+        assertEquals(60f / 217, classic.scaleFor(Direction.DOWN, 40f, 80f), .001f)
+        assertEquals(60f / 256, classic.scaleFor(Direction.LEFT, 40f, 80f), .001f)
+        assertEquals(60f / 256, classic.scaleFor(Direction.RIGHT, 40f, 80f), .001f)
+        assertEquals(127.5f, classic.centerX, .001f)
+        assertEquals(128f, classic.centerY, .001f)
+
+        val dracula = snakeArtworkFor("dracula").headBounds
+        assertNotEquals(classic, dracula)
+        assertEquals(128f, dracula.centerX, .001f)
+        assertEquals(127.5f, dracula.centerY, .001f)
+        assertEquals(60f / 256, dracula.scaleFor(Direction.UP, 40f, 80f), .001f)
+        assertEquals(60f / 253, dracula.scaleFor(Direction.RIGHT, 40f, 80f), .001f)
+    }
+
+    @Test fun armorRowsFollowCanonicalRearNeighborForEveryForwardDirection() {
+        val neighbors = mapOf(
+            Direction.UP to listOf(Direction.DOWN, Direction.LEFT, Direction.RIGHT),
+            Direction.RIGHT to listOf(Direction.LEFT, Direction.UP, Direction.DOWN),
+            Direction.DOWN to listOf(Direction.UP, Direction.RIGHT, Direction.LEFT),
+            Direction.LEFT to listOf(Direction.RIGHT, Direction.DOWN, Direction.UP)
+        )
+        neighbors.forEach { (forward, rears) ->
+            val rows = rears.map { rear -> armorShape(forward, rear).row }
+            assertEquals(listOf(0, 1, 2), rows)
+            assertEquals(3, armorShape(forward, rear = null).row)
+        }
+    }
+
+    @Test fun anatomicalColumnsRepeatFromNeckThroughTailIndependentlyOfPaintOrder() {
+        val headFirst = listOf(0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3)
+        assertEquals(headFirst.asReversed(), (18 downTo 1).map(::armorColumn))
+    }
+}
