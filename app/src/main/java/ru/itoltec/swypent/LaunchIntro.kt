@@ -1,24 +1,20 @@
 package ru.itoltec.swypent
 
 import android.provider.Settings
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -30,7 +26,6 @@ import androidx.lifecycle.repeatOnLifecycle
 
 
 
-private const val ASSEMBLED_LOGO_MILLIS = 2650L
 private const val WORDMARK_BANDS = 8
 
 
@@ -63,42 +58,26 @@ internal fun LaunchIntroClock(model: GameViewModel) {
     }
 }
 
-/** Forms the original block-letter wordmark over the approaching cathedral. */
+/** Consumes skip gestures above the menu while the title and controls animate in place. */
 @Composable
-internal fun LaunchIntroOverlay(model: GameViewModel, logoBounds: Rect, modifier: Modifier = Modifier) {
-    val logo = ImageBitmap.imageResource(R.drawable.swypent_logo)
-    val palette = LocalGamePalette.current
-    Canvas(modifier.testTag("launchIntro").semantics {
+internal fun LaunchIntroOverlay(model: GameViewModel, modifier: Modifier = Modifier) {
+    Spacer(modifier.testTag("launchIntro").semantics {
         contentDescription = "Заставка SWYPENT. Коснитесь, чтобы пропустить"
         onClick("Пропустить заставку") { model.navigation.finishLaunchIntro(); true }
-    }.pointerInput(model) { detectTapGestures { model.navigation.finishLaunchIntro() } }) {
-        val elapsed = model.launchIntroMillis
-        if (logoBounds.isEmpty) return@Canvas
-        val scale = minOf(logoBounds.width / logo.width, logoBounds.height / logo.height)
-        val origin = logoBounds.center - Offset(logo.width * scale / 2, logo.height * scale / 2)
-        // Once assembled, GameTitle draws the logo; the layer does not change as buttons appear.
-        if (elapsed >= ASSEMBLED_LOGO_MILLIS) return@Canvas
-        val revealWidth = (logo.width * LaunchIntroMotion.wordmarkReveal(elapsed)).toInt()
-        if (revealWidth == 0) return@Canvas
-        val top = (logo.height * .69f).toInt()
-        val bandHeight = (logo.height - top) / 8
-        repeat(WORDMARK_BANDS) { band ->
-            val sourceY = top + band * bandHeight
-            val height = if (band == 7) logo.height - sourceY else bandHeight
-            val sourceX = if (band % 2 == 0) 0 else logo.width - revealWidth
-            withTransform({
-                translate(origin.x + sourceX * scale, origin.y + sourceY * scale)
-                scale(scale, scale, Offset.Zero)
-            }) {
-                drawWordmarkSliceWithOutline(
-                    logo = logo,
-                    srcOffset = IntOffset(sourceX, sourceY),
-                    srcSize = IntSize(revealWidth, height),
-                    dstOffset = IntOffset.Zero,
-                    dstSize = IntSize(revealWidth, height),
-                    palette = palette
-                )
-            }
-        }
+    }.pointerInput(model) { detectTapGestures { model.navigation.finishLaunchIntro() } })
+}
+
+/** Reveals alternating horizontal bands in native wordmark coordinates. */
+internal fun DrawScope.drawMenuWordmarkReveal(wordmark: ImageBitmap, progress: Float) {
+    val revealWidth = (wordmark.width * progress).toInt()
+    if (revealWidth == 0) return
+    val bandHeight = wordmark.height / WORDMARK_BANDS
+    repeat(WORDMARK_BANDS) { band ->
+        val y = band * bandHeight
+        val height = if (band == WORDMARK_BANDS - 1) wordmark.height - y else bandHeight
+        val x = if (band % 2 == 0) 0 else wordmark.width - revealWidth
+        val origin = IntOffset(x, y)
+        val slice = IntSize(revealWidth, height)
+        drawImage(wordmark, srcOffset = origin, srcSize = slice, dstOffset = origin, dstSize = slice)
     }
 }

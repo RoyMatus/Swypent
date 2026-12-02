@@ -59,9 +59,11 @@ private fun systemAnimationsEnabled(resolver: ContentResolver): Boolean =
 /** Called only by the visible MENU owner; other pages use the static header. */
 @Composable
 internal fun ThemeBackdrop(palette: GamePalette, approach: Float = 1f) {
-    val enabled = menuAnimationsEnabled()
+    val resources = LocalContext.current.resources
+    val scene = remember(resources, palette.id) { loadMenuScene(resources, palette.id) }
+    val enabled = scene.tracks.isNotEmpty() && menuAnimationsEnabled()
     val seconds = rememberMenuSkyTime(enabled, palette.id)
-    MenuSkyArtwork(palette, approach) { if (enabled) seconds.value else 0.0 }
+    MenuSkyArtwork(scene, approach) { seconds.value }
 }
 
 @Composable
@@ -84,9 +86,7 @@ internal fun rememberMenuSkyTime(enabled: Boolean, themeId: String = ""): State<
 
 /** Deterministic renderer entry point shared with authored-frame instrumentation. */
 @Composable
-internal fun MenuSkyArtwork(palette: GamePalette, approach: Float, seconds: () -> Double) {
-    val resources = LocalContext.current.resources
-    val scene = remember(resources, palette.id) { loadMenuScene(resources, palette.id) }
+internal fun MenuSkyArtwork(scene: MenuSceneArtwork, approach: Float, seconds: () -> Double) {
     Canvas(Modifier.fillMaxSize().graphicsLayer {
         scaleX = 1f + MENU_APPROACH_ZOOM * (1f - approach)
         scaleY = scaleX

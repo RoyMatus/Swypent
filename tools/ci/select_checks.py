@@ -99,6 +99,7 @@ FULL_SOURCES = {
     "RecordArtwork.kt",
     "RecordHistoryCard.kt",
     "RecordShareAction.kt",
+    "SnakeArtwork.kt",
     "ThemeSounds.kt",
     "UpdateApk.kt",
     "UpdateDownload.kt",

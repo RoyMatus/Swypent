@@ -40,19 +40,62 @@ private const val ATLAS_HEIGHT = 3
 private const val ANCHOR_X = 0
 private const val ANCHOR_Y = 1
 
-private val menuSceneResources = mapOf(
-    "classic" to (R.drawable.menu_scene_classic to R.raw.menu_motion_classic),
-    "monokai" to (R.drawable.menu_scene_monokai to R.raw.menu_motion_monokai),
-    "gruvbox" to (R.drawable.menu_scene_gruvbox to R.raw.menu_motion_gruvbox),
-    "vscode" to (R.drawable.menu_scene_vscode to R.raw.menu_motion_vscode),
-    "dracula" to (R.drawable.menu_scene_dracula to R.raw.menu_motion_dracula),
-    "nord" to (R.drawable.menu_scene_nord to R.raw.menu_motion_nord),
-    "solarized_light" to (R.drawable.menu_scene_solarized_light to R.raw.menu_motion_solarized_light),
-    "solarized_dark" to (R.drawable.menu_scene_solarized_dark to R.raw.menu_motion_solarized_dark),
-    "github_light" to (R.drawable.menu_scene_github_light to R.raw.menu_motion_github_light),
-    "tokyo_night" to (R.drawable.menu_scene_tokyo_night to R.raw.menu_motion_tokyo_night),
-    "catppuccin" to (R.drawable.menu_scene_catppuccin to R.raw.menu_motion_catppuccin),
-    "synthwave_84" to (R.drawable.menu_scene_synthwave_84 to R.raw.menu_motion_synthwave_84))
+internal data class MenuArtworkResources(val header: Int, val scene: Int, val motion: Int, val wordmark: Int)
+
+private val menuArtwork = mapOf(
+    "classic" to MenuArtworkResources(
+        R.drawable.menu_scene_classic, R.drawable.menu_start_scene_classic,
+        R.raw.menu_start_motion_classic, R.drawable.menu_wordmark_classic
+    ),
+    "monokai" to MenuArtworkResources(
+        R.drawable.menu_scene_monokai, R.drawable.menu_start_scene_monokai,
+        R.raw.menu_start_motion_monokai, R.drawable.menu_wordmark_monokai
+    ),
+    "gruvbox" to MenuArtworkResources(
+        R.drawable.menu_scene_gruvbox, R.drawable.menu_start_scene_gruvbox,
+        R.raw.menu_start_motion_gruvbox, R.drawable.menu_wordmark_gruvbox
+    ),
+    "vscode" to MenuArtworkResources(
+        R.drawable.menu_scene_vscode, R.drawable.menu_start_scene_vscode,
+        R.raw.menu_start_motion_vscode, R.drawable.menu_wordmark_vscode
+    ),
+    "dracula" to MenuArtworkResources(
+        R.drawable.menu_scene_dracula, R.drawable.menu_start_scene_dracula,
+        R.raw.menu_start_motion_dracula, R.drawable.menu_wordmark_dracula
+    ),
+    "nord" to MenuArtworkResources(
+        R.drawable.menu_scene_nord, R.drawable.menu_start_scene_nord,
+        R.raw.menu_start_motion_nord, R.drawable.menu_wordmark_nord
+    ),
+    "solarized_light" to MenuArtworkResources(
+        R.drawable.menu_scene_solarized_light, R.drawable.menu_start_scene_solarized_light,
+        R.raw.menu_start_motion_solarized_light, R.drawable.menu_wordmark_solarized_light
+    ),
+    "solarized_dark" to MenuArtworkResources(
+        R.drawable.menu_scene_solarized_dark, R.drawable.menu_start_scene_solarized_dark,
+        R.raw.menu_start_motion_solarized_dark, R.drawable.menu_wordmark_solarized_dark
+    ),
+    "github_light" to MenuArtworkResources(
+        R.drawable.menu_scene_github_light, R.drawable.menu_start_scene_github_light,
+        R.raw.menu_start_motion_github_light, R.drawable.menu_wordmark_github_light
+    ),
+    "tokyo_night" to MenuArtworkResources(
+        R.drawable.menu_scene_tokyo_night, R.drawable.menu_start_scene_tokyo_night,
+        R.raw.menu_start_motion_tokyo_night, R.drawable.menu_wordmark_tokyo_night
+    ),
+    "catppuccin" to MenuArtworkResources(
+        R.drawable.menu_scene_catppuccin, R.drawable.menu_start_scene_catppuccin,
+        R.raw.menu_start_motion_catppuccin, R.drawable.menu_wordmark_catppuccin
+    ),
+    "synthwave_84" to MenuArtworkResources(
+        R.drawable.menu_scene_synthwave_84, R.drawable.menu_start_scene_synthwave_84,
+        R.raw.menu_start_motion_synthwave_84, R.drawable.menu_wordmark_synthwave_84
+    ),
+)
+
+internal fun menuArtworkResources(id: String): MenuArtworkResources =
+    menuArtwork[id] ?: menuArtwork.getValue(GamePalettes.find(null).id)
+
 private val menuSpriteResources = mapOf("bat" to R.drawable.menu_sprite_bat,
     "cat" to R.drawable.menu_sprite_cat, "leaf" to R.drawable.menu_sprite_leaf,
     "cloud" to R.drawable.menu_sprite_cloud)
@@ -62,9 +105,9 @@ private object MenuSceneData {
     private val themes = mutableMapOf<String, List<MenuMotionTrack>>()
     private var sprites: Map<String, List<MenuSpriteFrame>>? = null
 
-    @Synchronized fun tracks(resources: Resources, id: String): List<MenuMotionTrack> =
+    @Synchronized fun tracks(resources: Resources, id: String, raw: Int): List<MenuMotionTrack> =
         themes.getOrPut(id) {
-            val json = resources.readMenuJson(menuSceneResources.getValue(id).second)
+            val json = resources.readMenuJson(raw)
             require(json.getInt("schema") == 1 && json.getString("theme") == id)
             require(json.getInt("width") == MENU_SCENE_WIDTH.toInt() &&
                 json.getInt("height") == MENU_SCENE_HEIGHT.toInt() && json.getDouble("staticTime") == 0.0)
@@ -117,10 +160,14 @@ private fun parseMenuTrack(json: JSONObject): MenuMotionTrack {
 internal data class MenuSpriteFrame(val source: Rect, val anchorX: Float, val anchorY: Float)
 
 internal fun loadMenuPlate(resources: Resources, id: String): Bitmap =
-    requireNotNull(BitmapFactory.decodeResource(resources, menuSceneResources.getValue(id).first))
+    requireNotNull(BitmapFactory.decodeResource(resources, menuArtworkResources(id).header))
 
 internal fun loadMenuScene(resources: Resources, id: String): MenuSceneArtwork {
-    val tracks = MenuSceneData.tracks(resources, id)
+    val paletteId = GamePalettes.find(id).id
+    val artwork = menuArtworkResources(paletteId)
+    val tracks = MenuSceneData.tracks(resources, paletteId, artwork.motion)
+    val plate = requireNotNull(BitmapFactory.decodeResource(resources, artwork.scene))
+    if (tracks.isEmpty()) return MenuSceneArtwork(plate, emptyList())
     val registration = MenuSceneData.registration(resources)
     val sprites = tracks.mapNotNull { it.sprite }.distinct().associateWith {
         requireNotNull(BitmapFactory.decodeResource(resources, menuSpriteResources.getValue(it)))
@@ -134,7 +181,7 @@ internal fun loadMenuScene(resources: Resources, id: String): MenuSceneArtwork {
         }
         MenuTrackArtwork(track, sprite, track.sprite?.let(registration::getValue).orEmpty())
     }
-    return MenuSceneArtwork(loadMenuPlate(resources, id), prepared)
+    return MenuSceneArtwork(plate, prepared)
 }
 
 private fun tintMenuSprite(source: Bitmap, color: Int): Bitmap =
@@ -151,7 +198,7 @@ private fun tintMenuSprite(source: Bitmap, color: Int): Bitmap =
 
 internal class MenuSceneArtwork(private val plate: Bitmap, internal val tracks: List<MenuTrackArtwork>) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val plateBounds = RectF(0f, 0f, MENU_SCENE_WIDTH, MENU_SCENE_HEIGHT)
+    private val plateDestination = RectF()
     /** Actual allocation of uniquely retained decoded images; diagnostic access outside drawing. */
     internal val decodedBitmapBytes: Long get() {
         val images = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Bitmap, Boolean>())
@@ -162,10 +209,17 @@ internal class MenuSceneArtwork(private val plate: Bitmap, internal val tracks: 
     fun draw(canvas: Canvas, width: Float, height: Float, time: Double) {
         val checkpoint = canvas.save()
         canvas.clipRect(0f, 0f, width, height)
-        val scale = maxOf(width / MENU_SCENE_WIDTH, height / MENU_SCENE_HEIGHT)
-        canvas.translate((width - MENU_SCENE_WIDTH * scale) / 2f, (height - MENU_SCENE_HEIGHT * scale) / 2f)
-        canvas.scale(scale, scale)
-        canvas.drawBitmap(plate, null, plateBounds, paint)
+        val plateScale = maxOf(width / plate.width, height / plate.height)
+        val plateWidth = plate.width * plateScale
+        val plateHeight = plate.height * plateScale
+        plateDestination.set((width - plateWidth) / 2f, (height - plateHeight) / 2f,
+            (width + plateWidth) / 2f, (height + plateHeight) / 2f)
+        canvas.drawBitmap(plate, null, plateDestination, paint)
+
+        val motionScale = maxOf(width / MENU_SCENE_WIDTH, height / MENU_SCENE_HEIGHT)
+        canvas.translate((width - MENU_SCENE_WIDTH * motionScale) / 2f,
+            (height - MENU_SCENE_HEIGHT * motionScale) / 2f)
+        canvas.scale(motionScale, motionScale)
         tracks.forEach { it.draw(canvas, time) }
         canvas.restoreToCount(checkpoint)
     }

@@ -103,7 +103,7 @@ class LaunchIntroTest {
             model.onForeground()
         }
         advanceTo(model, 1450)
-        advanceTo(model, 2650)
+        advanceTo(model, 2550)
         val assembled = compose.onNodeWithTag("gameLogo").captureToImage().asAndroidBitmap()
         val assembledBounds = compose.onNodeWithTag("gameLogo").fetchSemanticsNode().boundsInRoot
         compose.runOnIdle { model.navigation.finishLaunchIntro() }
@@ -112,6 +112,10 @@ class LaunchIntroTest {
         assertEquals(assembledBounds, compose.onNodeWithTag("gameLogo").fetchSemanticsNode().boundsInRoot)
         assertEquals(assembled.width, menu.width)
         assertEquals(assembled.height, menu.height)
+        val primary = compose.onNodeWithTag("newGame").fetchSemanticsNode().boundsInRoot
+        assertEquals(primary.left, assembledBounds.left, 1f)
+        assertEquals(primary.right, assembledBounds.right, 1f)
+        assertEquals(primary.width * 204f / 1258f, assembledBounds.height, 1f)
         var changed = 0
         var pixels = 0
         for (y in 0 until menu.height) {
@@ -122,12 +126,7 @@ class LaunchIntroTest {
                 val difference = maxOf(kotlin.math.abs(android.graphics.Color.red(a) - android.graphics.Color.red(b)),
                     kotlin.math.abs(android.graphics.Color.green(a) - android.graphics.Color.green(b)),
                     kotlin.math.abs(android.graphics.Color.blue(a) - android.graphics.Color.blue(b)))
-                // The lower part of this capture includes the first menu row after the intro.
-                // Compare the actual logo region, excluding those newly revealed buttons.
-                val visibleLogo = y < menu.height * .88f &&
-                    minOf(android.graphics.Color.red(a), android.graphics.Color.green(a),
-                        android.graphics.Color.blue(a)) < 247
-                if (visibleLogo && difference > 8) changed++
+                if (difference > 8) changed++
                 pixels++
             }
         }
