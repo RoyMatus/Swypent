@@ -198,15 +198,15 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
             Surface(color = menuSkin?.background ?: palette.background,
                 contentColor = menuSkin?.text ?: palette.text, modifier = Modifier.fillMaxSize()) {
                 val safeInsets = WindowInsets.safeDrawing
-                val fullBleed = model.screen == GameScreen.MENU || model.screen == GameScreen.PLAYING ||
-                    model.screen == GameScreen.VICTORY ||
-                    model.background.draft != null
+                val gameplay = model.screen == GameScreen.PLAYING || model.screen == GameScreen.COLLISION
+                val fullBleed = model.screen == GameScreen.MENU || gameplay ||
+                    model.screen == GameScreen.VICTORY || model.background.draft != null
                 Box(Modifier.fillMaxSize().then(
                     if (fullBleed) Modifier else Modifier.windowInsetsPadding(safeInsets))) {
                     if (model.background.draft != null) BackgroundCropPreview(model.background) else {
                         if (model.screen == GameScreen.MENU) ThemeBackdrop(palette,
                             LaunchIntroMotion.approachProgress(model.launchIntroMillis))
-                        key(model.screen) {
+                        key(if (gameplay) GameScreen.PLAYING else model.screen) {
                             AppScreen(model, updates, onExit)
                         }
                     }

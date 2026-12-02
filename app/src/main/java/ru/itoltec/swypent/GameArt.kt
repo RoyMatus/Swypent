@@ -52,7 +52,7 @@ private fun menuAnimationsEnabled(): Boolean {
     return enabled.value && LocalMenuSkyAnimations.current != false
 }
 
-private fun systemAnimationsEnabled(resolver: ContentResolver): Boolean =
+internal fun systemAnimationsEnabled(resolver: ContentResolver): Boolean =
     (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()) &&
         Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
 

@@ -113,7 +113,7 @@ class ThemeArtTest {
     @Test fun boardFruitStaysInItsLogicalCellUntilPickedUp() {
         val food = Food(Cell(10, 5), Fruit.BANANA)
         val start = GameState(listOf(Cell(8, 5), Cell(7, 5), Cell(6, 5)), direction = Direction.RIGHT, food = food)
-        val model = model(start)
+        val model = GameViewModel(app, start, { 1000L }, false, animationsEnabled = { false })
         compose.setContent {
             CompositionLocalProvider(LocalMenuSkyAnimations provides false) { SwypentApp(model) {} }
         }

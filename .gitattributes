@@ -4,6 +4,9 @@
 *.md text eol=lf
 *.xml text eol=lf
 *.json text eol=lf
+# Keep the collision handoff JSON bytes intact for the supplied verifier.
+/app/src/main/assets/swypent_impact/atlases.json -text !eol whitespace=cr-at-eol
+/app/src/androidTest/assets/impact/fixtures.json -text !eol whitespace=cr-at-eol
 *.ps1 text eol=crlf
 gradlew text eol=lf
 *.png binary
