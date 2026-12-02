@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -75,7 +76,7 @@ class ThemeArtTest {
         val fresh = model(null)
         val board = model(fixture)
         var current by mutableStateOf(fresh)
-        val evidence = File(app.cacheDir, "ticket-5").apply { check(isDirectory || mkdirs()) }
+        val evidence = evidenceDirectory()
         compose.setContent {
             CompositionLocalProvider(LocalMenuSkyAnimations provides false) {
                 SwypentTheme(darkTheme = true, dynamicColor = false) {
@@ -192,6 +193,29 @@ class ThemeArtTest {
         }
     }
 
+    @Test fun adjacentBendsConnectWithoutJoiningParallelRows() {
+        val pitch = 60
+        val body = listOf(Cell(8, 8), Cell(7, 8), Cell(6, 8), Cell(5, 8), Cell(5, 9),
+            Cell(6, 9), Cell(7, 9), Cell(8, 9), Cell(9, 9))
+        val state = GameState(body, direction = Direction.RIGHT)
+        showGeometryBoard(state = { state })
+        val bitmap = compose.onNodeWithTag("snakeBoard").captureToImage().asAndroidBitmap()
+        save(bitmap, evidenceDirectory(), "tight-u-classic")
+        for ((start, end) in body.zipWithNext()) {
+            val gap = (0..pitch).firstOrNull { distance ->
+                val x = start.x * pitch + pitch / 2 + distance * (end.x - start.x)
+                val y = start.y * pitch + pitch / 2 + distance * (end.y - start.y)
+                !bitmap.getPixel(x, y).hasVisibleInk()
+            }
+            assertNull("Gap between $start and $end at $gap px from the first center", gap)
+        }
+        for (column in 6..7) {
+            val x = column * pitch + pitch / 2
+            assertTrue("Parallel rows touch at column $column",
+                (9 * pitch - 1..9 * pitch + 1).none { bitmap.getPixel(x, it).hasVisibleInk() })
+        }
+    }
+
     private fun showGeometryBoard(state: () -> GameState, pitchY: () -> Int = { 60 }) {
         val palette = GamePalettes.find("classic")
         compose.setContent {
@@ -220,6 +244,9 @@ class ThemeArtTest {
     private fun capture(directory: File, name: String): Bitmap =
         compose.onRoot().captureToImage().asAndroidBitmap().also { save(it, directory, name) }
 
+    private fun evidenceDirectory(): File =
+        File(app.cacheDir, "ticket-5").apply { check(isDirectory || mkdirs()) }
+
     private fun save(bitmap: Bitmap, directory: File, name: String) {
         File(directory, "$name.png").outputStream().use { output ->
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) { "Capture failed: $name" }
@@ -246,11 +273,13 @@ class ThemeArtTest {
         getPixels(pixels, 0, width, 0, 0, width, height)
         val bounds = Rect()
         for (y in 0 until height) for (x in 0 until width) {
-            if (pixels[y * width + x] and 0x00fcfcfc != 0) bounds.union(x, y, x + 1, y + 1)
+            if (pixels[y * width + x].hasVisibleInk()) bounds.union(x, y, x + 1, y + 1)
         }
         assertTrue("No snake ink is visible", !bounds.isEmpty)
         return bounds
     }
+
+    private fun Int.hasVisibleInk(): Boolean = this and 0x00fcfcfc != 0
 
     private fun assertNear(label: String, expected: Float, actual: Float) {
         assertTrue("$label expected $expected ± 1 px, was $actual", abs(expected - actual) <= 1f)
