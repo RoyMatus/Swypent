@@ -61,7 +61,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
     val visualFrame = remember(model) { mutableLongStateOf(0L) }
     if (model.autoTick && playing) {
         LaunchedEffect(model, playing, model.movementGeneration) {
-            do { withFrameNanos { visualFrame.longValue = it } } while (model.sampleMovement() != null)
+            do { withFrameNanos { visualFrame.longValue = it } } while (model.sampledMovement != null)
         }
     }
     if (model.autoTick && impact != null) {
@@ -97,7 +97,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                     sampleMovement = {
                         // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
                         visualFrame.longValue
-                        model.sampleMovement()
+                        model.sampledMovement
                     })
                 val cellWidth = maxWidth / BoardGeometry.WIDTH
                 val cellHeight = maxHeight / BoardGeometry.HEIGHT

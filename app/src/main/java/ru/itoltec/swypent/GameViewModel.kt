@@ -111,7 +111,8 @@ class GameViewModel internal constructor(
     private val movement = CommittedSnakeMotion()
     internal var movementGeneration by mutableStateOf(0L)
         private set
-    internal fun sampleMovement(): MovementSlice? = if (simulation.playing) movement.sample(clock()) else null
+    internal val sampledMovement: MovementSlice?
+        get() = if (simulation.playing) movement.sample(clock()) else null
     val engine = GameEngine()
     var game by mutableStateOf<GameState?>(initialState ?: restored?.state)
         private set

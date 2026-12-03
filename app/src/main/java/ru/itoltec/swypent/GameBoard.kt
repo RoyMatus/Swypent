@@ -6,6 +6,8 @@ import android.graphics.Canvas as NativeCanvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import androidx.compose.foundation.Canvas
@@ -23,6 +25,7 @@ private const val ARMOR_TILE_SIZE = 192
 private const val ARMOR_ANCHOR = 96f
 private const val ARMOR_CELL_PITCH = 128f
 private const val CELL_CENTER = .5f
+private const val OPAQUE_ALPHA = 255
 
 @Composable
 internal fun SnakeBoard(
@@ -39,7 +42,8 @@ internal fun SnakeBoard(
     }
     Canvas(Modifier.fillMaxSize().testTag("snakeBoard")) {
         drawIntoCanvas {
-            artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs, if (effect == null) sampleMovement() else null)
+            val motion = if (effect == null) sampleMovement() else null
+            artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs, motion)
         }
     }
 }
@@ -54,7 +58,7 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
     private val gainPaint = Paint(paint)
     private val mixPaint = Paint(paint)
     private val previousSource = Rect()
-    private val plusMode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.ADD)
+    private val plusMode = PorterDuffXfermode(PorterDuff.Mode.ADD)
     private val gainMatrix = ColorMatrix()
 
     fun draw(
@@ -76,7 +80,8 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         }
         val direction = impact?.heading ?: visible.direction
         val headScale = art.headBounds.scaleFor(direction, cellSize.width, cellSize.height)
-        drawHead(canvas, visible.body.first(), direction, cellSize, headScale, effect?.head(elapsedMs, cellSize), motion)
+        val headPose = effect?.head(elapsedMs, cellSize)
+        drawHead(canvas, visible.body.first(), direction, cellSize, headScale, headPose, motion)
         effect?.draw(canvas, cellSize, elapsedMs, paint)
         canvas.restoreToCount(saved)
     }
@@ -107,7 +112,8 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         else canvas.translate(motion.centerX(index) * cellSize.width, motion.centerY(index) * cellSize.height)
         // The local tile rotates before the board's potentially unequal axis scales are applied.
         canvas.scale(cellSize.width / ARMOR_CELL_PITCH, cellSize.height / ARMOR_CELL_PITCH)
-        canvas.rotate(motion?.angle(motion.priorDirection(index).snakeRotation, forward.snakeRotation) ?: forward.snakeRotation)
+        val priorRotation = motion?.priorDirection(index)?.snakeRotation ?: forward.snakeRotation
+        canvas.rotate(motion?.angle(priorRotation, forward.snakeRotation) ?: forward.snakeRotation)
         val gain = pose?.rgbGain ?: 1f
         val armorPaint = if (gain == 1f) paint else {
             gainMatrix.setScale(gain, gain, gain, 1f)
@@ -117,11 +123,11 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         if (motion == null || priorRow == nextRow) canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
         else {
             val layer = canvas.saveLayer(armorDestination, null)
-            mixPaint.alpha = ((1f - motion.t) * 255f).toInt()
+            mixPaint.alpha = ((1f - motion.t) * OPAQUE_ALPHA).toInt()
             val oldTop = priorRow * ARMOR_TILE_SIZE
             previousSource.set(sourceLeft, oldTop, sourceLeft + ARMOR_TILE_SIZE, oldTop + ARMOR_TILE_SIZE)
             canvas.drawBitmap(armor, previousSource, armorDestination, mixPaint)
-            mixPaint.alpha = 255 - mixPaint.alpha
+            mixPaint.alpha = OPAQUE_ALPHA - mixPaint.alpha
             mixPaint.xfermode = plusMode
             canvas.drawBitmap(armor, armorSource, armorDestination, mixPaint)
             mixPaint.xfermode = null
@@ -142,7 +148,8 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         val saved = canvas.save()
         if (motion == null) canvas.translateToCellCenter(cell, cellSize, pose?.offset)
         else canvas.translate(motion.centerX(0) * cellSize.width, motion.centerY(0) * cellSize.height)
-        canvas.rotate(motion?.angle(motion.before.direction.snakeRotation, direction.snakeRotation) ?: direction.snakeRotation)
+        val priorRotation = motion?.before?.direction?.snakeRotation ?: direction.snakeRotation
+        canvas.rotate(motion?.angle(priorRotation, direction.snakeRotation) ?: direction.snakeRotation)
         val currentScale = motion?.let {
             val oldScale = art.headBounds.scaleFor(it.before.direction, cellSize.width, cellSize.height)
             oldScale + (scale - oldScale) * it.t
