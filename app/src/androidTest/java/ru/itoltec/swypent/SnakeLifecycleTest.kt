@@ -1,6 +1,14 @@
 package ru.itoltec.swypent
 
 import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
+import androidx.test.filters.SdkSuppress
+import java.io.File
+import ru.itoltec.swypent.ui.theme.SwypentTheme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -174,6 +182,34 @@ class SnakeLifecycleTest {
             restored.simulation.advanceFrame(1410)
             assertEquals(Cell(2, 4), restored.game!!.body.first())
         }
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 26)
+    fun captureNormalStartAcrossFirstLevelTransition() {
+        val engine = GameEngine(kotlin.random.Random(32))
+        val frame = mutableStateOf(engine.newGame(1))
+        val model = model(frame.value)
+        val evidence = File(app.cacheDir, "ticket-32").apply { check(isDirectory || mkdirs()) }
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            SwypentTheme(darkTheme = true, dynamicColor = false) { GameContent(model, frame.value) }
+        }
+        for (fruit in 1..6) {
+            compose.runOnIdle {
+                val before = frame.value
+                val nextCell = before.body.first().move(before.direction)
+                frame.value = engine.step(before.copy(food = Food(nextCell, Fruit.CHERRY)))
+            }
+            compose.mainClock.advanceTimeByFrame()
+            if (fruit >= 4) {
+                val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                File(evidence, "fruit-$fruit.png").outputStream().use {
+                    check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+                }
+            }
+        }
+        assertEquals(2800L, frame.value.score)
     }
 
     @Test fun victoryAndTerminalHistoryAreIdempotentAcrossRestoration() = onMain {

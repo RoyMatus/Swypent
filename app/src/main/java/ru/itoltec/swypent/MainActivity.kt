@@ -301,7 +301,8 @@ private fun LevelProgress(state: GameState, width: Dp, modifier: Modifier) {
             style = titleStyle, fontWeight = FontWeight.Bold,
             fontSize = fittedHudFont(level, titleStyle.fontSize, width, fontWeight = FontWeight.Bold),
             modifier = Modifier.testTag("levelProgress").semantics {
-                contentDescription = "Уровень ${state.level}. Фруктов до следующего уровня: ${state.fruitsUntilNextLevel}."
+                contentDescription = "Уровень ${state.level}. " +
+                    "Фруктов до следующего уровня: ${state.fruitsUntilNextLevel}."
             })
         Text(eaten, color = palette.muted, style = bodyStyle, maxLines = 1,
             fontSize = fittedHudFont(eaten, bodyStyle.fontSize, width))
