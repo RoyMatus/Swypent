@@ -6,6 +6,8 @@ import android.graphics.Canvas as NativeCanvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import androidx.compose.foundation.Canvas
@@ -23,6 +25,7 @@ private const val ARMOR_TILE_SIZE = 192
 private const val ARMOR_ANCHOR = 96f
 private const val ARMOR_CELL_PITCH = 128f
 private const val CELL_CENTER = .5f
+private const val OPAQUE_ALPHA = 255
 
 @Composable
 internal fun SnakeBoard(
@@ -30,6 +33,7 @@ internal fun SnakeBoard(
     palette: GamePalette,
     impact: CollisionImpactPose? = null,
     impactElapsedMs: Long = 0L,
+    sampleMovement: () -> MovementSlice? = { null },
 ) {
     val resources = LocalContext.current.resources
     val artwork = remember(resources, palette.id) { SnakeBoardArtwork(resources, snakeArtworkFor(palette.id)) }
@@ -38,7 +42,8 @@ internal fun SnakeBoard(
     }
     Canvas(Modifier.fillMaxSize().testTag("snakeBoard")) {
         drawIntoCanvas {
-            artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs)
+            val motion = if (effect == null) sampleMovement() else null
+            artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs, motion)
         }
     }
 }
@@ -51,6 +56,9 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
     private val armorDestination = RectF(-ARMOR_ANCHOR, -ARMOR_ANCHOR, ARMOR_ANCHOR, ARMOR_ANCHOR)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val gainPaint = Paint(paint)
+    private val mixPaint = Paint(paint)
+    private val previousSource = Rect()
+    private val plusMode = PorterDuffXfermode(PorterDuff.Mode.ADD)
     private val gainMatrix = ColorMatrix()
 
     fun draw(
@@ -59,18 +67,21 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         state: GameState,
         effect: ImpactArtwork?,
         elapsedMs: Long,
+        motion: MovementSlice?,
     ) {
         if (size.isEmpty()) return
         val cellSize = Size(size.width / BoardGeometry.WIDTH, size.height / BoardGeometry.HEIGHT)
         val impact = effect?.pose
         val saved = canvas.save()
         canvas.clipRect(0f, 0f, size.width, size.height)
-        for (index in state.body.lastIndex downTo 1) {
-            drawArmor(canvas, state.body, index, cellSize, impact?.armor(index, elapsedMs))
+        val visible = motion?.after ?: state
+        for (index in visible.body.lastIndex downTo 1) {
+            drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs), motion)
         }
-        val direction = impact?.heading ?: state.direction
+        val direction = impact?.heading ?: visible.direction
         val headScale = art.headBounds.scaleFor(direction, cellSize.width, cellSize.height)
-        drawHead(canvas, state.body.first(), direction, cellSize, headScale, effect?.head(elapsedMs, cellSize))
+        val headPose = effect?.head(elapsedMs, cellSize)
+        drawHead(canvas, visible.body.first(), direction, cellSize, headScale, headPose, motion)
         effect?.draw(canvas, cellSize, elapsedMs, paint)
         canvas.restoreToCount(saved)
     }
@@ -81,26 +92,47 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         index: Int,
         cellSize: Size,
         pose: ImpactScalePose?,
+        motion: MovementSlice?,
     ) {
         val cell = body[index]
         val forward = directionFrom(cell, body[index - 1])
         val rear = body.getOrNull(index + 1)?.let { directionFrom(cell, it) }
         val sourceLeft = armorColumn(index) * ARMOR_TILE_SIZE
-        val sourceTop = armorShape(forward, rear).row * ARMOR_TILE_SIZE
+        val nextRow = armorShape(forward, rear).row
+        val priorRow = motion?.let { m ->
+            val i = minOf(index, m.before.body.lastIndex)
+            val priorRear = m.before.body.getOrNull(i + 1)?.let { directionFrom(m.before.body[i], it) }
+            if (i == 0) nextRow else armorShape(m.priorDirection(i), priorRear).row
+        } ?: nextRow
+        val sourceTop = nextRow * ARMOR_TILE_SIZE
         armorSource.set(sourceLeft, sourceTop, sourceLeft + ARMOR_TILE_SIZE, sourceTop + ARMOR_TILE_SIZE)
 
         val saved = canvas.save()
-        canvas.translateToCellCenter(cell, cellSize, pose?.offset)
+        if (motion == null) canvas.translateToCellCenter(cell, cellSize, pose?.offset)
+        else canvas.translate(motion.centerX(index) * cellSize.width, motion.centerY(index) * cellSize.height)
         // The local tile rotates before the board's potentially unequal axis scales are applied.
         canvas.scale(cellSize.width / ARMOR_CELL_PITCH, cellSize.height / ARMOR_CELL_PITCH)
-        canvas.rotate(forward.snakeRotation)
+        val priorRotation = motion?.priorDirection(index)?.snakeRotation ?: forward.snakeRotation
+        canvas.rotate(motion?.angle(priorRotation, forward.snakeRotation) ?: forward.snakeRotation)
         val gain = pose?.rgbGain ?: 1f
         val armorPaint = if (gain == 1f) paint else {
             gainMatrix.setScale(gain, gain, gain, 1f)
             gainPaint.colorFilter = ColorMatrixColorFilter(gainMatrix)
             gainPaint
         }
-        canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
+        if (motion == null || priorRow == nextRow) canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
+        else {
+            val layer = canvas.saveLayer(armorDestination, null)
+            mixPaint.alpha = ((1f - motion.t) * OPAQUE_ALPHA).toInt()
+            val oldTop = priorRow * ARMOR_TILE_SIZE
+            previousSource.set(sourceLeft, oldTop, sourceLeft + ARMOR_TILE_SIZE, oldTop + ARMOR_TILE_SIZE)
+            canvas.drawBitmap(armor, previousSource, armorDestination, mixPaint)
+            mixPaint.alpha = OPAQUE_ALPHA - mixPaint.alpha
+            mixPaint.xfermode = plusMode
+            canvas.drawBitmap(armor, armorSource, armorDestination, mixPaint)
+            mixPaint.xfermode = null
+            canvas.restoreToCount(layer)
+        }
         canvas.restoreToCount(saved)
     }
 
@@ -111,11 +143,18 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         cellSize: Size,
         scale: Float,
         pose: ImpactHeadPose?,
+        motion: MovementSlice?,
     ) {
         val saved = canvas.save()
-        canvas.translateToCellCenter(cell, cellSize, pose?.offset)
-        canvas.rotate(direction.snakeRotation)
-        canvas.scale(scale * (pose?.acrossScale ?: 1f), scale * (pose?.forwardScale ?: 1f))
+        if (motion == null) canvas.translateToCellCenter(cell, cellSize, pose?.offset)
+        else canvas.translate(motion.centerX(0) * cellSize.width, motion.centerY(0) * cellSize.height)
+        val priorRotation = motion?.before?.direction?.snakeRotation ?: direction.snakeRotation
+        canvas.rotate(motion?.angle(priorRotation, direction.snakeRotation) ?: direction.snakeRotation)
+        val currentScale = motion?.let {
+            val oldScale = art.headBounds.scaleFor(it.before.direction, cellSize.width, cellSize.height)
+            oldScale + (scale - oldScale) * it.t
+        } ?: scale
+        canvas.scale(currentScale * (pose?.acrossScale ?: 1f), currentScale * (pose?.forwardScale ?: 1f))
         canvas.translate(-art.headBounds.centerX, -art.headBounds.centerY)
         canvas.drawBitmap(head, null, headDestination, paint)
         canvas.restoreToCount(saved)

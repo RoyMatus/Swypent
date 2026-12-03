@@ -13,12 +13,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LongState
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -56,6 +61,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
     val playing = model.screen == GameScreen.PLAYING
     val density = LocalDensity.current.density
     val impact = model.collisionImpact
+    val visualFrame = rememberMovementFrame(model, playing)
     if (model.autoTick && impact != null) {
         LaunchedEffect(model, impact) {
             while (model.collisionImpact === impact) {
@@ -85,13 +91,38 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                     )
                 }) {
                 GameGridBackground()
-                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs)
+                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
+                    sampleMovement = {
+                        // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
+                        visualFrame.longValue
+                        model.sampledMovement
+                    })
                 val cellWidth = maxWidth / BoardGeometry.WIDTH
                 val cellHeight = maxHeight / BoardGeometry.HEIGHT
                 state.food?.let { food -> BoardFruitArt(food, cellWidth, cellHeight) }
             }
         }
     }
+}
+
+@Composable
+private fun rememberMovementFrame(model: GameViewModel, playing: Boolean): LongState {
+    val frame = remember(model) { mutableLongStateOf(0L) }
+    if (model.autoTick && playing) {
+        val view = LocalView.current
+        DisposableEffect(view, model, model.movementGeneration) {
+            // The sampler uses the Android movement clock. Invalidate Canvas on actual display frames.
+            val callback = object : Runnable {
+                override fun run() {
+                    frame.longValue++
+                    if (model.sampledMovement != null) view.postOnAnimation(this)
+                }
+            }
+            if (model.sampledMovement != null) view.postOnAnimation(callback)
+            onDispose { view.removeCallbacks(callback) }
+        }
+    }
+    return frame
 }
 
 private fun Modifier.gamePointerInput(model: GameViewModel, playing: Boolean, density: Float): Modifier =

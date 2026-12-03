@@ -108,6 +108,11 @@ class GameViewModel internal constructor(
     internal var collisionElapsedMs by mutableStateOf(0L)
         private set
     private var collisionStartedAt = 0L
+    private val movement = CommittedSnakeMotion()
+    internal var movementGeneration by mutableStateOf(0L)
+        private set
+    internal val sampledMovement: MovementSlice?
+        get() = if (simulation.playing) movement.sample(clock()) else null
     val engine = GameEngine()
     var game by mutableStateOf<GameState?>(initialState ?: restored?.state)
         private set
@@ -182,6 +187,7 @@ class GameViewModel internal constructor(
 
     private fun startPlaying(state: GameState, freshBoard: Boolean, remaining: Long = state.stepMillis) {
         gestures.cancel()
+        movement.reset()
         feedback.stop()
         game = state
         if (freshBoard) options.randomizeRoundTheme()
@@ -196,6 +202,7 @@ class GameViewModel internal constructor(
 
     /** Freeze the current movement interval and release the held swipe. */
     fun pause() {
+        movement.reset()
         if (screen == GameScreen.COLLISION) {
             simulation.finishCollision()
             simulation.scheduleNextEvent()
@@ -343,7 +350,10 @@ class GameViewModel internal constructor(
         }
 
         private fun releaseAcceleration(now: Long) {
-            if (simulation.playing && timeline.held) game?.let { timeline.setHeld(false, now, it.stepMillis) }
+            if (simulation.playing && timeline.held) game?.let {
+                timeline.setHeld(false, now, it.stepMillis)
+                movement.retime(now, timeline.deadline)
+            }
         }
     }
 
@@ -388,6 +398,7 @@ class GameViewModel internal constructor(
                 else {
                     gestures.consumeHold()
                     timeline.setHeld(true, at, checkNotNull(game).stepMillis)
+                    movement.retime(at, timeline.deadline)
                 }
             }
             if (playing) account(now)
@@ -405,6 +416,8 @@ class GameViewModel internal constructor(
             val next = engine.step(previous, manual)
             game = next
             if (manual) timeline.retime(at, next.stepMillis) else timeline.nextStep(at, next.stepMillis)
+            if (animationsEnabled()) movement.commit(previous, next, at, timeline.deadline) else movement.reset()
+            movementGeneration++
             when {
                 next.gameOver -> commitLoss(previous, next)
                 next.victoryPending -> {
