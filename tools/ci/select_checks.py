@@ -103,6 +103,7 @@ FULL_SOURCES = {
     "RecordArtwork.kt",
     "RecordHistoryCard.kt",
     "RecordShareAction.kt",
+    "SegmentFireworks.kt",
     "SnakeArmorOrder.kt",
     "SnakeArtwork.kt",
     "SnakeBlinkArt.kt",

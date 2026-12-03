@@ -91,14 +91,20 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         val saved = canvas.save()
         canvas.clipRect(0f, 0f, size.width, size.height)
         val visible = motion?.after ?: state
-        for (index in visible.body.lastIndex downTo 1) {
-            drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs), motion)
+        val lastIndex = visible.body.lastIndex
+        for (index in lastIndex downTo 1) {
+            if (effect == null || elapsedMs < SegmentFireworkTiming.start(index, lastIndex)) {
+                drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs), motion)
+            }
         }
-        val direction = impact?.heading ?: visible.direction
-        val headScale = art.headBounds.scaleFor(direction, cellSize.width, cellSize.height)
-        val headPose = effect?.head(elapsedMs, cellSize)
-        drawHead(canvas, visible.body.first(), direction, cellSize, headScale, headPose, motion)
+        if (effect == null || elapsedMs < SegmentFireworkTiming.start(0, lastIndex)) {
+            val direction = impact?.heading ?: visible.direction
+            val headScale = art.headBounds.scaleFor(direction, cellSize.width, cellSize.height)
+            val headPose = effect?.head(elapsedMs, cellSize)
+            drawHead(canvas, visible.body.first(), direction, cellSize, headScale, headPose, motion)
+        }
         effect?.draw(canvas, cellSize, elapsedMs, paint)
+        effect?.fireworks?.draw(canvas, state.body, cellSize.width, cellSize.height, elapsedMs)
         canvas.restoreToCount(saved)
     }
 
@@ -190,6 +196,7 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
 }
 
 private class ImpactArtwork(resources: Resources, private val paletteId: String, val pose: CollisionImpactPose) {
+    val fireworks = SegmentFireworks(resources, paletteId, pose)
     private val clip = ImpactAtlases.load(resources).clip(paletteId, pose.kind.id)
     private val bitmap = requireNotNull(BitmapFactory.decodeResource(resources, clip.drawableRes))
     private val source = Rect()
