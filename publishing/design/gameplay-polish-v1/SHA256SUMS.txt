@@ -1,6 +1,6 @@
 049c975cbf91157856db6982cc4e1b22155862fc740e3fa6b566edc43d531e9a  swypent-18-event-sounds-v1.zip
 1dbd8dfff0583b5bfc83ec2685c301c7d2f993a989b78b5c385c703ef71371ad  swypent-17-silent-taps-v1.zip
-47b1c5b8ca6d123ef6611687e1d55098b7ff9aaecf55adabc9e1e774bc21b1bf  swypent-20-themed-armor.zip
+2976c19db8a3bf6f771986577c57256a8e209213e9927d8538d1ce10a8b80f65  swypent-20-themed-armor-v2.zip
 4bfb33da98a92206fa0a4bab253b28f8a3914fa1e654c9dd7be3b35ba5994ed4  game-board-after-epic-prefix.patch
 6f62dabd51044b68cb24ff6839d2735e6d11a020f50687a0df4dda0ed51b2fbe  swypent-16-smooth-movement-v1.zip
 8c5672500f905c39fafa9835a62e614aff1eafd20cf75086c89d1cd0529fc1d5  swypent-22-tongue.zip
