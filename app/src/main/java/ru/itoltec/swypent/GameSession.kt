@@ -29,7 +29,7 @@ internal class SessionStore(private val preferences: SharedPreferences) {
 internal fun encodeSession(session: GameSession): String {
     val s = session.state
     val food = s.food?.let { JSONObject().put("cell", it.cell.toJson()).put("fruit", it.fruit.name) }
-    return JSONObject().put("id", session.id).put("version", GameRules.VERSION)
+    return JSONObject().put("id", session.id).put("version", s.rulesVersion)
         .put("body", JSONArray(s.body.map(Cell::toJson))).put("food", food)
         .put("direction", s.direction.name).put("turns", JSONArray(s.turns.map { it.name }))
         .put("score", s.score).put("eaten", s.eaten).put("start", s.startingLevel)
@@ -40,7 +40,8 @@ internal fun encodeSession(session: GameSession): String {
 
 internal fun decodeSession(text: String): GameSession? = runCatching {
     val root = JSONObject(text)
-    require(root.getInt("version") == GameRules.VERSION)
+    val rulesVersion = root.getInt("version")
+    require(rulesVersion in GameRules.PREVIOUS_VERSION..GameRules.VERSION)
     val cells = root.getJSONArray("body")
     require(cells.length() in BoardGeometry.INITIAL_LENGTH..BoardGeometry.CAPACITY)
     val body = List(cells.length()) { cells.getJSONArray(it).toCell() }
@@ -51,7 +52,7 @@ internal fun decodeSession(text: String): GameSession? = runCatching {
     val state = GameState(body, Direction.valueOf(root.getString("direction")),
         List(rawTurns.length()) { Direction.valueOf(rawTurns.getString(it)) }, food,
         root.gameCounter("score"), root.getInt("eaten"), root.getInt("start"), root.gameCounter("rounds"),
-        root.getBoolean("over"))
+        root.getBoolean("over"), rulesVersion)
     validateSession(state)
     val remaining = root.gameCounter("remaining")
     require(remaining <= state.stepMillis)

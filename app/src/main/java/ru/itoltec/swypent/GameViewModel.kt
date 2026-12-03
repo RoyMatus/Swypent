@@ -11,10 +11,11 @@ import androidx.core.content.edit
 import androidx.lifecycle.viewModelScope
 
 private enum class MusicPopupTransfer { NONE, OPENING, CLOSING }
+private const val COLLISION_DURATION_MS = 840L
 
 /** A paused game is owned by the model while the ordinary menu is displayed. */
 enum class GameScreen {
-    MENU, SETTINGS, HELP, CONTACTS, PRIVACY, LEGAL, PLAYING, GAME_OVER, RESULTS, RECORD, VICTORY
+    MENU, SETTINGS, HELP, CONTACTS, PRIVACY, LEGAL, PLAYING, COLLISION, GAME_OVER, RESULTS, RECORD, VICTORY
 }
 
 /**
@@ -26,12 +27,13 @@ class GameViewModel internal constructor(
     application: Application,
     initialState: GameState?,
     private val clock: () -> Long,
-    autoTick: Boolean,
+    internal val autoTick: Boolean,
     feedback: GameFeedback? = null,
     musicPlayback: MusicPlayback? = null,
     showLaunchIntro: Boolean = autoTick && initialState == null,
     timer: GameTimer? = null,
-    private val paletteRandom: kotlin.random.Random = kotlin.random.Random(System.nanoTime())
+    private val paletteRandom: kotlin.random.Random = kotlin.random.Random(System.nanoTime()),
+    private val animationsEnabled: () -> Boolean = { systemAnimationsEnabled(application.contentResolver) }
 ) : AndroidViewModel(application) {
     internal val input = Input()
     internal val simulation = Simulation()
@@ -42,15 +44,14 @@ class GameViewModel internal constructor(
 
     /** The standard Android constructor uses a monotonic clock and an automatic game loop. */
     constructor(application: Application) : this(application, null, SystemClock::uptimeMillis, true)
-    private val preferences = GameStorage.preferences(application).also {
-        GameStorage.migrate(it, GameStorage.sessionPreferences(application))
-    }
+    private val preferences = GameStorage.preferences(application)
     internal val background = CustomBackground(BackgroundStore(java.io.File(application.filesDir, "backgrounds"),
         preferences, java.io.File(application.cacheDir, "background-import")), viewModelScope)
     private val resultStore = ResultStore(preferences)
     private val sessionStore = SessionStore(GameStorage.sessionPreferences(application))
     private val restored = if (initialState == null) sessionStore.read() else null
     private var sessionId = restored?.id ?: java.util.UUID.randomUUID().toString()
+    internal val armorTextureSeed: Long get() = snakeArmorSeed(sessionId)
     private var finishedAt = restored?.finishedAt ?: 0L
     var startingLevel by mutableStateOf(preferences.getInt("starting_level", 1)
         .coerceIn(GameRules.MIN_STARTING_LEVEL, GameRules.MAX_STARTING_LEVEL))
@@ -80,7 +81,7 @@ class GameViewModel internal constructor(
         private set
     val launchIntroPending by derivedStateOf { launchIntroMillis < LaunchIntroMotion.DURATION }
     val launchLogoAssembled by derivedStateOf { launchIntroMillis >= 2650L }
-    private var recordAtStart = restored?.recordAtStart ?: statistics.bestFor()
+    private var recordAtStart = restored?.recordAtStart ?: statistics.bestFor(initialState)
     /** Every qualifying round compares with the immutable record before this run, including after restoration. */
     internal val canShareRoundRecord: Boolean get() = game?.let {
         it.victoryPending && !it.gameOver && it.score > recordAtStart
@@ -101,12 +102,22 @@ class GameViewModel internal constructor(
         private set
     var victoryAnimationMillis by mutableStateOf(0L)
         private set
+    internal var collisionImpact by mutableStateOf<CollisionImpactPose?>(null)
+        private set
+    internal var collisionElapsedMs by mutableStateOf(0L)
+        private set
+    private var collisionStartedAt = 0L
+    private val movement = CommittedSnakeMotion()
+    internal var movementGeneration by mutableStateOf(0L)
+        private set
+    internal val sampledMovement: MovementSlice?
+        get() = if (simulation.playing) movement.sample(clock()) else null
     val engine = GameEngine()
     var game by mutableStateOf<GameState?>(initialState ?: restored?.state)
         private set
     var screen by mutableStateOf(if (initialState == null) GameScreen.MENU else GameScreen.PLAYING)
         private set
-    var record by mutableStateOf(statistics.bestFor())
+    var record by mutableStateOf(statistics.bestFor(game))
         private set
     private var gestures = input.createGestures(GestureConfig())
     private var timeline = GameTimeline(game?.stepMillis ?: GameRules.stepMillis(1, 1), clock(),
@@ -149,16 +160,17 @@ class GameViewModel internal constructor(
     }
 
     fun newGame() {
-        if (!activeForeground) return
+        if (!activeForeground || screen == GameScreen.COLLISION) return
         sessionId = java.util.UUID.randomUUID().toString()
         finishedAt = 0L
-        record = statistics.bestFor()
+        val state = engine.newGame(startingLevel)
+        record = statistics.bestFor(state)
         recordAtStart = record
         playedMillis = 0L
         currentResultId = null
         latestResult = null
         requestRecordName = false
-        startPlaying(engine.newGame(startingLevel), freshBoard = true)
+        startPlaying(state, freshBoard = true)
     }
 
     fun resume() {
@@ -175,6 +187,7 @@ class GameViewModel internal constructor(
 
     private fun startPlaying(state: GameState, freshBoard: Boolean, remaining: Long = state.stepMillis) {
         gestures.cancel()
+        movement.reset()
         feedback.stop()
         game = state
         if (freshBoard) options.randomizeRoundTheme()
@@ -189,6 +202,12 @@ class GameViewModel internal constructor(
 
     /** Freeze the current movement interval and release the held swipe. */
     fun pause() {
+        movement.reset()
+        if (screen == GameScreen.COLLISION) {
+            simulation.finishCollision()
+            simulation.scheduleNextEvent()
+            return
+        }
         if (screen == GameScreen.PLAYING) {
             val now = clock()
             simulation.account(now)
@@ -198,7 +217,7 @@ class GameViewModel internal constructor(
         gestures.cancel()
         simulation.syncOrdinaryMusic()
         feedback.stop()
-        simulation.saveSession()
+        if (game?.gameOver != true) simulation.saveSession()
         simulation.scheduleNextEvent()
     }
 
@@ -319,8 +338,8 @@ class GameViewModel internal constructor(
 
         fun pointerUp(x: Float, y: Float, time: Long) {
             if (!simulation.playing) return
-            releaseAcceleration(time)
             gestures.up(x, y, time)
+            releaseAcceleration(time)
             simulation.scheduleNextEvent()
         }
 
@@ -331,9 +350,18 @@ class GameViewModel internal constructor(
         }
 
         private fun releaseAcceleration(now: Long) {
-            if (simulation.playing && timeline.held) game?.let { timeline.setHeld(false, now, it.stepMillis) }
+            if (simulation.playing && timeline.held) game?.let {
+                timeline.setHeld(false, now, it.stepMillis)
+                movement.retime(now, timeline.deadline)
+            }
         }
     }
+
+    /** Project the existing account clock for presentation without advancing the simulation or writing a session. */
+    internal val snakeFaceTimeMs: Long?
+        get() = if (simulation.playing && animationsEnabled()) {
+            playedMillis + (clock() - lastAccountedAt).coerceAtLeast(0L)
+        } else null
 
     internal inner class Simulation {
         val playing: Boolean get() = screen == GameScreen.PLAYING && activeForeground
@@ -343,7 +371,7 @@ class GameViewModel internal constructor(
                 !musicEnabled || !activeForeground -> MusicMode.SILENT
                 screen == GameScreen.PLAYING -> MusicMode.GAME
                 screen == GameScreen.VICTORY || screen == GameScreen.RECORD -> MusicMode.RECORD
-                screen == GameScreen.GAME_OVER -> MusicMode.SILENT
+                screen == GameScreen.GAME_OVER || screen == GameScreen.COLLISION -> MusicMode.SILENT
                 else -> MusicMode.MENU
             }
             music?.setMode(next)
@@ -351,22 +379,22 @@ class GameViewModel internal constructor(
 
         fun scheduleNextEvent() {
             val timer = timer ?: return
-            if (!playing) {
-                timer.cancel()
-                scheduledAt = null
-                return
+            val deadline = when {
+                playing -> minOf(timeline.deadline, gestures.holdDeadline ?: Long.MAX_VALUE)
+                collisionImpact != null -> collisionStartedAt + COLLISION_DURATION_MS
+                else -> null
             }
-            val deadline = minOf(timeline.deadline, gestures.holdDeadline ?: Long.MAX_VALUE)
-            if (scheduledAt != deadline) {
-                scheduledAt = deadline
-                timer.schedule((deadline - clock()).coerceAtLeast(0L)) {
-                    scheduledAt = null
-                    advanceFrame(clock())
-                }
+            if (scheduledAt == deadline) return
+            scheduledAt = deadline
+            if (deadline == null) timer.cancel()
+            else timer.schedule((deadline - clock()).coerceAtLeast(0L)) {
+                scheduledAt = null
+                advanceFrame()
             }
         }
 
-        fun advanceFrame(now: Long) {
+        fun advanceFrame(now: Long = clock()) {
+            advanceCollision(now)
             while (playing) {
                 val holdAt = gestures.holdDeadline ?: Long.MAX_VALUE
                 val at = minOf(holdAt, timeline.deadline)
@@ -376,6 +404,7 @@ class GameViewModel internal constructor(
                 else {
                     gestures.consumeHold()
                     timeline.setHeld(true, at, checkNotNull(game).stepMillis)
+                    movement.retime(at, timeline.deadline)
                 }
             }
             if (playing) account(now)
@@ -389,31 +418,66 @@ class GameViewModel internal constructor(
         }
 
         fun step(at: Long, manual: Boolean) {
-            val previous = game ?: return
+            val previous = game?.takeIf { playing && !it.gameOver } ?: return
             val next = engine.step(previous, manual)
             game = next
             if (manual) timeline.retime(at, next.stepMillis) else timeline.nextStep(at, next.stepMillis)
+            if (animationsEnabled()) movement.commit(previous, next, at, timeline.deadline) else movement.reset()
+            movementGeneration++
             when {
-                next.gameOver -> {
-                    finishedAt = System.currentTimeMillis()
-                    gestures.cancel()
-                    feedback.stop()
-                    saveSession()
-                    statistics.saveResult(next)
-                    screen = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
-                }
+                next.gameOver -> commitLoss(previous, next)
                 next.victoryPending -> {
                     gestures.cancel()
                     feedback.stop()
+                    if (next.body.size > previous.body.size) feedback.play(FeedbackEvent.FRUIT, soundEnabled, false)
                     screen = GameScreen.VICTORY
                     victoryAnimationMillis = 0L
                 }
-                next.eaten > previous.eaten -> feedback.play(FeedbackEvent.FRUIT, soundEnabled, vibrationAllowed)
-                manual -> feedback.play(FeedbackEvent.MANUAL, soundEnabled, vibrationAllowed)
+                next.body.size > previous.body.size -> {
+                    feedback.play(FeedbackEvent.FRUIT, soundEnabled, vibrationAllowed)
+                }
             }
             if (next != previous && !next.gameOver) saveSession()
             if (next.gameOver || next.victoryPending) syncOrdinaryMusic()
         }
+
+        private fun commitLoss(previous: GameState, next: GameState) {
+            val contactAt = clock()
+            finishedAt = System.currentTimeMillis()
+            gestures.cancel()
+            feedback.stop()
+            saveSession()
+            statistics.saveResult(next)
+            val contact = CollisionImpactPose.fromStep(previous, next)
+            when {
+                contact != null -> feedback.play(FeedbackEvent.COLLISION, soundEnabled, false)
+                next.body.size > previous.body.size -> feedback.play(FeedbackEvent.FRUIT, soundEnabled, false)
+            }
+            val impact = contact?.takeIf { animationsEnabled() }
+            if (impact == null) screen = lossScreen()
+            else {
+                collisionStartedAt = contactAt
+                collisionElapsedMs = 0L
+                collisionImpact = impact
+                screen = GameScreen.COLLISION
+            }
+        }
+
+        private fun advanceCollision(now: Long) {
+            if (collisionImpact == null) return
+            val elapsed = (now - collisionStartedAt).coerceAtLeast(collisionElapsedMs)
+            if (elapsed < COLLISION_DURATION_MS && animationsEnabled()) collisionElapsedMs = elapsed
+            else finishCollision()
+        }
+
+        fun finishCollision() {
+            collisionImpact = null
+            collisionElapsedMs = 0L
+            screen = lossScreen()
+            syncOrdinaryMusic()
+        }
+
+        private fun lossScreen() = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
 
         fun saveSession() {
             val state = game ?: return
@@ -493,8 +557,12 @@ class GameViewModel internal constructor(
     /** Statistics operations use the model's state; they do not keep a second copy. */
     internal inner class Statistics {
         /** Historical rules and difficulty records remain separate from the new Marathon record. */
-        fun bestFor(): Long = results.filter { it.difficulty == null && it.rulesVersion == GameRules.VERSION }
-            .maxOfOrNull { it.score } ?: 0
+        fun bestFor(state: GameState?): Long {
+            val version = state?.rulesVersion ?: GameRules.VERSION
+            val quickStart = version == GameRules.VERSION && (state?.startingLevel ?: startingLevel) > 1
+            return results.filter { it.difficulty == null && it.rulesVersion == version && it.quickStart == quickStart }
+                .maxOfOrNull { it.score } ?: 0
+        }
 
         /** Clears saved results without changing settings or the current game's state. */
         fun resetStatistics() {
@@ -517,15 +585,17 @@ class GameViewModel internal constructor(
             if (currentResultId != null) return
             val existing = results.firstOrNull { it.id == sessionId }
             val result = existing ?: GameResult(sessionId, finishedAt, playerName.ifBlank { "Игрок" }, state.score,
-                state.eaten, state.level, playedMillis, completedRounds = state.completedRounds)
+                state.eaten, state.level, playedMillis, rulesVersion = state.rulesVersion,
+                completedRounds = state.completedRounds, startingLevel = state.startingLevel)
             latestResult = result
             currentResultId = result.id
             requestRecordName = existing == null && state.score > recordAtStart
             if (existing == null) {
                 results = listOf(result) + results
                 resultStore.write(results)
+                legacyRecord = GameStorage.legacyRecord(preferences, results)
             }
-            record = bestFor()
+            record = bestFor(state)
         }
 
         /** Updates a record holder's name, replacing blank input with a neutral label. */
@@ -598,7 +668,11 @@ class GameViewModel internal constructor(
         fun back() {
             if (launchIntroPending) { finishLaunchIntro(); return }
             if (screen == GameScreen.PRIVACY || screen == GameScreen.LEGAL) { contacts(); return }
-            if (screen == GameScreen.RECORD) statistics.saveRecordName("") else menu()
+            when (screen) {
+                GameScreen.COLLISION -> pause()
+                GameScreen.RECORD -> statistics.saveRecordName("")
+                else -> menu()
+            }
         }
     }
 

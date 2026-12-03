@@ -1,0 +1,5249 @@
+{
+  "schemaVersion": 1,
+  "pixelsPerCell": 64,
+  "timeOrigin": "Physical contact. Start elapsedMs at 0 on the first fatal impact.",
+  "frameIntervalMs": 40,
+  "durationMs": 840,
+  "sampling": "At elapsedMs in [0,840) use frames[floor(elapsedMs/40)]. The 840 ms frame is transparent. Hide the overlay at and after 840 ms. No looping or interpolation.",
+  "orientation": {
+    "incoming": "Canonical movement is right (+X). Canonical screen Y increases down. Rotate the whole overlay about its contact clockwise by right=0, down=90, left=180, up=270 degrees.",
+    "anchor": "contactInTilePx gives the physical hit location in unclamped source-frame coordinates relative to the tile top-left. Multiply by boardCellPx/64 and place that point at the hit. It may fall outside the tile.",
+    "self": "The reviewed self-hit is against a perpendicular run. The single contact patch spreads along the face's local +/-Y axis, just inside the struck side (+X). It stays oriented to the impact even on a bend. Individual armor deformations follow the real body separately.",
+    "wall": "Contact is at the playfield edge; the inward side of a canonical right wall is -X. Clip the result to the board bounds."
+  },
+  "rectFormat": "Top-left and size [x,y,width,height] in source pixels; exclusive right/bottom. Straight-alpha RGBA, normal source-over, no tint. Each tile has a transparent 1px isolation border.",
+  "clips": [
+    {
+      "theme": "classic",
+      "kind": "wall",
+      "drawable": "impact_classic_wall",
+      "bitmapSizePx": [
+        1815,
+        496
+      ],
+      "tileSizePx": [
+        165,
+        248
+      ],
+      "contactInTilePx": [
+        140,
+        105
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            165,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            330,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            495,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            660,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            825,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            990,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            1155,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            1320,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            1485,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            1650,
+            0,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            165,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            330,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            495,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            660,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            825,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            990,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            1155,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            1320,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            1485,
+            248,
+            165,
+            248
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            1650,
+            248,
+            165,
+            248
+          ]
+        }
+      ],
+      "sha256": "13aae0f304a3582b885f2b08df3864fe0a17c3e01cca10969ba2676d0e7dec6a"
+    },
+    {
+      "theme": "classic",
+      "kind": "self",
+      "drawable": "impact_classic_self",
+      "bitmapSizePx": [
+        748,
+        356
+      ],
+      "tileSizePx": [
+        68,
+        178
+      ],
+      "contactInTilePx": [
+        7,
+        89
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            68,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            136,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            204,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            272,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            340,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            408,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            476,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            544,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            612,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            680,
+            0,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            68,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            136,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            204,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            272,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            340,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            408,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            476,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            544,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            612,
+            178,
+            68,
+            178
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            680,
+            178,
+            68,
+            178
+          ]
+        }
+      ],
+      "sha256": "4ff028254ecfd119f8bc51ee24e7f8b78113d7b38be74f6d58ea14b40acbbfaf"
+    },
+    {
+      "theme": "monokai",
+      "kind": "wall",
+      "drawable": "impact_monokai_wall",
+      "bitmapSizePx": [
+        1639,
+        478
+      ],
+      "tileSizePx": [
+        149,
+        239
+      ],
+      "contactInTilePx": [
+        131,
+        109
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            149,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            298,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            447,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            596,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            745,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            894,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            1043,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            1192,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            1341,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            1490,
+            0,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            149,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            298,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            447,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            596,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            745,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            894,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            1043,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            1192,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            1341,
+            239,
+            149,
+            239
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            1490,
+            239,
+            149,
+            239
+          ]
+        }
+      ],
+      "sha256": "6c302d9112f8e2cbbbdea60bc923a2b93f1f363a458aa57ab1010d68b65c0db4"
+    },
+    {
+      "theme": "monokai",
+      "kind": "self",
+      "drawable": "impact_monokai_self",
+      "bitmapSizePx": [
+        649,
+        448
+      ],
+      "tileSizePx": [
+        59,
+        224
+      ],
+      "contactInTilePx": [
+        13,
+        112
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            59,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            118,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            177,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            236,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            295,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            354,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            413,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            472,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            531,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            590,
+            0,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            59,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            118,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            177,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            236,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            295,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            354,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            413,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            472,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            531,
+            224,
+            59,
+            224
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            590,
+            224,
+            59,
+            224
+          ]
+        }
+      ],
+      "sha256": "b7c777f74310ba640407e5922dad7bef35d4bcff23b952ceefd91348aada4913"
+    },
+    {
+      "theme": "gruvbox",
+      "kind": "wall",
+      "drawable": "impact_gruvbox_wall",
+      "bitmapSizePx": [
+        1694,
+        424
+      ],
+      "tileSizePx": [
+        154,
+        212
+      ],
+      "contactInTilePx": [
+        134,
+        99
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            154,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            308,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            462,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            616,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            770,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            924,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            1078,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            1232,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            1386,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            1540,
+            0,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            154,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            308,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            462,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            616,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            770,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            924,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            1078,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            1232,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            1386,
+            212,
+            154,
+            212
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            1540,
+            212,
+            154,
+            212
+          ]
+        }
+      ],
+      "sha256": "42bff5c9b796be087a9be54ea69930e6b3e692ceda00d48ee6efcec04c0203a2"
+    },
+    {
+      "theme": "gruvbox",
+      "kind": "self",
+      "drawable": "impact_gruvbox_self",
+      "bitmapSizePx": [
+        737,
+        320
+      ],
+      "tileSizePx": [
+        67,
+        160
+      ],
+      "contactInTilePx": [
+        10,
+        90
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            67,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            134,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            201,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            268,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            335,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            402,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            469,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            536,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            603,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            670,
+            0,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            67,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            134,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            201,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            268,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            335,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            402,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            469,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            536,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            603,
+            160,
+            67,
+            160
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            670,
+            160,
+            67,
+            160
+          ]
+        }
+      ],
+      "sha256": "6b1225022196360b877353951e328399b40aabcb770b15c2be0f2dbadaf09b6b"
+    },
+    {
+      "theme": "vscode",
+      "kind": "wall",
+      "drawable": "impact_vscode_wall",
+      "bitmapSizePx": [
+        495,
+        464
+      ],
+      "tileSizePx": [
+        45,
+        232
+      ],
+      "contactInTilePx": [
+        39,
+        116
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            45,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            90,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            135,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            180,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            225,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            270,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            315,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            360,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            405,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            450,
+            0,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            45,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            90,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            135,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            180,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            225,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            270,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            315,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            360,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            405,
+            232,
+            45,
+            232
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            450,
+            232,
+            45,
+            232
+          ]
+        }
+      ],
+      "sha256": "581c06f5542ebc1d9ad90ad7b1fed6198d0ab15f89feb30d580bf702c29e6474"
+    },
+    {
+      "theme": "vscode",
+      "kind": "self",
+      "drawable": "impact_vscode_self",
+      "bitmapSizePx": [
+        814,
+        404
+      ],
+      "tileSizePx": [
+        74,
+        202
+      ],
+      "contactInTilePx": [
+        7,
+        102
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            74,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            148,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            222,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            296,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            370,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            444,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            518,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            592,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            666,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            740,
+            0,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            74,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            148,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            222,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            296,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            370,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            444,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            518,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            592,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            666,
+            202,
+            74,
+            202
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            740,
+            202,
+            74,
+            202
+          ]
+        }
+      ],
+      "sha256": "501b81cca0c174e34300873667438db93208573cf95e318b9122e1c091e6e818"
+    },
+    {
+      "theme": "dracula",
+      "kind": "wall",
+      "drawable": "impact_dracula_wall",
+      "bitmapSizePx": [
+        1606,
+        436
+      ],
+      "tileSizePx": [
+        146,
+        218
+      ],
+      "contactInTilePx": [
+        130,
+        120
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            146,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            292,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            438,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            584,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            730,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            876,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            1022,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            1168,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            1314,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            1460,
+            0,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            146,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            292,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            438,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            584,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            730,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            876,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            1022,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            1168,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            1314,
+            218,
+            146,
+            218
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            1460,
+            218,
+            146,
+            218
+          ]
+        }
+      ],
+      "sha256": "5db83c516e0f2e7e83e3cd9c011ab376191c18818c336e802450da731b22de0c"
+    },
+    {
+      "theme": "dracula",
+      "kind": "self",
+      "drawable": "impact_dracula_self",
+      "bitmapSizePx": [
+        737,
+        362
+      ],
+      "tileSizePx": [
+        67,
+        181
+      ],
+      "contactInTilePx": [
+        3,
+        90
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            67,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            134,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            201,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            268,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            335,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            402,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            469,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            536,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            603,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            670,
+            0,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            67,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            134,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            201,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            268,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            335,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            402,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            469,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            536,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            603,
+            181,
+            67,
+            181
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            670,
+            181,
+            67,
+            181
+          ]
+        }
+      ],
+      "sha256": "c22265dea450cbbc72646a1fbfeeadf377a2a74f9fc8aaefbe8df115c32dbc9b"
+    },
+    {
+      "theme": "nord",
+      "kind": "wall",
+      "drawable": "impact_nord_wall",
+      "bitmapSizePx": [
+        880,
+        492
+      ],
+      "tileSizePx": [
+        80,
+        246
+      ],
+      "contactInTilePx": [
+        75,
+        123
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            80,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            160,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            240,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            320,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            400,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            480,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            560,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            640,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            720,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            800,
+            0,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            80,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            160,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            240,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            320,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            400,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            480,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            560,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            640,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            720,
+            246,
+            80,
+            246
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            800,
+            246,
+            80,
+            246
+          ]
+        }
+      ],
+      "sha256": "849ab69b742b672818ff4fe726b462f0ef2053e43e4b1a2a9fa7c3bf092eb328"
+    },
+    {
+      "theme": "nord",
+      "kind": "self",
+      "drawable": "impact_nord_self",
+      "bitmapSizePx": [
+        682,
+        372
+      ],
+      "tileSizePx": [
+        62,
+        186
+      ],
+      "contactInTilePx": [
+        5,
+        93
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            62,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            124,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            186,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            248,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            310,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            372,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            434,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            496,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            558,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            620,
+            0,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            62,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            124,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            186,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            248,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            310,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            372,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            434,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            496,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            558,
+            186,
+            62,
+            186
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            620,
+            186,
+            62,
+            186
+          ]
+        }
+      ],
+      "sha256": "0ef476268b7b27982c6b4bfedcd2ed512053673e8893efdae26f12e8b3a5da6f"
+    },
+    {
+      "theme": "solarized_light",
+      "kind": "wall",
+      "drawable": "impact_solarized_light_wall",
+      "bitmapSizePx": [
+        726,
+        234
+      ],
+      "tileSizePx": [
+        66,
+        117
+      ],
+      "contactInTilePx": [
+        60,
+        58
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            66,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            132,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            198,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            264,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            330,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            396,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            462,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            528,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            594,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            660,
+            0,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            66,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            132,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            198,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            264,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            330,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            396,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            462,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            528,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            594,
+            117,
+            66,
+            117
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            660,
+            117,
+            66,
+            117
+          ]
+        }
+      ],
+      "sha256": "f360e6c554c0f50f4173bc0d7299bf09f8eaf8c68160cc25ceb8921327d636e9"
+    },
+    {
+      "theme": "solarized_light",
+      "kind": "self",
+      "drawable": "impact_solarized_light_self",
+      "bitmapSizePx": [
+        671,
+        352
+      ],
+      "tileSizePx": [
+        61,
+        176
+      ],
+      "contactInTilePx": [
+        11,
+        88
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            61,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            122,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            183,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            244,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            305,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            366,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            427,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            488,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            549,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            610,
+            0,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            61,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            122,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            183,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            244,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            305,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            366,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            427,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            488,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            549,
+            176,
+            61,
+            176
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            610,
+            176,
+            61,
+            176
+          ]
+        }
+      ],
+      "sha256": "92793ac1724e6eb559c2f8b5badbffc9c3b7530c674b39dbe77528205378b5ae"
+    },
+    {
+      "theme": "solarized_dark",
+      "kind": "wall",
+      "drawable": "impact_solarized_dark_wall",
+      "bitmapSizePx": [
+        244,
+        1320
+      ],
+      "tileSizePx": [
+        122,
+        120
+      ],
+      "contactInTilePx": [
+        105,
+        60
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            122,
+            0,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            0,
+            120,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            122,
+            120,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            0,
+            240,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            122,
+            240,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            0,
+            360,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            122,
+            360,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            0,
+            480,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            122,
+            480,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            0,
+            600,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            122,
+            600,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            0,
+            720,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            122,
+            720,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            0,
+            840,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            122,
+            840,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            0,
+            960,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            122,
+            960,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            0,
+            1080,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            122,
+            1080,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            0,
+            1200,
+            122,
+            120
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            122,
+            1200,
+            122,
+            120
+          ]
+        }
+      ],
+      "sha256": "1d668a417c1fb2f1e7f53f506cb6b776ec811d1740d1c099792eea7f7dde25d7"
+    },
+    {
+      "theme": "solarized_dark",
+      "kind": "self",
+      "drawable": "impact_solarized_dark_self",
+      "bitmapSizePx": [
+        726,
+        380
+      ],
+      "tileSizePx": [
+        66,
+        190
+      ],
+      "contactInTilePx": [
+        9,
+        95
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            66,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            132,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            198,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            264,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            330,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            396,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            462,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            528,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            594,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            660,
+            0,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            66,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            132,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            198,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            264,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            330,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            396,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            462,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            528,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            594,
+            190,
+            66,
+            190
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            660,
+            190,
+            66,
+            190
+          ]
+        }
+      ],
+      "sha256": "0ac122de6466db0ce761720b38b1fd6e92a1484fa9f36f0888cb633296af6b8b"
+    },
+    {
+      "theme": "github_light",
+      "kind": "wall",
+      "drawable": "impact_github_light_wall",
+      "bitmapSizePx": [
+        1199,
+        334
+      ],
+      "tileSizePx": [
+        109,
+        167
+      ],
+      "contactInTilePx": [
+        101,
+        75
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            109,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            218,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            327,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            436,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            545,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            654,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            763,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            872,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            981,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            1090,
+            0,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            109,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            218,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            327,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            436,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            545,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            654,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            763,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            872,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            981,
+            167,
+            109,
+            167
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            1090,
+            167,
+            109,
+            167
+          ]
+        }
+      ],
+      "sha256": "e629801897a3edf8a5a573c9d36bbe8c09d55448f6c1cd0572a215855043d954"
+    },
+    {
+      "theme": "github_light",
+      "kind": "self",
+      "drawable": "impact_github_light_self",
+      "bitmapSizePx": [
+        759,
+        294
+      ],
+      "tileSizePx": [
+        69,
+        147
+      ],
+      "contactInTilePx": [
+        6,
+        74
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            69,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            138,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            207,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            276,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            345,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            414,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            483,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            552,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            621,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            690,
+            0,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            69,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            138,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            207,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            276,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            345,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            414,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            483,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            552,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            621,
+            147,
+            69,
+            147
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            690,
+            147,
+            69,
+            147
+          ]
+        }
+      ],
+      "sha256": "252252f7aab3e7952fbbb684f4b6daa89e2bca0cc97e1872ec4ce1b4f5b447e0"
+    },
+    {
+      "theme": "tokyo_night",
+      "kind": "wall",
+      "drawable": "impact_tokyo_night_wall",
+      "bitmapSizePx": [
+        1529,
+        402
+      ],
+      "tileSizePx": [
+        139,
+        201
+      ],
+      "contactInTilePx": [
+        131,
+        71
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            139,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            278,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            417,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            556,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            695,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            834,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            973,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            1112,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            1251,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            1390,
+            0,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            139,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            278,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            417,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            556,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            695,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            834,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            973,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            1112,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            1251,
+            201,
+            139,
+            201
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            1390,
+            201,
+            139,
+            201
+          ]
+        }
+      ],
+      "sha256": "871f2a2133cd7856fb1f5fa378a14497f88b96dce2bb5188f7e74eeb87541965"
+    },
+    {
+      "theme": "tokyo_night",
+      "kind": "self",
+      "drawable": "impact_tokyo_night_self",
+      "bitmapSizePx": [
+        836,
+        350
+      ],
+      "tileSizePx": [
+        76,
+        175
+      ],
+      "contactInTilePx": [
+        15,
+        81
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            76,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            152,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            228,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            304,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            380,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            456,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            532,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            608,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            684,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            760,
+            0,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            76,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            152,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            228,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            304,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            380,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            456,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            532,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            608,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            684,
+            175,
+            76,
+            175
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            760,
+            175,
+            76,
+            175
+          ]
+        }
+      ],
+      "sha256": "51c7f6f4ccd8c16993f7d8bab86443fe848f67874ef7788141bda97b0c70e2fa"
+    },
+    {
+      "theme": "catppuccin",
+      "kind": "wall",
+      "drawable": "impact_catppuccin_wall",
+      "bitmapSizePx": [
+        1122,
+        294
+      ],
+      "tileSizePx": [
+        102,
+        147
+      ],
+      "contactInTilePx": [
+        88,
+        74
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            102,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            204,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            306,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            408,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            510,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            612,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            714,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            816,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            918,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            1020,
+            0,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            102,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            204,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            306,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            408,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            510,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            612,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            714,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            816,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            918,
+            147,
+            102,
+            147
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            1020,
+            147,
+            102,
+            147
+          ]
+        }
+      ],
+      "sha256": "2766f20939f0ef4ddee6648b2d8ed95f806ac350dd14d0f96bc24f2d207c8ec6"
+    },
+    {
+      "theme": "catppuccin",
+      "kind": "self",
+      "drawable": "impact_catppuccin_self",
+      "bitmapSizePx": [
+        550,
+        374
+      ],
+      "tileSizePx": [
+        50,
+        187
+      ],
+      "contactInTilePx": [
+        7,
+        93
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            50,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            100,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            150,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            200,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            250,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            300,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            350,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            400,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            450,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            500,
+            0,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            50,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            100,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            150,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            200,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            250,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            300,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            350,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            400,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            450,
+            187,
+            50,
+            187
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            500,
+            187,
+            50,
+            187
+          ]
+        }
+      ],
+      "sha256": "15fb6afc8cabeaa708d738e079103dae76607ae4283e41f72ac38c4ab77ec29e"
+    },
+    {
+      "theme": "synthwave_84",
+      "kind": "wall",
+      "drawable": "impact_synthwave_84_wall",
+      "bitmapSizePx": [
+        1045,
+        332
+      ],
+      "tileSizePx": [
+        95,
+        166
+      ],
+      "contactInTilePx": [
+        79,
+        83
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            95,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            190,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            285,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            380,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            475,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            570,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            665,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            760,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            855,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            950,
+            0,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            95,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            190,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            285,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            380,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            475,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            570,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            665,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            760,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            855,
+            166,
+            95,
+            166
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            950,
+            166,
+            95,
+            166
+          ]
+        }
+      ],
+      "sha256": "d1584be01e03e9991a3533820b0c0c86ecf211b210b5af4cfb7c6c7ae7c6bef0"
+    },
+    {
+      "theme": "synthwave_84",
+      "kind": "self",
+      "drawable": "impact_synthwave_84_self",
+      "bitmapSizePx": [
+        891,
+        418
+      ],
+      "tileSizePx": [
+        81,
+        209
+      ],
+      "contactInTilePx": [
+        13,
+        104
+      ],
+      "frames": [
+        {
+          "atMs": 0,
+          "srcXYWH": [
+            0,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 40,
+          "srcXYWH": [
+            81,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 80,
+          "srcXYWH": [
+            162,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 120,
+          "srcXYWH": [
+            243,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 160,
+          "srcXYWH": [
+            324,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 200,
+          "srcXYWH": [
+            405,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 240,
+          "srcXYWH": [
+            486,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 280,
+          "srcXYWH": [
+            567,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 320,
+          "srcXYWH": [
+            648,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 360,
+          "srcXYWH": [
+            729,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 400,
+          "srcXYWH": [
+            810,
+            0,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 440,
+          "srcXYWH": [
+            0,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 480,
+          "srcXYWH": [
+            81,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 520,
+          "srcXYWH": [
+            162,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 560,
+          "srcXYWH": [
+            243,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 600,
+          "srcXYWH": [
+            324,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 640,
+          "srcXYWH": [
+            405,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 680,
+          "srcXYWH": [
+            486,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 720,
+          "srcXYWH": [
+            567,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 760,
+          "srcXYWH": [
+            648,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 800,
+          "srcXYWH": [
+            729,
+            209,
+            81,
+            209
+          ]
+        },
+        {
+          "atMs": 840,
+          "srcXYWH": [
+            810,
+            209,
+            81,
+            209
+          ]
+        }
+      ],
+      "sha256": "e2751d0b02811507baadd55be4eb3ff368bca2e8ca3a0211fdfcd961b34a69b5"
+    }
+  ]
+}

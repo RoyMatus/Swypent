@@ -32,10 +32,12 @@ data class GameState(
     val eaten: Int = 0,
     val startingLevel: Int = 1,
     val completedRounds: Long = 0,
-    val gameOver: Boolean = false
+    val gameOver: Boolean = false,
+    val rulesVersion: Int = GameRules.VERSION
 ) {
-    val level: Int get() = GameRules.level(eaten, startingLevel)
-    val stepMillis: Long get() = GameRules.stepMillis(level, startingLevel)
+    val level: Int get() = GameRules.level(eaten, startingLevel, rulesVersion)
+    val stepMillis: Long get() = GameRules.stepMillis(level, startingLevel, rulesVersion)
+    val fruitsUntilNextLevel: Long get() = GameRules.fruitsUntilNextLevel(eaten, startingLevel, rulesVersion)
     val boardFull: Boolean get() = body.size == BoardGeometry.CAPACITY
     val roundFruits: Int get() = (fruitCount(score) - completedRounds * Fruit.entries.size)
         .coerceIn(0, Fruit.entries.size.toLong()).toInt()
@@ -53,7 +55,7 @@ class GameEngine(private val random: Random = Random.Default) {
     fun nextRound(state: GameState): GameState {
         require(state.victoryPending)
         return newGame(state.startingLevel).copy(score = state.score, eaten = state.eaten,
-            completedRounds = state.completedRounds + 1)
+            completedRounds = state.completedRounds + 1, rulesVersion = state.rulesVersion)
     }
 
     /** Null denotes a rejected swipe. Each successful step consumes at most one buffered turn. */
@@ -81,7 +83,7 @@ class GameEngine(private val random: Random = Random.Default) {
     private fun move(state: GameState, direction: Direction, body: List<Cell>, growing: Boolean,
         manual: Boolean): GameState {
         val points = (if (growing) GameRules.fruitPoints(state.level).toLong() else 0L) +
-            if (manual) GameRules.MANUAL_POINTS else 0
+            if (manual && state.rulesVersion == GameRules.PREVIOUS_VERSION) 1 else 0
         return state.copy(body = body, direction = direction, turns = state.turns.drop(1),
             food = if (growing) spawnFood(body) else state.food,
             score = GameRules.addScore(state.score, points.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()),

@@ -9,17 +9,21 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LongState
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -28,8 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 internal const val FRUIT_GAP = 4f
-private const val FOOD_CELL_FRACTION = .92f
-private val FoodBackdrop = Color(0xff171b24)
 
 internal data class GameplayGeometry(val safeTop: Float, val cellHeight: Float)
 
@@ -58,6 +60,16 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
     val palette = LocalGamePalette.current
     val playing = model.screen == GameScreen.PLAYING
     val density = LocalDensity.current.density
+    val impact = model.collisionImpact
+    val faceClock = rememberSnakeFaceTime(model, playing && impact == null)
+    val visualFrame = rememberMovementFrame(model, playing)
+    if (model.autoTick && impact != null) {
+        LaunchedEffect(model, impact) {
+            while (model.collisionImpact === impact) {
+                withFrameNanos { model.simulation.advanceFrame() }
+            }
+        }
+    }
     Box(Modifier.fillMaxSize().background(palette.glass)) {
         if (model.background.enabled) BackgroundImageLayer(model.background.image, model.background.crop)
         else ThemedFieldBackground(palette)
@@ -80,22 +92,39 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                     )
                 }) {
                 GameGridBackground()
-                SnakeBoard(state, palette)
+                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
+                    faceTime = { faceClock.value },
+                    sampleMovement = {
+                        // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
+                        visualFrame.longValue
+                        model.sampledMovement
+                    }, armorSeed = model.armorTextureSeed)
                 val cellWidth = maxWidth / BoardGeometry.WIDTH
                 val cellHeight = maxHeight / BoardGeometry.HEIGHT
-                val fruitSize = minOf(cellWidth, cellHeight) * FOOD_CELL_FRACTION
-                state.food?.let { food ->
-                    Box(Modifier.offset(
-                        x = cellWidth * food.cell.x + (cellWidth - fruitSize) / 2,
-                        y = cellHeight * food.cell.y + (cellHeight - fruitSize) / 2
-                    ).size(fruitSize).background(FoodBackdrop,
-                        androidx.compose.foundation.shape.CircleShape)) {
-                        FruitIcon(food.fruit, Modifier.fillMaxSize().padding(1.dp).testTag("food"))
-                    }
-                }
+                state.food?.let { food -> BoardFruitArt(food, cellWidth, cellHeight) }
             }
         }
     }
+}
+
+@Composable
+private fun rememberMovementFrame(model: GameViewModel, playing: Boolean): LongState {
+    val frame = remember(model) { mutableLongStateOf(0L) }
+    if (model.autoTick && playing) {
+        val view = LocalView.current
+        DisposableEffect(view, model, model.movementGeneration) {
+            // The sampler uses the Android movement clock. Invalidate Canvas on actual display frames.
+            val callback = object : Runnable {
+                override fun run() {
+                    frame.longValue++
+                    if (model.sampledMovement != null) view.postOnAnimation(this)
+                }
+            }
+            if (model.sampledMovement != null) view.postOnAnimation(callback)
+            onDispose { view.removeCallbacks(callback) }
+        }
+    }
+    return frame
 }
 
 private fun Modifier.gamePointerInput(model: GameViewModel, playing: Boolean, density: Float): Modifier =

@@ -1,6 +1,7 @@
 package ru.itoltec.swypent
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
@@ -54,8 +55,15 @@ class SnakeArtworkTest {
         }
     }
 
-    @Test fun anatomicalColumnsRepeatFromNeckThroughTailIndependentlyOfPaintOrder() {
-        val headFirst = listOf(0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3)
-        assertEquals(headFirst.asReversed(), (18 downTo 1).map(::armorColumn))
+    @Test fun armorOrderIsStableAndNeverRepeatsNeighbors() {
+        val seed = snakeArmorSeed("saved-game")
+        val n = BoardGeometry.CAPACITY - 1
+        val order = SnakeArmorOrder(seed)
+        val actual = (1..n).map(order::slot)
+        assertEquals((0..9).toSet(), actual.toSet())
+        assertTrue(actual.zipWithNext().none { (first, second) -> first == second })
+        assertEquals(actual, (1..n).map(SnakeArmorOrder(seed)::slot))
+        assertTrue(actual != (1..n).map(SnakeArmorOrder(snakeArmorSeed("new-game"))::slot))
+        assertTrue(actual.take(10) != actual.drop(10).take(10))
     }
 }

@@ -9,42 +9,49 @@ internal data class GestureConfig(
     val tapMillis: Long = 240L
 )
 
-/** Recognizes one turn per contact on threshold crossing, with a separate hold deadline. */
+/** Recognizes threshold-length swipe segments during a contact and schedules one hold. */
 internal class GestureController(
     private val config: GestureConfig,
     private val turn: (Direction, Long) -> Boolean,
     private val tap: (Long) -> Unit
 ) {
-    private var start: Touch? = null
+    private var segmentStart: Touch? = null
     private var moved = false
-    private var swiped = false
+    private var lastSwipe: Direction? = null
+    private var holdScheduled = false
     var holdDeadline: Long? = null
         private set
 
     fun down(x: Float, y: Float, now: Long) {
         cancel()
-        start = Touch(x, y, now)
+        segmentStart = Touch(x, y, now)
     }
 
     fun move(x: Float, y: Float, now: Long) {
-        val first = start?.takeUnless { swiped } ?: return
-        val dx = x - first.x
-        val dy = y - first.y
+        val anchor = segmentStart ?: return
+        val dx = x - anchor.x
+        val dy = y - anchor.y
         moved = moved || hypot(dx, dy) > config.tapSlop
         if (maxOf(abs(dx), abs(dy)) < config.swipeDistance) return
-        swiped = true
+        segmentStart = anchor.copy(x = x, y = y)
         val direction = if (abs(dx) >= abs(dy)) {
             if (dx > 0) Direction.RIGHT else Direction.LEFT
         } else {
             if (dy > 0) Direction.DOWN else Direction.UP
         }
-        if (turn(direction, now) && start != null) holdDeadline = now + GameRules.HOLD_DELAY_MILLIS
+        val changedDirection = direction != lastSwipe
+        lastSwipe = direction
+        val accepted = changedDirection && turn(direction, now)
+        if (accepted && segmentStart != null && !holdScheduled) {
+            holdScheduled = true
+            holdDeadline = now + GameRules.HOLD_DELAY_MILLIS
+        }
     }
 
     fun up(x: Float, y: Float, now: Long) {
-        val first = start ?: return
+        val anchor = segmentStart ?: return
         move(x, y, now)
-        val isTap = !swiped && !moved && now - first.at <= config.tapMillis
+        val isTap = lastSwipe == null && !moved && now - anchor.downAt <= config.tapMillis
         cancel()
         if (isTap) tap(now)
     }
@@ -52,11 +59,12 @@ internal class GestureController(
     fun consumeHold() { holdDeadline = null }
 
     fun cancel() {
-        start = null
+        segmentStart = null
         moved = false
-        swiped = false
+        lastSwipe = null
+        holdScheduled = false
         holdDeadline = null
     }
 
-    private data class Touch(val x: Float, val y: Float, val at: Long)
+    private data class Touch(val x: Float, val y: Float, val downAt: Long)
 }

@@ -2,7 +2,9 @@ package ru.itoltec.swypent
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
 import android.graphics.Rect
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -19,6 +21,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -104,6 +108,122 @@ class ThemeArtTest {
             save(boardCrop, evidence, "board-$id")
             compose.runOnIdle { assertEquals("$id fixture changed", fixture, board.game) }
         }
+    }
+
+    @Test fun boardFruitStaysInItsLogicalCellUntilPickedUp() {
+        val food = Food(Cell(10, 5), Fruit.BANANA)
+        val start = GameState(listOf(Cell(8, 5), Cell(7, 5), Cell(6, 5)), direction = Direction.RIGHT, food = food)
+        val model = GameViewModel(app, start, { 1000L }, false, animationsEnabled = { false })
+        compose.setContent {
+            CompositionLocalProvider(LocalMenuSkyAnimations provides false) { SwypentApp(model) {} }
+        }
+        val board = compose.onNodeWithTag("gameArea")
+        val fruit = compose.onNodeWithTag("food")
+        fruit.assertIsDisplayed()
+        val step = board.fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label == "Шаг" }
+        compose.runOnIdle {
+            assertTrue(step.action())
+            assertEquals(Cell(9, 5), model.game?.body?.first())
+            assertEquals(food, model.game?.food)
+            assertEquals(start.body.size, model.game?.body?.size)
+            model.pause()
+        }
+        fruit.assertDoesNotExist()
+        compose.onNodeWithTag("resumeGame").performClick()
+        fruit.assertIsDisplayed()
+        compose.runOnIdle { assertEquals(food, model.game?.food) }
+        val resumedStep = board.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            .single { it.label == "Шаг" }
+        compose.runOnIdle {
+            assertTrue(resumedStep.action())
+            val picked = checkNotNull(model.game)
+            assertEquals(food.cell, picked.body.first())
+            assertEquals(start.body.size + 1, picked.body.size)
+            assertEquals(1, picked.eaten)
+            assertTrue(checkNotNull(picked.food).cell !in picked.body)
+        }
+        fruit.assertIsDisplayed()
+        compose.runOnIdle {
+            model.input.tap()
+            model.input.tap()
+            assertTrue(checkNotNull(model.game).gameOver)
+        }
+        fruit.assertDoesNotExist()
+    }
+
+    @Test fun boardFruitIsCenteredAndClippedOnSquareAndRectangularCells() {
+        val center = Cell(4, 7)
+        var cell by mutableStateOf(center)
+        var pitchY by mutableStateOf(50)
+        var backdrop by mutableStateOf(Color.Black)
+        compose.setContent {
+            val density = LocalDensity.current
+            val width = with(density) { 50.toDp() }
+            val height = with(density) { pitchY.toDp() }
+            val guard = with(density) { 8.toDp() }
+            Box(Modifier.background(backdrop).testTag("fruitGuard").padding(guard)) {
+                Box(Modifier.size(width * BoardGeometry.WIDTH, height * BoardGeometry.HEIGHT)) {
+                    BoardFruitArt(Food(cell, Fruit.WATERMELON), width, height)
+                }
+            }
+        }
+        val guard = compose.onNodeWithTag("fruitGuard")
+        for (height in listOf(50, 60)) {
+            compose.runOnIdle { pitchY = height; backdrop = Color.Black }
+            val black = guard.captureToImage().asAndroidBitmap()
+            compose.runOnIdle { backdrop = Color.White }
+            val white = guard.captureToImage().asAndroidBitmap()
+            assertEquals(50 * BoardGeometry.WIDTH + 16, black.width)
+            assertEquals(height * BoardGeometry.HEIGHT + 16, black.height)
+            val ink = fruitAlphaBounds(black, white)
+            // Watermelon alpha >= 8 occupies [18, 8, 238, 248) in the approved PNG.
+            val scale = 1.16f * minOf(50f / 220f, height / 240f)
+            assertNear("50×$height watermelon width", 220f * scale, ink.width().toFloat())
+            assertNear("50×$height watermelon height", 240f * scale, ink.height().toFloat())
+            assertNear("50×$height watermelon center x", 233f, ink.exactCenterX())
+            assertNear("50×$height watermelon center y", 8f + 7.5f * height, ink.exactCenterY())
+            Log.i("BoardFruitEvidence", "Watermelon at 50×$height px pitch: $ink (8 px guard)")
+            black.recycle()
+            white.recycle()
+        }
+        compose.runOnIdle { pitchY = 50; backdrop = Color.Black }
+        assertFruitClipsAtEdges(guard, center) { next -> cell = next }
+    }
+
+    private fun assertFruitClipsAtEdges(guard: SemanticsNodeInteraction, center: Cell, moveFruit: (Cell) -> Unit) {
+        val lastX = BoardGeometry.WIDTH - 1
+        val lastY = BoardGeometry.HEIGHT - 1
+        val columns = listOf(0, center.x, lastX)
+        val rows = listOf(0, center.y, lastY)
+        val evidence = File(app.cacheDir, "ticket-10").apply { check(isDirectory || mkdirs()) }
+        for (x in columns) for (y in rows) {
+            if (Cell(x, y) == center) continue
+            compose.runOnIdle { moveFruit(Cell(x, y)) }
+            val image = guard.captureToImage().asAndroidBitmap()
+            val ink = image.inkBounds()
+            assertTrue("Watermelon at ($x,$y) must stay inside the guard: $ink",
+                Rect(8, 8, image.width - 8, image.height - 8).contains(ink))
+            if (x == 0) assertEquals(8, ink.left)
+            if (x == lastX) assertEquals(image.width - 8, ink.right)
+            if (y == 0) assertEquals(8, ink.top)
+            if (y == lastY) assertEquals(image.height - 8, ink.bottom)
+            save(image, evidence, "edge-watermelon-$x-$y")
+            image.recycle()
+        }
+    }
+
+    private fun fruitAlphaBounds(black: Bitmap, white: Bitmap): Rect {
+        val darkPixels = IntArray(black.width * black.height)
+        val lightPixels = IntArray(darkPixels.size)
+        black.getPixels(darkPixels, 0, black.width, 0, 0, black.width, black.height)
+        white.getPixels(lightPixels, 0, white.width, 0, 0, white.width, white.height)
+        val bounds = Rect()
+        for (y in 0 until black.height) for (x in 0 until black.width) {
+            val index = y * black.width + x
+            val alpha = 255 + AndroidColor.red(darkPixels[index]) - AndroidColor.red(lightPixels[index])
+            if (alpha >= 8) bounds.union(x, y, x + 1, y + 1)
+        }
+        return bounds
     }
 
     @Test fun authoredMotionChangesExactlyTheAnimatedThemes() {
