@@ -69,11 +69,33 @@ class StartingLevelTest {
         }
     }
 
-    @Test fun sessionsRetainStartAndRejectPreviousRules() {
+    @Test fun quickStartMarathonAndLegacyResultsKeepIndependentRecords() {
+        val preferences = requireNotNull(GameStorage.testPreferences)
+        val store = ResultStore(preferences)
+        val legacy = GameResult("legacy", 1, "Игрок", 9000, 10, 2, 1000, rulesVersion = GameRules.PREVIOUS_VERSION)
+        val quick = legacy.copy(id = "quick", dateMillis = 2, score = 7000,
+            rulesVersion = GameRules.VERSION, startingLevel = 5)
+        val marathon = quick.copy(id = "marathon", dateMillis = 3, score = 400, startingLevel = 1)
+        store.write(listOf(marathon, quick, legacy))
+        val model = GameViewModel(app, null, { 1000L }, false)
+        assertEquals(listOf(legacy, quick, marathon), model.recordResults)
+        assertEquals(400L, model.statistics.bestFor(GameEngine().newGame(1)))
+        assertEquals(7000L, model.statistics.bestFor(GameEngine().newGame(15)))
+        assertEquals(9000L, model.legacyRecord)
+    }
+
+    @Test fun sessionsRetainStartAndLegacyRules() {
         val state = GameEngine().newGame(startingLevel = 5).copy(eaten = 49)
         val session = GameSession("start-five", state, 100, state.stepMillis, 0)
         val encoded = encodeSession(session)
         assertEquals(session, decodeSession(encoded))
+        val legacy = session.copy(state = state.copy(rulesVersion = GameRules.PREVIOUS_VERSION),
+            remainingMillis = 300)
+        val restored = requireNotNull(decodeSession(encodeSession(legacy)))
+        assertEquals(legacy, restored)
+        assertEquals(5, restored.state.level)
+        assertEquals(399L, restored.state.stepMillis)
+        assertEquals(1L, restored.state.fruitsUntilNextLevel)
         assertEquals(null, decodeSession(JSONObject(encoded).put("version", 7).toString()))
         for (invalid in listOf(0, 16)) {
             assertEquals(null, decodeSession(JSONObject(encoded).put("start", invalid).toString()))

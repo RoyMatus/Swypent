@@ -50,8 +50,8 @@ class CollisionFruitRoutingTest {
         val ordinary = pickup.copy(food = null)
         assertTrue(events(ordinary).isEmpty())
         assertTrue(events(ordinary, manual = false).isEmpty())
-        val nextTapWins = ordinary.copy(score = GameRules.ROUND_SCORE.toLong() - GameRules.MANUAL_POINTS)
-        assertTrue(events(nextTapWins).isEmpty())
+        val nearRoundEnd = ordinary.copy(score = GameRules.ROUND_SCORE.toLong() - 1)
+        assertTrue(events(nearRoundEnd).isEmpty())
     }
 
     @Test fun restoredLossDoesNotReplayTheCollisionCue() {

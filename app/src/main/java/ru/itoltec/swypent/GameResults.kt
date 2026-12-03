@@ -47,8 +47,16 @@ data class GameResult(
     val durationMillis: Long,
     val rulesVersion: Int = GameRules.VERSION,
     val completedRounds: Long = 0,
-    val difficulty: Difficulty? = null
-)
+    val difficulty: Difficulty? = null,
+    val startingLevel: Int = GameRules.MIN_STARTING_LEVEL
+) {
+    internal val modeLabel: String get() = when {
+        rulesVersion != GameRules.VERSION -> "Прежние правила"
+        quickStart -> "Быстрый старт"
+        else -> "Марафон"
+    }
+    internal val quickStart: Boolean get() = rulesVersion == GameRules.VERSION && startingLevel > 1
+}
 
 /** Unbounded local result history; stable IDs prevent duplicate writes. */
 class ResultStore(private val preferences: SharedPreferences) {
@@ -61,7 +69,8 @@ class ResultStore(private val preferences: SharedPreferences) {
                 row.gameCounter("score"), row.getInt("eaten"), row.getInt("level"), row.getLong("duration"),
                     row.optInt("rulesVersion", 2),
                 if (row.has("completedRounds")) row.gameCounter("completedRounds") else 0,
-                Difficulty.find(row.optString("difficulty")))
+                Difficulty.find(row.optString("difficulty")),
+                row.optInt("startingLevel", GameRules.MIN_STARTING_LEVEL))
         }.getOrNull() }
     }.getOrDefault(emptyList())
 
@@ -73,7 +82,8 @@ class ResultStore(private val preferences: SharedPreferences) {
                 .put("name", result.name).put("score", result.score).put("eaten", result.eaten)
                 .put("level", result.level).put("duration", result.durationMillis).put("rulesVersion",
                     result.rulesVersion)
-                .put("completedRounds", result.completedRounds).put("difficulty", result.difficulty?.id))
+                .put("completedRounds", result.completedRounds).put("difficulty", result.difficulty?.id)
+                .put("startingLevel", result.startingLevel))
         }
         preferences.edit().putString("results_v2", array.toString()).commit()
     }
@@ -81,10 +91,10 @@ class ResultStore(private val preferences: SharedPreferences) {
 
 /** Keeps chronological personal-best eligibility, then ranks display by score, newer date and stable ID. */
 fun recordHistory(results: List<GameResult>): List<GameResult> {
-    val best = mutableMapOf<Pair<Int, Difficulty?>, Long>()
+    val best = mutableMapOf<Triple<Int, Difficulty?, Boolean>, Long>()
     val ids = mutableSetOf<String>()
     results.asReversed().sortedBy { it.dateMillis }.forEach { result ->
-        val key = result.rulesVersion to result.difficulty
+        val key = Triple(result.rulesVersion, result.difficulty, result.quickStart)
         if (result.score > (best[key] ?: 0)) {
             best[key] = result.score
             ids += result.id
