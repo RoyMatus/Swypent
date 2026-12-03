@@ -13,6 +13,10 @@ import android.graphics.RectF
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -31,6 +35,7 @@ private const val OPAQUE_ALPHA = 255
 internal fun SnakeBoard(
     state: GameState,
     palette: GamePalette,
+    armorSeed: Long = 0L,
     impact: CollisionImpactPose? = null,
     impactElapsedMs: Long = 0L,
     sampleMovement: () -> MovementSlice? = { null },
@@ -40,6 +45,8 @@ internal fun SnakeBoard(
     val effect = remember(resources, palette.id, impact) {
         impact?.let { ImpactArtwork(resources, palette.id, it) }
     }
+    val materialOrder = remember(armorSeed) { SnakeArmorOrder(armorSeed) }
+    SideEffect { artwork.materialOrder = materialOrder }
     Canvas(Modifier.fillMaxSize().testTag("snakeBoard")) {
         drawIntoCanvas {
             val motion = if (effect == null) sampleMovement() else null
@@ -60,6 +67,8 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
     private val previousSource = Rect()
     private val plusMode = PorterDuffXfermode(PorterDuff.Mode.ADD)
     private val gainMatrix = ColorMatrix()
+
+    var materialOrder by mutableStateOf(SnakeArmorOrder(0L))
 
     fun draw(
         canvas: NativeCanvas,
@@ -97,7 +106,7 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         val cell = body[index]
         val forward = directionFrom(cell, body[index - 1])
         val rear = body.getOrNull(index + 1)?.let { directionFrom(cell, it) }
-        val sourceLeft = armorColumn(index) * ARMOR_TILE_SIZE
+        val sourceLeft = materialOrder.slot(index) * ARMOR_TILE_SIZE
         val nextRow = armorShape(forward, rear).row
         val priorRow = motion?.let { m ->
             val i = minOf(index, m.before.body.lastIndex)
