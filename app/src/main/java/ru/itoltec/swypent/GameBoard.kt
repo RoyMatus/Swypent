@@ -62,6 +62,7 @@ internal fun SnakeBoard(
 private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtworkResources, paletteId: String) {
     var facePlayedMs = -1L
     private val blinkArt = SnakeBlinkArt(resources, paletteId)
+    private val tongueArt = SnakeTongueArt(resources, paletteId)
     private val head = requireNotNull(BitmapFactory.decodeResource(resources, art.head))
     private val armor = requireNotNull(BitmapFactory.decodeResource(resources, art.armor))
     private val headDestination = RectF(0f, 0f, head.width.toFloat(), head.height.toFloat())
@@ -164,13 +165,24 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         if (motion == null) canvas.translateToCellCenter(cell, cellSize, pose?.offset)
         else canvas.translate(motion.centerX(0) * cellSize.width, motion.centerY(0) * cellSize.height)
         val priorRotation = motion?.before?.direction?.snakeRotation ?: direction.snakeRotation
-        canvas.rotate(motion?.angle(priorRotation, direction.snakeRotation) ?: direction.snakeRotation)
+        val faceAngle = motion?.angle(priorRotation, direction.snakeRotation) ?: direction.snakeRotation
+        canvas.rotate(faceAngle)
         val currentScale = motion?.let {
             val oldScale = art.headBounds.scaleFor(it.before.direction, cellSize.width, cellSize.height)
             oldScale + (scale - oldScale) * it.t
         } ?: scale
         canvas.scale(currentScale * (pose?.acrossScale ?: 1f), currentScale * (pose?.forwardScale ?: 1f))
         canvas.translate(-art.headBounds.centerX, -art.headBounds.centerY)
+        val flickFrame = snakeFlickFrame(facePlayedMs)
+        if (flickFrame >= 0) {
+            // Derive cell pitch along the rotating head axes, including non-square cells.
+            val radians = Math.toRadians(faceAngle.toDouble())
+            val s = kotlin.math.sin(radians)
+            val c = kotlin.math.cos(radians)
+            val forward = 1.0 / kotlin.math.hypot(s / cellSize.width, c / cellSize.height)
+            val cross = 1.0 / kotlin.math.hypot(c / cellSize.width, s / cellSize.height)
+            tongueArt.draw(canvas, paint, flickFrame, cross.toFloat() / currentScale, forward.toFloat() / currentScale)
+        }
         canvas.drawBitmap(head, null, headDestination, paint)
         blinkArt.draw(canvas, paint, facePlayedMs)
         canvas.restoreToCount(saved)

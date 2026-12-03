@@ -13,7 +13,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
 
-private const val FACE_CYCLE_MS = 5_000L
+internal const val FACE_CYCLE_MS = 5_000L
 private const val FACE_CUE_MS = 396L
 private const val SETTINGS_RECHECK_MS = 500L
 private const val EYE_TILE_WIDTH = 204

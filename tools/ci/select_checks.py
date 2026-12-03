@@ -106,6 +106,7 @@ FULL_SOURCES = {
     "SnakeArmorOrder.kt",
     "SnakeArtwork.kt",
     "SnakeBlinkArt.kt",
+    "SnakeTongueArt.kt",
     "ThemeSounds.kt",
     "UpdateApk.kt",
     "UpdateDownload.kt",

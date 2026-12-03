@@ -1,0 +1,60 @@
+package ru.itoltec.swypent
+
+import android.content.res.Resources
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+
+private const val FLICK_FRAME_MS = 36L
+private const val FLICK_FRAME_COUNT = 11
+private const val FLICK_NATIVE_PITCH = 192f
+private const val FLICK_TILE_WIDTH = 64
+private const val FLICK_TILE_HEIGHT = 104
+private const val HEAD_NATIVE_CENTER_X = 128f
+private const val FLICK_PIVOT_X = 32f
+private const val FLICK_PIVOT_Y = 96f
+private const val FLICK_BELOW_PIVOT = 8f
+
+internal fun snakeFlickFrame(playedMs: Long): Int {
+    if (playedMs < FACE_CYCLE_MS) return -1
+    return ((playedMs % FACE_CYCLE_MS) / FLICK_FRAME_MS).toInt().takeIf { it < FLICK_FRAME_COUNT } ?: -1
+}
+
+private fun flickArt(palette: String): Pair<Int, Int> = when (palette) {
+    "classic" -> R.drawable.snake_flick_classic to 0
+    "monokai" -> R.drawable.snake_flick_monokai to 1
+    "gruvbox" -> R.drawable.snake_flick_gruvbox to 1
+    "vscode" -> R.drawable.snake_flick_vscode to 2
+    "dracula" -> R.drawable.snake_flick_dracula to 1
+    "nord" -> R.drawable.snake_flick_nord to 1
+    "solarized_light" -> R.drawable.snake_flick_solarized_light to 1
+    "solarized_dark" -> R.drawable.snake_flick_solarized_dark to 1
+    "github_light" -> R.drawable.snake_flick_github_light to 1
+    "tokyo_night" -> R.drawable.snake_flick_tokyo_night to 1
+    "catppuccin" -> R.drawable.snake_flick_catppuccin to 1
+    "synthwave_84" -> R.drawable.snake_flick_synthwave_84 to 1
+    else -> R.drawable.snake_flick_classic to 0
+}
+
+internal class SnakeTongueArt(resources: Resources, paletteId: String) {
+    private val descriptor = flickArt(paletteId)
+    private val sheet = requireNotNull(BitmapFactory.decodeResource(resources, descriptor.first))
+    private val source = Rect()
+    private val destination = RectF()
+    /** Canvas is at the head's native 256 px transform, BEFORE its bitmap is drawn. */
+    fun draw(canvas: Canvas, paint: Paint, frame: Int, crossCellLocal: Float, forwardCellLocal: Float) {
+        val widthScale = crossCellLocal / FLICK_NATIVE_PITCH
+        val heightScale = forwardCellLocal / FLICK_NATIVE_PITCH
+        val noseY = descriptor.second.toFloat()
+        source.set(FLICK_TILE_WIDTH * frame, 0, FLICK_TILE_WIDTH * (frame + 1), FLICK_TILE_HEIGHT)
+        destination.set(
+            HEAD_NATIVE_CENTER_X - FLICK_PIVOT_X * widthScale,
+            noseY - FLICK_PIVOT_Y * heightScale,
+            HEAD_NATIVE_CENTER_X + FLICK_PIVOT_X * widthScale,
+            noseY + FLICK_BELOW_PIVOT * heightScale,
+        )
+        canvas.drawBitmap(sheet, source, destination, paint)
+    }
+}
