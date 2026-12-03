@@ -1,7 +1,7 @@
 ﻿package ru.itoltec.swypent
 
 /** Game events that can trigger short sound and vibration effects. */
-enum class FeedbackEvent { MANUAL, FRUIT }
+enum class FeedbackEvent { COLLISION, FRUIT }
 
 /** Boundary between game rules and device effects; replaceable with a recorder in tests. */
 interface GameFeedback {
