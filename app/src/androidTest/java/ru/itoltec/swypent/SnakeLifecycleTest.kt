@@ -184,9 +184,8 @@ class SnakeLifecycleTest {
         }
     }
 
-    @Test
     @SdkSuppress(minSdkVersion = 26)
-    fun captureNormalStartAcrossFirstLevelTransition() {
+    @Test fun captureNormalStartAcrossFirstLevelTransition() {
         val engine = GameEngine(kotlin.random.Random(32))
         val frame = mutableStateOf(engine.newGame(1))
         val model = model(frame.value)
@@ -203,6 +202,7 @@ class SnakeLifecycleTest {
             }
             compose.mainClock.advanceTimeByFrame()
             if (fruit >= 4) {
+                compose.mainClock.advanceTimeByFrame()
                 val image = compose.onRoot().captureToImage().asAndroidBitmap()
                 File(evidence, "fruit-$fruit.png").outputStream().use {
                     check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
