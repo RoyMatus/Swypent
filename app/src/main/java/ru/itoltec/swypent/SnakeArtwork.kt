@@ -1,7 +1,6 @@
 package ru.itoltec.swypent
 
 private const val HEAD_CELL_SPAN = 1.5f
-private const val ARMOR_MATERIAL_COUNT = 7
 private const val RIGHT_ANGLE = 90f
 private const val HALF_TURN = 180f
 private const val THREE_QUARTER_TURN = 270f
@@ -64,8 +63,6 @@ internal val Direction.snakeRotation: Float get() = when (this) {
 internal enum class ArmorShape { STRAIGHT, REAR_LEFT, REAR_RIGHT, TAIL;
     val row: Int get() = ordinal
 }
-
-internal fun armorColumn(anatomicalIndex: Int): Int = (anatomicalIndex - 1) % ARMOR_MATERIAL_COUNT
 
 internal fun armorShape(forward: Direction, rear: Direction?): ArmorShape {
     if (rear == null) return ArmorShape.TAIL

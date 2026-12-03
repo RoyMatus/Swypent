@@ -53,6 +53,7 @@ class GameViewModel internal constructor(
     private val sessionStore = SessionStore(GameStorage.sessionPreferences(application))
     private val restored = if (initialState == null) sessionStore.read() else null
     private var sessionId = restored?.id ?: java.util.UUID.randomUUID().toString()
+    internal val armorTextureSeed: Long get() = snakeArmorSeed(sessionId)
     private var finishedAt = restored?.finishedAt ?: 0L
     var startingLevel by mutableStateOf(preferences.getInt("starting_level", 1)
         .coerceIn(GameRules.MIN_STARTING_LEVEL, GameRules.MAX_STARTING_LEVEL))

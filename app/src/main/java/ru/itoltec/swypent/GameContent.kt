@@ -96,7 +96,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                         // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
                         visualFrame.longValue
                         model.sampledMovement
-                    })
+                    }, armorSeed = model.armorTextureSeed)
                 val cellWidth = maxWidth / BoardGeometry.WIDTH
                 val cellHeight = maxHeight / BoardGeometry.HEIGHT
                 state.food?.let { food -> BoardFruitArt(food, cellWidth, cellHeight) }
