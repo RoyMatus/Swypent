@@ -358,6 +358,12 @@ class GameViewModel internal constructor(
         }
     }
 
+    /** Project the existing account clock for presentation without advancing the simulation or writing a session. */
+    internal val snakeFaceTimeMs: Long?
+        get() = if (simulation.playing && animationsEnabled()) {
+            playedMillis + (clock() - lastAccountedAt).coerceAtLeast(0L)
+        } else null
+
     internal inner class Simulation {
         val playing: Boolean get() = screen == GameScreen.PLAYING && activeForeground
 
