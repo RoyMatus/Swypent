@@ -2292,6 +2292,14 @@
             <sha256 value="a5867b2f64008f165b4e796a714f4010fc2293d6a91249c6a73e0400acaf4a3d" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/emulator/proto/32.1.1/proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.emulator" name="proto" version="32.3.3">
+         <artifact name="proto-32.3.3.jar">
+            <sha256 value="2997a64898e7e886746c55882453d5697bfc694d956353b242a8831fb12ac9d6" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/emulator/proto/32.3.3/proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="proto-32.3.3.pom">
+            <sha256 value="b5724733afabe1c86df27f02fba7f6bd233d9329a6153d9d7eda8d40f59c945e" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/emulator/proto/32.3.3/proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.external.com-intellij" name="intellij-core" version="32.1.1">
          <artifact name="intellij-core-32.1.1.jar">
             <sha256 value="975b9eeca60ff222f2f38524d05f02da3b8ccfd1a7449fa211d6e88423888cb6" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/external/com-intellij/intellij-core/32.1.1/intellij-core-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
@@ -2478,12 +2486,28 @@
             <sha256 value="c2178938a01ca1758f9d66a575073492c90e6fbbea8bab8098481d9923eda977" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib/32.1.1/android-device-provider-ddmlib-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-device-provider-ddmlib" version="32.3.3">
+         <artifact name="android-device-provider-ddmlib-32.3.3.jar">
+            <sha256 value="6a8fc9399f558786b7380c89f887dea99424a39497a7b487b57d2bfebb78913f" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib/32.3.3/android-device-provider-ddmlib-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-device-provider-ddmlib-32.3.3.module">
+            <sha256 value="ce1d4246cbc541158a827330bc6d63b5731737a28c7a29a0614d8943672911de" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib/32.3.3/android-device-provider-ddmlib-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="android-device-provider-ddmlib-proto" version="32.1.1">
          <artifact name="android-device-provider-ddmlib-proto-32.1.1.jar">
             <sha256 value="475d8f354addc507912e32f0a543104bf88b8ed6c335148d7519392b9ebb14f2" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib-proto/32.1.1/android-device-provider-ddmlib-proto-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="android-device-provider-ddmlib-proto-32.1.1.pom">
             <sha256 value="9cf58834a7370b9e08c70cf1e70dc8f61156a832d3d63bf8317ee18207121158" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib-proto/32.1.1/android-device-provider-ddmlib-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="android-device-provider-ddmlib-proto" version="32.3.3">
+         <artifact name="android-device-provider-ddmlib-proto-32.3.3.jar">
+            <sha256 value="9e210c80fc7404a847be7890de4dbe688ec762574bcb6fed11c48184898da0e6" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib-proto/32.3.3/android-device-provider-ddmlib-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-device-provider-ddmlib-proto-32.3.3.pom">
+            <sha256 value="cac40d17adf1bc186c0bbadbdb6485a1226e4873b77f41e5a1f9989eaa724bc4" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib-proto/32.3.3/android-device-provider-ddmlib-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-additional-test-output" version="32.1.1">
@@ -2494,12 +2518,28 @@
             <sha256 value="f0d138b93ecf9ac75c0c1aa925e72cdcb7897bf419687f13bb1379aedcfa64fc" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output/32.1.1/android-test-plugin-host-additional-test-output-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-additional-test-output" version="32.3.3">
+         <artifact name="android-test-plugin-host-additional-test-output-32.3.3.jar">
+            <sha256 value="fa49e44c56bd06b79977d489fd7f2341ada4fec502bb9f88194c57e20b0b00f8" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output/32.3.3/android-test-plugin-host-additional-test-output-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-additional-test-output-32.3.3.module">
+            <sha256 value="637954efe8d16e482e4215db3105f33827f2adc0553cfc3192f839eb46a51785" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output/32.3.3/android-test-plugin-host-additional-test-output-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-additional-test-output-proto" version="32.1.1">
          <artifact name="android-test-plugin-host-additional-test-output-proto-32.1.1.jar">
             <sha256 value="cabf36dab6b198cbe42ff50b1995b8ae58b3ac21d28b99cd9c0ff263a1ac7dea" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/32.1.1/android-test-plugin-host-additional-test-output-proto-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="android-test-plugin-host-additional-test-output-proto-32.1.1.pom">
             <sha256 value="8cb151e2e9f5d4a8d69d13595a3765ea62b7e9432778fa9ca4a2c1e98b394e0d" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/32.1.1/android-test-plugin-host-additional-test-output-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-additional-test-output-proto" version="32.3.3">
+         <artifact name="android-test-plugin-host-additional-test-output-proto-32.3.3.jar">
+            <sha256 value="1bab4d0b9820c1ff390c83316caf233e8bf8cbead24364e4385f8b2fe8a451df" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/32.3.3/android-test-plugin-host-additional-test-output-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-additional-test-output-proto-32.3.3.pom">
+            <sha256 value="a9ccd55c7322971d6a14c1f8fd59502a2c0a8c54fce01cbee43241656e6a1862" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/32.3.3/android-test-plugin-host-additional-test-output-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-apk-installer" version="32.1.1">
@@ -2510,12 +2550,28 @@
             <sha256 value="31621310a1e4a86f42bea51fdc263defde3b56d3069a885fd898179389ee466f" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer/32.1.1/android-test-plugin-host-apk-installer-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-apk-installer" version="32.3.3">
+         <artifact name="android-test-plugin-host-apk-installer-32.3.3.jar">
+            <sha256 value="4bb496d441ac14a1039558f9e101fa6f9fe2582995c88a4212428144e9b01efb" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer/32.3.3/android-test-plugin-host-apk-installer-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-apk-installer-32.3.3.module">
+            <sha256 value="49850e4a2d8f25f8af94cbdc44e283ea046a1758f3e4e782ce3511ef7ac4844d" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer/32.3.3/android-test-plugin-host-apk-installer-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-apk-installer-proto" version="32.1.1">
          <artifact name="android-test-plugin-host-apk-installer-proto-32.1.1.jar">
             <sha256 value="2377cdec1b178fa671958e9811a9cc274a4d5c7ba9aee1345f3dd23f523944b9" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/32.1.1/android-test-plugin-host-apk-installer-proto-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="android-test-plugin-host-apk-installer-proto-32.1.1.pom">
             <sha256 value="1e5d790eb1c92456a9f7400f9c7f0145838902da622d4c8d1e536f0b8da5b990" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/32.1.1/android-test-plugin-host-apk-installer-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-apk-installer-proto" version="32.3.3">
+         <artifact name="android-test-plugin-host-apk-installer-proto-32.3.3.jar">
+            <sha256 value="16c8b04620c9ef89a59df30c8b92a020d21d7fad87af43921ed0e5684fffa0d3" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/32.3.3/android-test-plugin-host-apk-installer-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-apk-installer-proto-32.3.3.pom">
+            <sha256 value="ccdb32ecab28572a32a44ff3fbbb293592ad082798a6e9b5cd86bc4f4a054524" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/32.3.3/android-test-plugin-host-apk-installer-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-coverage" version="32.1.1">
@@ -2526,12 +2582,28 @@
             <sha256 value="713d4146a2c42023ac2027d48646ba3536e245da55f967d60ff0f3d4a8efeae4" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage/32.1.1/android-test-plugin-host-coverage-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-coverage" version="32.3.3">
+         <artifact name="android-test-plugin-host-coverage-32.3.3.jar">
+            <sha256 value="7ca810d8805764ff80d21178314f4789a6e1a319fbb5850bd409e05a103071fb" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage/32.3.3/android-test-plugin-host-coverage-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-coverage-32.3.3.module">
+            <sha256 value="66cd9507425464d1350077d453456e4d3e1e0cb814b466d1ee84c5f1709a2af4" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage/32.3.3/android-test-plugin-host-coverage-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-coverage-proto" version="32.1.1">
          <artifact name="android-test-plugin-host-coverage-proto-32.1.1.jar">
             <sha256 value="101bc3481c138cb77580ddaa70a8b662b09501b4e216f1cadfde071209854b5d" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/32.1.1/android-test-plugin-host-coverage-proto-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="android-test-plugin-host-coverage-proto-32.1.1.pom">
             <sha256 value="44255e80336308e9b5df90d59c8bfb10fefe18d072033b658bc4b0acbc7dc9f0" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/32.1.1/android-test-plugin-host-coverage-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-coverage-proto" version="32.3.3">
+         <artifact name="android-test-plugin-host-coverage-proto-32.3.3.jar">
+            <sha256 value="1b273e16b8eb0f31804d1bfeedca0cb3e63f51bedc241a523004f41269dd38fa" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/32.3.3/android-test-plugin-host-coverage-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-coverage-proto-32.3.3.pom">
+            <sha256 value="848a7ce0f38c5a4a356de98d2783c9fb35c1cdb3dcfec1820cda18aef2416d8c" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/32.3.3/android-test-plugin-host-coverage-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-device-info" version="32.1.1">
@@ -2542,12 +2614,28 @@
             <sha256 value="b180fc41a96d0c1b68019e4bc455e7572860e5d8e97be5928d38a657268c7a62" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-device-info/32.1.1/android-test-plugin-host-device-info-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-device-info" version="32.3.3">
+         <artifact name="android-test-plugin-host-device-info-32.3.3.jar">
+            <sha256 value="59f29e342d8246fb25a979b9dd20a7abc3ccf28b367ba2b5bbc2298d88137fcb" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-device-info/32.3.3/android-test-plugin-host-device-info-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-device-info-32.3.3.module">
+            <sha256 value="ab9d80c5d152cce3db9e15f83835543bdef13fa63da0d062c923aba9069a04b4" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-device-info/32.3.3/android-test-plugin-host-device-info-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-device-info-proto" version="32.1.1">
          <artifact name="android-test-plugin-host-device-info-proto-32.1.1.jar">
             <sha256 value="79d59b1da0bead945bb078f4262707b8166e5b2b1746e1f38ab36955c04fd72c" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-device-info-proto/32.1.1/android-test-plugin-host-device-info-proto-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="android-test-plugin-host-device-info-proto-32.1.1.pom">
             <sha256 value="19ca4436586bf26aaa9e220b294dc56d3fc8181d3955a7b0b538a3be23a8a6c2" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-device-info-proto/32.1.1/android-test-plugin-host-device-info-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-device-info-proto" version="32.3.3">
+         <artifact name="android-test-plugin-host-device-info-proto-32.3.3.jar">
+            <sha256 value="fa656dae94af18cfd321c63514cd2ab713ee5ec1db838938bc45a638a3e318b7" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-device-info-proto/32.3.3/android-test-plugin-host-device-info-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-device-info-proto-32.3.3.pom">
+            <sha256 value="f41e0b0fb80a187c50e6ec2eb564bd20a99a4a85f752888de0fc28074f658423" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-device-info-proto/32.3.3/android-test-plugin-host-device-info-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-emulator-control" version="32.1.1">
@@ -2558,12 +2646,28 @@
             <sha256 value="978a169509e4a327994b94892d34a468118faf52feb2f2242a9aa31b602fb8fd" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control/32.1.1/android-test-plugin-host-emulator-control-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-emulator-control" version="32.3.3">
+         <artifact name="android-test-plugin-host-emulator-control-32.3.3.jar">
+            <sha256 value="fac52d6112041f1a62bb7a0363934798fac6b91776b0479d9a0ba8a93d7d635f" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control/32.3.3/android-test-plugin-host-emulator-control-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-emulator-control-32.3.3.module">
+            <sha256 value="9d36e81196f3d9045beebe9505a061f95a44e23a2c2739af944c4f045228031c" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control/32.3.3/android-test-plugin-host-emulator-control-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-emulator-control-proto" version="32.1.1">
          <artifact name="android-test-plugin-host-emulator-control-proto-32.1.1.jar">
             <sha256 value="f399014a37e51b8567f294b9825fe7a127b217c489e371e8f17816045015c548" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/32.1.1/android-test-plugin-host-emulator-control-proto-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="android-test-plugin-host-emulator-control-proto-32.1.1.pom">
             <sha256 value="61bc2d2921be1973e57b10eab2e4171d2a17e83ecb3414f1b135f91a6078c260" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/32.1.1/android-test-plugin-host-emulator-control-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-emulator-control-proto" version="32.3.3">
+         <artifact name="android-test-plugin-host-emulator-control-proto-32.3.3.jar">
+            <sha256 value="9d42092ea872690f24dc9c4ce643841afa31f933c8910ae61be654abe61d0f05" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/32.3.3/android-test-plugin-host-emulator-control-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-emulator-control-proto-32.3.3.pom">
+            <sha256 value="f170d0fc490db7c448d0abbd5ca7088922366d363fe2dbdd9628c3feae24b049" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/32.3.3/android-test-plugin-host-emulator-control-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-logcat" version="32.1.1">
@@ -2574,12 +2678,28 @@
             <sha256 value="1071fca8cc645c6bbd3f3684eabea7dd02f53119794cfcff79fff759fc93f639" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat/32.1.1/android-test-plugin-host-logcat-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-logcat" version="32.3.3">
+         <artifact name="android-test-plugin-host-logcat-32.3.3.jar">
+            <sha256 value="22f490f2d2758cc02f255fc9e785f58395921256e0853104cb9839ffec2c00b5" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat/32.3.3/android-test-plugin-host-logcat-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-logcat-32.3.3.module">
+            <sha256 value="c9148b8eba5fe397daca5cd4666500bc91de5350b22658fe013bf938f67f3460" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat/32.3.3/android-test-plugin-host-logcat-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="android-test-plugin-host-logcat-proto" version="32.1.1">
          <artifact name="android-test-plugin-host-logcat-proto-32.1.1.jar">
             <sha256 value="36c09686c489f8120d39029226b30318129599d819997c7ad3362341a709d851" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat-proto/32.1.1/android-test-plugin-host-logcat-proto-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="android-test-plugin-host-logcat-proto-32.1.1.pom">
             <sha256 value="d3b1868c60110332b1d6247ab9a32cd1ead3624de53cd632cc2cc0a33efd4914" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat-proto/32.1.1/android-test-plugin-host-logcat-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-host-logcat-proto" version="32.3.3">
+         <artifact name="android-test-plugin-host-logcat-proto-32.3.3.jar">
+            <sha256 value="f190631031abc8bf11e73929d69884a457179629835cc860145794f196d1b4bf" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat-proto/32.3.3/android-test-plugin-host-logcat-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-host-logcat-proto-32.3.3.pom">
+            <sha256 value="be9194bb2f531c417946e8cc3f00b11985ff9ca40ac1c9afb5c7333a82af7b05" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat-proto/32.3.3/android-test-plugin-host-logcat-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="android-test-plugin-result-listener-gradle" version="32.1.1">
@@ -2590,6 +2710,14 @@
             <sha256 value="d33582595202f845c25fbe53ef398e8344deb28309131a67933cb074249de354" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle/32.1.1/android-test-plugin-result-listener-gradle-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-result-listener-gradle" version="32.3.3">
+         <artifact name="android-test-plugin-result-listener-gradle-32.3.3.jar">
+            <sha256 value="93114fe5c508102aeae85254a9a12c83f2c4e6307243b2888708bd7309fec535" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle/32.3.3/android-test-plugin-result-listener-gradle-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-result-listener-gradle-32.3.3.module">
+            <sha256 value="fa5ba86b7e7bcfcdb9cc4366b67f31a2c4c9fed5de0efd486fe299b4bbce9a4c" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle/32.3.3/android-test-plugin-result-listener-gradle-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="android-test-plugin-result-listener-gradle-proto" version="32.1.1">
          <artifact name="android-test-plugin-result-listener-gradle-proto-32.1.1.jar">
             <sha256 value="3e52c08f7dc830465b7e229e364379d381a0ba0d830d73522834835cc74ffd88" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/32.1.1/android-test-plugin-result-listener-gradle-proto-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
@@ -2598,12 +2726,28 @@
             <sha256 value="5bceeb0528a7905bbac52a1c141caf93f36f8fa72b9ceaf73ac173a4ef04d0d6" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/32.1.1/android-test-plugin-result-listener-gradle-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.utp" name="android-test-plugin-result-listener-gradle-proto" version="32.3.3">
+         <artifact name="android-test-plugin-result-listener-gradle-proto-32.3.3.jar">
+            <sha256 value="ae763a044ac7fc488ce0d13cd4a49ccae5fc9112e70601a145c9a9e7156bf9b1" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/32.3.3/android-test-plugin-result-listener-gradle-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="android-test-plugin-result-listener-gradle-proto-32.3.3.pom">
+            <sha256 value="9ba4768a3619df05377fed7bfa24c760a3b98e5be90d4040b8ed84b8257f9eda" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/32.3.3/android-test-plugin-result-listener-gradle-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.utp" name="gradle-work-action" version="32.1.1">
          <artifact name="gradle-work-action-32.1.1.jar">
             <sha256 value="d204ea49a6958bde0c457f98d854b3439a04defef992fd7dc5b74f9510d2d817" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/gradle-work-action/32.1.1/gradle-work-action-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="gradle-work-action-32.1.1.module">
             <sha256 value="b36fa10f8c68a12225c3c643ed0036fd310a3b9009a240c6f71319cc155bff56" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/gradle-work-action/32.1.1/gradle-work-action-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="gradle-work-action" version="32.3.3">
+         <artifact name="gradle-work-action-32.3.3.jar">
+            <sha256 value="c89422f7d3462bd5525e6e79abb5a9808050e3a1352e0c6ef771b1b7a22fd307" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/gradle-work-action/32.3.3/gradle-work-action-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="gradle-work-action-32.3.3.module">
+            <sha256 value="fd84198ca62e9f7bff770dbbfc9380b1121e9a23f731c3f37920614c5dd00e03" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/gradle-work-action/32.3.3/gradle-work-action-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.utp" name="gradle-work-action-api" version="32.1.1">
@@ -2634,6 +2778,14 @@
          </artifact>
          <artifact name="utp-common-32.1.1.module">
             <sha256 value="f4290e9c197a69598deaa0d3869ad6a06b37947f04bf50a268b0c7d80698e30d" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/utp-common/32.1.1/utp-common-32.1.1.module.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.utp" name="utp-common" version="32.3.3">
+         <artifact name="utp-common-32.3.3.jar">
+            <sha256 value="314f2ef53814f3930787ea02afb4ceed95891ed6c9f4d4259d7c2a63a36dd75d" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/utp-common/32.3.3/utp-common-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="utp-common-32.3.3.module">
+            <sha256 value="7a227dabd057107a80de09cb25472039be22a90f89f72d209e2d3198b87f6e0b" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/utp/utp-common/32.3.3/utp-common-32.3.3.module.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.fasterxml" name="oss-parent" version="38">
