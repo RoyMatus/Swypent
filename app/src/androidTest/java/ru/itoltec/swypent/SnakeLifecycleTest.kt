@@ -2,6 +2,8 @@ package ru.itoltec.swypent
 
 import android.app.Application
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -104,11 +106,11 @@ class SnakeLifecycleTest {
         model.input.pointerDown(0f, 0f, time)
         model.input.pointerUp(0f, 0f, time)
         assertEquals(Cell(4, 5), model.game!!.body.first())
-        assertEquals(1L, model.game!!.score)
+        assertEquals(0L, model.game!!.score)
         time = 480
         model.simulation.advanceFrame(time)
         assertEquals(Cell(5, 5), model.game!!.body.first())
-        assertEquals(1L, model.game!!.score)
+        assertEquals(0L, model.game!!.score)
     }
 
     @Test fun bendOnReleaseEndsBoostEvenIfTheHoldDeadlineWasPending() = onMain {
@@ -144,6 +146,34 @@ class SnakeLifecycleTest {
         assertEquals(Cell(4, 5), restored.game!!.body.first())
         restored.simulation.advanceFrame(time + 480)
         assertEquals(Cell(5, 5), restored.game!!.body.first())
+    }
+
+    @Test fun thresholdStepKeepsQueuedTurnAndContinueUsesNewDeadline() {
+        val before = lane.copy(score = 1600, eaten = 4, food = Food(Cell(3, 4), Fruit.CHERRY),
+            turns = listOf(Direction.UP, Direction.LEFT))
+        val model = model(before)
+        compose.setContent { SwypentApp(model) {} }
+        val progress = compose.onNodeWithTag("levelProgress").assertIsDisplayed()
+        progress.assertContentDescriptionEquals("Уровень 1. Фруктов до следующего уровня: 1.")
+        compose.runOnIdle {
+            time = 480
+            model.simulation.advanceFrame()
+            assertEquals(Cell(3, 4), model.game!!.body.first())
+            assertEquals(listOf(Direction.LEFT), model.game!!.turns)
+            assertEquals(2000L, model.game!!.score)
+        }
+        progress.assertContentDescriptionEquals("Уровень 2. Фруктов до следующего уровня: 7.")
+        compose.runOnIdle {
+            time = 500
+            model.pause()
+            time = 1000
+            val restored = model(null)
+            restored.resume()
+            restored.simulation.advanceFrame(1409)
+            assertEquals(Cell(3, 4), restored.game!!.body.first())
+            restored.simulation.advanceFrame(1410)
+            assertEquals(Cell(2, 4), restored.game!!.body.first())
+        }
     }
 
     @Test fun victoryAndTerminalHistoryAreIdempotentAcrossRestoration() = onMain {

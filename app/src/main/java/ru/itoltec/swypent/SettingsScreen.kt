@@ -133,7 +133,8 @@ internal fun SettingsDivider(accent: Color) {
 private fun StartingLevelSetting(model: GameViewModel) {
     val sliderInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        SettingsLabel("Начальный уровень: ${model.startingLevel}",
+        val mode = if (model.startingLevel == 1) "Марафон" else "Быстрый старт"
+        SettingsLabel("$mode · Начальный уровень: ${model.startingLevel}",
             "Чем выше начальный уровень, тем быстрее движется змейка. Применяется к новой игре.",
             subtitleMaxLines = Int.MAX_VALUE)
         Slider(value = model.startingLevel.toFloat(),
@@ -145,7 +146,7 @@ private fun StartingLevelSetting(model: GameViewModel) {
             valueRange = GameRules.MIN_STARTING_LEVEL.toFloat()..GameRules.MAX_STARTING_LEVEL.toFloat(),
             steps = GameRules.MAX_STARTING_LEVEL - GameRules.MIN_STARTING_LEVEL - 1,
             modifier = Modifier.fillMaxWidth().testTag("startingLevel"))
-        Text("Следующий уровень после ${model.startingLevel * GameRules.FRUITS_PER_LEVEL} фруктов",
+        Text("Следующий уровень после ${GameRules.fruitsUntilNextLevel(0, model.startingLevel)} фруктов",
             color = menuUiPalette().muted, fontSize = 11.sp)
     }
 }

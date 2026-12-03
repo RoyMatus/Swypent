@@ -8,7 +8,7 @@ import org.junit.Test
 
 class SilentTapTest {
     @get:Rule val storage = IsolatedStorageRule()
-    @Test fun ordinaryTapMovesAndScoresWithoutAnyAppFeedback() {
+    @Test fun ordinaryTapMovesWithoutPointsOrFeedback() {
         var calls = 0
         val feedback = object : GameFeedback {
             override fun play(event: FeedbackEvent, sound: Boolean, vibration: Boolean) { calls++ }
@@ -20,7 +20,7 @@ class SilentTapTest {
         val m = GameViewModel(app, state, { 100L }, false, feedback = feedback)
         m.input.tap()
         assertEquals(Cell(5, 8), m.game!!.body.first())
-        assertEquals(GameRules.MANUAL_POINTS.toLong(), m.game!!.score)
+        assertEquals(0L, m.game!!.score)
         assertEquals(0, calls)
     }
 }

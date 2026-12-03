@@ -44,9 +44,7 @@ class GameViewModel internal constructor(
 
     /** The standard Android constructor uses a monotonic clock and an automatic game loop. */
     constructor(application: Application) : this(application, null, SystemClock::uptimeMillis, true)
-    private val preferences = GameStorage.preferences(application).also {
-        GameStorage.migrate(it, GameStorage.sessionPreferences(application))
-    }
+    private val preferences = GameStorage.preferences(application)
     internal val background = CustomBackground(BackgroundStore(java.io.File(application.filesDir, "backgrounds"),
         preferences, java.io.File(application.cacheDir, "background-import")), viewModelScope)
     private val resultStore = ResultStore(preferences)
@@ -83,7 +81,7 @@ class GameViewModel internal constructor(
         private set
     val launchIntroPending by derivedStateOf { launchIntroMillis < LaunchIntroMotion.DURATION }
     val launchLogoAssembled by derivedStateOf { launchIntroMillis >= 2650L }
-    private var recordAtStart = restored?.recordAtStart ?: statistics.bestFor()
+    private var recordAtStart = restored?.recordAtStart ?: statistics.bestFor(initialState)
     /** Every qualifying round compares with the immutable record before this run, including after restoration. */
     internal val canShareRoundRecord: Boolean get() = game?.let {
         it.victoryPending && !it.gameOver && it.score > recordAtStart
@@ -119,7 +117,7 @@ class GameViewModel internal constructor(
         private set
     var screen by mutableStateOf(if (initialState == null) GameScreen.MENU else GameScreen.PLAYING)
         private set
-    var record by mutableStateOf(statistics.bestFor())
+    var record by mutableStateOf(statistics.bestFor(game))
         private set
     private var gestures = input.createGestures(GestureConfig())
     private var timeline = GameTimeline(game?.stepMillis ?: GameRules.stepMillis(1, 1), clock(),
@@ -165,13 +163,14 @@ class GameViewModel internal constructor(
         if (!activeForeground || screen == GameScreen.COLLISION) return
         sessionId = java.util.UUID.randomUUID().toString()
         finishedAt = 0L
-        record = statistics.bestFor()
+        val state = engine.newGame(startingLevel)
+        record = statistics.bestFor(state)
         recordAtStart = record
         playedMillis = 0L
         currentResultId = null
         latestResult = null
         requestRecordName = false
-        startPlaying(engine.newGame(startingLevel), freshBoard = true)
+        startPlaying(state, freshBoard = true)
     }
 
     fun resume() {
@@ -558,8 +557,12 @@ class GameViewModel internal constructor(
     /** Statistics operations use the model's state; they do not keep a second copy. */
     internal inner class Statistics {
         /** Historical rules and difficulty records remain separate from the new Marathon record. */
-        fun bestFor(): Long = results.filter { it.difficulty == null && it.rulesVersion == GameRules.VERSION }
-            .maxOfOrNull { it.score } ?: 0
+        fun bestFor(state: GameState?): Long {
+            val version = state?.rulesVersion ?: GameRules.VERSION
+            val quickStart = version == GameRules.VERSION && (state?.startingLevel ?: startingLevel) > 1
+            return results.filter { it.difficulty == null && it.rulesVersion == version && it.quickStart == quickStart }
+                .maxOfOrNull { it.score } ?: 0
+        }
 
         /** Clears saved results without changing settings or the current game's state. */
         fun resetStatistics() {
@@ -582,15 +585,17 @@ class GameViewModel internal constructor(
             if (currentResultId != null) return
             val existing = results.firstOrNull { it.id == sessionId }
             val result = existing ?: GameResult(sessionId, finishedAt, playerName.ifBlank { "Игрок" }, state.score,
-                state.eaten, state.level, playedMillis, completedRounds = state.completedRounds)
+                state.eaten, state.level, playedMillis, rulesVersion = state.rulesVersion,
+                completedRounds = state.completedRounds, startingLevel = state.startingLevel)
             latestResult = result
             currentResultId = result.id
             requestRecordName = existing == null && state.score > recordAtStart
             if (existing == null) {
                 results = listOf(result) + results
                 resultStore.write(results)
+                legacyRecord = GameStorage.legacyRecord(preferences, results)
             }
-            record = bestFor()
+            record = bestFor(state)
         }
 
         /** Updates a record holder's name, replacing blank input with a neutral label. */

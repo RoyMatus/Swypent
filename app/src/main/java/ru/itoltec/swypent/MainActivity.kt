@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -37,6 +38,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -273,14 +275,40 @@ internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
                 }.testTag("score"))
             EarnedFruits(state, scoreWidth, Modifier.width(scoreWidth).testTag("earnedFruits"))
         }
-        Column(Modifier.align(Alignment.TopStart)) {
-            Text("Уровень " + state.level, color = LocalGamePalette.current.text,
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Съедено " + state.eaten, color = LocalGamePalette.current.muted,
-                style = MaterialTheme.typography.bodyMedium)
-        }
+        LevelProgress(state, maxWidth - laneWidth, Modifier.align(Alignment.TopStart))
     }
 }
+
+@Composable
+private fun LevelProgress(state: GameState, width: Dp, modifier: Modifier) {
+    var previousLevel by remember { mutableIntStateOf(state.level) }
+    var highlighted by remember { mutableStateOf(false) }
+    LaunchedEffect(state.level) {
+        highlighted = state.level > previousLevel
+        previousLevel = state.level
+        if (highlighted) {
+            delay(LEVEL_HIGHLIGHT_MILLIS)
+            highlighted = false
+        }
+    }
+    val palette = LocalGamePalette.current
+    val level = "Уровень ${state.level} · ещё ${state.fruitsUntilNextLevel}"
+    val eaten = "Съедено ${state.eaten}"
+    val titleStyle = MaterialTheme.typography.titleMedium
+    val bodyStyle = MaterialTheme.typography.bodyMedium
+    Column(modifier.width(width)) {
+        Text(level, color = if (highlighted) palette.accent else palette.text, maxLines = 1,
+            style = titleStyle, fontWeight = FontWeight.Bold,
+            fontSize = fittedHudFont(level, titleStyle.fontSize, width, fontWeight = FontWeight.Bold),
+            modifier = Modifier.testTag("levelProgress").semantics {
+                contentDescription = "Уровень ${state.level}. Фруктов до следующего уровня: ${state.fruitsUntilNextLevel}."
+            })
+        Text(eaten, color = palette.muted, style = bodyStyle, maxLines = 1,
+            fontSize = fittedHudFont(eaten, bodyStyle.fontSize, width))
+    }
+}
+
+private const val LEVEL_HIGHLIGHT_MILLIS = 900L
 
 /** Fixed cells keep fruit columns and icon bounds stable as quantities change. */
 @Composable
@@ -344,7 +372,7 @@ private fun FruitQuantity(fruit: Fruit, count: Long, width: Dp, height: Dp) {
 private fun rememberScorePulse(state: GameState):
     androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
     val currentEaten by rememberUpdatedState(state.eaten)
-    val nearing by rememberUpdatedState(GameRules.nearingLevel(state.eaten, state.startingLevel))
+    val nearing by rememberUpdatedState(state.fruitsUntilNextLevel == 1L)
     val scale = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
         var pulsing = false

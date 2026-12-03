@@ -37,7 +37,7 @@ class GameEngineTest {
         assertEquals(0L, crashed.score)
     }
 
-    @Test fun foodIsSeparateFromCollectionAndOnlySuccessfulManualMovementAddsOne() {
+    @Test fun foodIsSeparateFromCollectionAndManualMovementAddsNoPoints() {
         val state = engine.newGame(1)
         val head = state.body.first().move(state.direction)
         val ate = engine.step(state.copy(food = Food(head, Fruit.APPLE)))
@@ -47,7 +47,7 @@ class GameEngineTest {
         assertFalse(requireNotNull(ate.food).cell in ate.body)
         val away = state.copy(food = Food(Cell(0, 0), Fruit.APPLE))
         assertEquals(0L, engine.step(away).score)
-        assertEquals(1L, engine.step(away, manual = true).score)
+        assertEquals(0L, engine.step(away, manual = true).score)
     }
 
     @Test fun fullBoardTerminatesWithNoFoodAndPreservesPoints() {
@@ -59,7 +59,7 @@ class GameEngineTest {
         assertTrue(full.boardFull)
         assertNull(full.food)
         assertEquals(BoardGeometry.CAPACITY, full.body.size)
-        assertEquals(9600L, full.score)
+        assertEquals(7600L, full.score)
     }
 
     @Test fun playableRouteReachesFirstAwardAndFullRoundAtLevelOne() {
@@ -70,14 +70,25 @@ class GameEngineTest {
             game = engine.step(requireNotNull(engine.turn(game, direction)).copy(food = Food(cell, Fruit.BANANA)))
             assertFalse(game.gameOver)
             when (index + 1) {
-                17 -> assertEquals(0, game.roundFruits)
-                18 -> assertEquals(1, game.roundFruits)
-                58 -> assertFalse(game.victoryPending)
-                59 -> break
+                4 -> {
+                    assertEquals(1600L, game.score)
+                    assertEquals(480L, game.stepMillis)
+                    assertEquals(1L, game.fruitsUntilNextLevel)
+                }
+                5 -> {
+                    assertEquals(2000L, game.score)
+                    assertEquals(430L, game.stepMillis)
+                    assertEquals(7L, game.fruitsUntilNextLevel)
+                }
+                6 -> assertEquals(2800L, game.score)
+                13 -> assertEquals(0, game.roundFruits)
+                14 -> assertEquals(1, game.roundFruits)
+                51 -> assertFalse(game.victoryPending)
+                52 -> break
             }
         }
-        assertEquals(81_600L, game.score)
-        assertEquals(59, game.eaten)
+        assertEquals(81_200L, game.score)
+        assertEquals(52, game.eaten)
         assertEquals(8, game.roundFruits)
         assertTrue(game.victoryPending)
         val next = engine.nextRound(game)
@@ -85,6 +96,8 @@ class GameEngineTest {
         assertEquals(3, next.body.size)
         assertEquals(0, next.roundFruits)
         assertEquals(game.stepMillis, next.stepMillis)
+        assertEquals(game.eaten, next.eaten)
+        assertEquals(game.fruitsUntilNextLevel, next.fruitsUntilNextLevel)
         assertEquals(game.score, next.score)
         assertEquals(game.fruitCounts, next.fruitCounts)
     }
@@ -94,12 +107,30 @@ class GameEngineTest {
         val atHead = Food(base.body.first().move(base.direction), Fruit.PEAR)
         val state = base.copy(food = atHead, score = 79_999, eaten = 990)
         val won = engine.step(state)
-        assertEquals(119_999L, won.score)
-        assertEquals(12L - 1, fruitCount(won.score))
+        assertEquals(107_599L, won.score)
+        assertEquals(10L, fruitCount(won.score))
         val next = engine.nextRound(won)
-        assertEquals(3, next.roundFruits)
-        assertEquals(2L, fruitQuantity(next.score, Fruit.GRAPES))
+        assertEquals(2, next.roundFruits)
+        assertEquals(1L, fruitQuantity(next.score, Fruit.GRAPES))
         assertEquals(1L, fruitQuantity(next.score, Fruit.APPLE))
+    }
+
+    @Test fun thresholdsAndQuickStartsUseTheSameIntervals() {
+        val thresholds = listOf(0, 5, 12, 20, 30, 42, 55, 70, 85, 100, 115, 130, 145, 160, 175, 190)
+        val intervals = listOf(480L, 430L, 390L, 350L, 315L, 285L, 260L) + List(9) { 235L }
+        val normal = engine.newGame(1)
+        thresholds.zipWithNext().forEachIndexed { index, (threshold, next) ->
+            val start = normal.copy(eaten = threshold)
+            val end = normal.copy(eaten = next - 1)
+            val quick = engine.newGame(index + 1)
+            assertEquals(index + 1, start.level)
+            assertEquals(start.level, end.level)
+            assertEquals(intervals[index], start.stepMillis)
+            assertEquals(1L, end.fruitsUntilNextLevel)
+            assertEquals(start.stepMillis, quick.stepMillis)
+            assertEquals(start.fruitsUntilNextLevel, quick.fruitsUntilNextLevel)
+            assertEquals(index + 2, quick.copy(eaten = next - threshold).level)
+        }
     }
 
     private fun serpentine(): List<Cell> = (0 until BoardGeometry.HEIGHT).flatMap { row ->

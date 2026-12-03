@@ -28,7 +28,7 @@ internal fun HelpScreen(model: GameViewModel) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             HelpGesture("↑ ← ↓ →", "Свайп", "Веди палец в сторону поворота. " +
                 "Змейка повернёт на ближайшем шаге. Разворот на 180° запрещён.")
-            HelpGesture("●", "Короткий тап", "Сделай один немедленный шаг. За успешный ручной шаг начисляется 1 очко.")
+            HelpGesture("●", "Короткий тап", "Сделай один немедленный шаг. Очки начисляются за съеденный фрукт.")
             HelpGesture("→ ━", "Свайп с удержанием",
                 "После свайпа держи палец на экране ${GameRules.HOLD_DELAY_MILLIS} мс для ускорения. " +
                 "Отпусти, чтобы вернуть обычный темп.")

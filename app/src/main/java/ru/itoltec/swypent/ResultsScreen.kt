@@ -73,6 +73,7 @@ private val Muted: Color @Composable get() = menuUiPalette().muted
 fun ResultsScreen(model: GameViewModel) {
     val latest = model.latestResult
     val records = model.recordResults
+    val recordGroups = records.groupBy(GameResult::modeLabel)
     val otherResults = model.results.filter { result -> records.none { it.id == result.id } }
     val palette = menuUiPalette()
     Box(Modifier.fillMaxSize().background(palette.background), contentAlignment = Alignment.TopCenter) {
@@ -82,7 +83,7 @@ fun ResultsScreen(model: GameViewModel) {
                 if (model.screen == GameScreen.GAME_OVER) "Итоги партии" else "История рекордов") }
             if (model.screen == GameScreen.GAME_OVER && latest != null) item {
                 AccentPanel(Ice, Modifier.padding(horizontal = 12.dp)) {
-                    Text("РЕЗУЛЬТАТ ПАРТИИ", color = Ice, style = MaterialTheme.typography.labelLarge)
+                    Text(latest.modeLabel, color = Ice, style = MaterialTheme.typography.labelLarge)
                     Text("${latest.score}", Modifier.fillMaxWidth(), fontSize = 46.sp,
                         fontWeight = FontWeight.Black, color = palette.text, textAlign = TextAlign.Center)
                     Text("очков", Modifier.fillMaxWidth(), color = Muted, textAlign = TextAlign.Center)
@@ -108,8 +109,11 @@ fun ResultsScreen(model: GameViewModel) {
                     Text("Здесь появятся ваши новые рекорды.", color = Muted)
                 }
             }
-            itemsIndexed(records, key = { _, result -> result.id }) { index, result ->
-                RecordHistoryCard(result, isBest = index == 0)
+            recordGroups.forEach { (mode, entries) ->
+                item { Text(mode, Modifier.padding(horizontal = 12.dp), color = palette.text) }
+                itemsIndexed(entries, key = { _, result -> result.id }) { index, result ->
+                    RecordHistoryCard(result, isBest = index == 0 && result.rulesVersion == GameRules.VERSION)
+                }
             }
             if (model.screen == GameScreen.RESULTS && otherResults.isNotEmpty()) {
                 item {
