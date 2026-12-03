@@ -1784,6 +1784,14 @@
             <sha256 value="2c3d001f09cc6852dafb76997f5d50313e378befb78482ebe007699a813e1a52" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/play-sdk-proto/32.1.1/play-sdk-proto-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools" name="play-sdk-proto" version="32.3.3">
+         <artifact name="play-sdk-proto-32.3.3.jar">
+            <sha256 value="43951d8d287f27b3c1242139179899af5c564e862b760353d558e4f73a881e03" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/play-sdk-proto/32.3.3/play-sdk-proto-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="play-sdk-proto-32.3.3.pom">
+            <sha256 value="8a2012b2f3dacbce3a39db5c869364ef073e1803c4a8a53076f48d863bdfedef" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/play-sdk-proto/32.3.3/play-sdk-proto-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools" name="repository" version="32.1.1">
          <artifact name="repository-32.1.1-sources.jar">
             <sha256 value="e7d0095f96f03bfec55cb26e34c3c81b34a1b3f2e1c93af72ee5f23a5325bf7c" origin="Verified 2026-12-02 against https://dl.google.com/dl/android/maven2/com/android/tools/repository/32.1.1/repository-32.1.1-sources.jar.sha256 (repository SHA-256 sidecar)"/>
@@ -1947,6 +1955,17 @@
          </artifact>
          <artifact name="aapt2-9.1.1-14792394.pom">
             <sha256 value="7892b466ff80a9e5e11f976e2defad6de0d4062c77c533939fb75ed91ba174b5" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/9.1.1-14792394/aapt2-9.1.1-14792394.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.build" name="aapt2" version="9.3.3-15703166">
+         <artifact name="aapt2-9.3.3-15703166-linux.jar">
+            <sha256 value="e772a3dae8354764f1b0793903218427f483982445207f2e4ffc8c2026755bd4" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/9.3.3-15703166/aapt2-9.3.3-15703166-linux.jar (publisher download checked with repository SHA-1 sidecar)"/>
+         </artifact>
+         <artifact name="aapt2-9.3.3-15703166-windows.jar">
+            <sha256 value="b1006ecec7e5936257e95e97f3eba7ef439d3e44178967cc048f86c9119fb231" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/9.3.3-15703166/aapt2-9.3.3-15703166-windows.jar (publisher download checked with repository SHA-1 sidecar)"/>
+         </artifact>
+         <artifact name="aapt2-9.3.3-15703166.pom">
+            <sha256 value="faa87aed1e0efaf311f56dbff57ee4dcd5ae83b34929bbda40bdaaac03182d40" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/9.3.3-15703166/aapt2-9.3.3-15703166.pom (publisher download checked with repository SHA-1 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.build" name="aapt2-proto" version="9.1.1-14792394">
@@ -2281,6 +2300,14 @@
             <sha256 value="540446e443f5223dddfa1ddf5a2289444e3c4c269a9e59202edc40c8f35c4580" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/external/com-intellij/intellij-core/32.1.1/intellij-core-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.external.com-intellij" name="intellij-core" version="32.3.3">
+         <artifact name="intellij-core-32.3.3.jar">
+            <sha256 value="3aa6ed3c10d3c44ba6d2e75975cb05230851b6ce818ce63f20d7ffbbbc3cddaa" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/external/com-intellij/intellij-core/32.3.3/intellij-core-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="intellij-core-32.3.3.pom">
+            <sha256 value="a07d6285013c3b03a6423bcc712a228e5fd1cb0f2375ba5a63ccf4c1d1a5a8ae" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/external/com-intellij/intellij-core/32.3.3/intellij-core-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.external.com-intellij" name="kotlin-compiler" version="32.1.1">
          <artifact name="kotlin-compiler-32.1.1.jar">
             <sha256 value="9351e61defe2f25e632e2cbc34ee864a7b017d193c99cadf05650a061c843297" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/external/com-intellij/kotlin-compiler/32.1.1/kotlin-compiler-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
@@ -2289,12 +2316,28 @@
             <sha256 value="e4aa1d5526a2ef5b252e5ec7f9bdea487e668fc1d28a20669e4636fb6c1983a2" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/external/com-intellij/kotlin-compiler/32.1.1/kotlin-compiler-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.external.com-intellij" name="kotlin-compiler" version="32.3.3">
+         <artifact name="kotlin-compiler-32.3.3.jar">
+            <sha256 value="2238d5eeec47355deff9f675f6243dc103a93807bfdaf9e6fa71096d92b8edf8" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/external/com-intellij/kotlin-compiler/32.3.3/kotlin-compiler-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="kotlin-compiler-32.3.3.pom">
+            <sha256 value="6a716b0415ddee6a79a7fe6be098a69330d3088652878027dc81413fc74ce45e" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/external/com-intellij/kotlin-compiler/32.3.3/kotlin-compiler-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.external.org-jetbrains" name="uast" version="32.1.1">
          <artifact name="uast-32.1.1.jar">
             <sha256 value="b75a953d4dc82baaec5d79b84b5910fd10c58c0bf0ef664e66441356ff15bf4d" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/external/org-jetbrains/uast/32.1.1/uast-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="uast-32.1.1.pom">
             <sha256 value="1f18ccb2738396ca638fec06ebc85d9a38f8431dc6256a08a7b72a43dd1eff7d" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/external/org-jetbrains/uast/32.1.1/uast-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.external.org-jetbrains" name="uast" version="32.3.3">
+         <artifact name="uast-32.3.3.jar">
+            <sha256 value="9247a598b5cdbd32ed618f312b1dd64d2db247d87ffffe5566d313ab559f86ec" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/external/org-jetbrains/uast/32.3.3/uast-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="uast-32.3.3.pom">
+            <sha256 value="534614f76f1d0625c1b38638bd965a3ebfffacac8054c76d91b0740ce3f7df1f" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/external/org-jetbrains/uast/32.3.3/uast-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.layoutlib" name="layoutlib-api" version="32.1.1">
@@ -2327,12 +2370,28 @@
             <sha256 value="5f06416e5754fd2cdb7fbd0c55038e0045e31955f69d8b296298881ad3136d2f" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint/32.1.1/lint-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.lint" name="lint" version="32.3.3">
+         <artifact name="lint-32.3.3.jar">
+            <sha256 value="178c00adc88b769a6fc555725907efcd4defa318726e888b9fcc49be6eeadf5f" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint/32.3.3/lint-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="lint-32.3.3.pom">
+            <sha256 value="ff43bdb4429c1925753982cdd52a150e0dda0945a6da6a56e63009918ad95076" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint/32.3.3/lint-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.lint" name="lint-api" version="32.1.1">
          <artifact name="lint-api-32.1.1.jar">
             <sha256 value="e5fadcb6d525fc9fcdcb86abe89a5865d36f79070e18ca2d50dc8bcf83bda4b0" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-api/32.1.1/lint-api-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="lint-api-32.1.1.pom">
             <sha256 value="030edd505392542ec0dc6bfa506244af7408bc58e363f165a5f038d339c41bca" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-api/32.1.1/lint-api-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.lint" name="lint-api" version="32.3.3">
+         <artifact name="lint-api-32.3.3.jar">
+            <sha256 value="dd3c0c1f12e04c8b61854119d0f29558b96b581b71685318d7808fc83b0ea6b7" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-api/32.3.3/lint-api-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="lint-api-32.3.3.pom">
+            <sha256 value="e72e6093c441bdd40565bcd38b89a87ab6e76b63ac4b534dbce2025f96620949" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-api/32.3.3/lint-api-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.lint" name="lint-checks" version="32.1.1">
@@ -2343,12 +2402,28 @@
             <sha256 value="f772a85492f1f814568aedb189f49437a6bf0b28fc4294dc36a89482abaeb245" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-checks/32.1.1/lint-checks-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="com.android.tools.lint" name="lint-checks" version="32.3.3">
+         <artifact name="lint-checks-32.3.3.jar">
+            <sha256 value="1e794f3d8536b3ab4e445dc4eec2a760d229473e49b01f49d9d248963569571d" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-checks/32.3.3/lint-checks-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="lint-checks-32.3.3.pom">
+            <sha256 value="15884015804ab0b8bbbcbd018a4820cbf889ddab4c41143b27b1d5da7a2fb62d" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-checks/32.3.3/lint-checks-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="com.android.tools.lint" name="lint-gradle" version="32.1.1">
          <artifact name="lint-gradle-32.1.1.jar">
             <sha256 value="0abdb1b1cd9a0bb7b9488500646a016f2c053bb31ba427645d6bf563feb93821" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-gradle/32.1.1/lint-gradle-32.1.1.jar.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
          <artifact name="lint-gradle-32.1.1.pom">
             <sha256 value="c0c986d73bb576db9dbd35fcc8ec4d0f7b994cf1bbfa4c3a08cb9fd7d5d56fe3" origin="Verified 2026-10-11 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-gradle/32.1.1/lint-gradle-32.1.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="com.android.tools.lint" name="lint-gradle" version="32.3.3">
+         <artifact name="lint-gradle-32.3.3.jar">
+            <sha256 value="9e457a5bdb3e59428eab1e8b745db2362b4395131e31a346c7a1b74ccaf77a23" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-gradle/32.3.3/lint-gradle-32.3.3.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="lint-gradle-32.3.3.pom">
+            <sha256 value="fd4b2ad191c1d735e6faaaef86a25a66112ae7a0d61a4cc550b72371bae965c9" origin="Verified 2026-12-03 against https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-gradle/32.3.3/lint-gradle-32.3.3.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="com.android.tools.lint" name="lint-model" version="32.1.1">
@@ -2933,6 +3008,9 @@
          <artifact name="error_prone_annotations-2.36.0.pom">
             <sha256 value="d79cfd37c85f76d6b754c7501ee1dc8447b7b2642c2382d778252166bd331e9c" origin="Verified 2026-12-02 against https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.36.0/error_prone_annotations-2.36.0.pom (direct artifact)"/>
          </artifact>
+         <artifact name="error_prone_annotations-2.36.0.jar">
+            <sha256 value="77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.36.0/error_prone_annotations-2.36.0.jar (separately downloaded publisher artifact)"/>
+         </artifact>
       </component>
       <component group="com.google.errorprone" name="error_prone_annotations" version="2.41.0">
          <artifact name="error_prone_annotations-2.41.0-sources.jar">
@@ -3076,6 +3154,11 @@
       <component group="com.google.guava" name="guava-parent" version="33.3.1-jre">
          <artifact name="guava-parent-33.3.1-jre.pom">
             <sha256 value="55441db27e8869dfefe053059bdf478bdc7e95585642bf391f0023345fd56287" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/33.3.1-jre/guava-parent-33.3.1-jre.pom (direct artifact)"/>
+         </artifact>
+      </component>
+      <component group="com.google.guava" name="guava-parent" version="33.4.0-jre">
+         <artifact name="guava-parent-33.4.0-jre.pom">
+            <sha256 value="3a499ed34a0d9ee0f1bcc39230021a1cd4e2f7dd0426ab6844f585465d41dcd7" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/33.4.0-jre/guava-parent-33.4.0-jre.pom (publisher download checked with repository SHA-1 sidecar)"/>
          </artifact>
       </component>
       <component group="com.google.guava" name="listenablefuture" version="1.0">
@@ -5023,6 +5106,14 @@
             <sha256 value="943e77ed5ccb99aeeb3fe5643fea5a636f6f828e3958f8605f426ddc9afab8c9" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14.pom (direct artifact)"/>
          </artifact>
       </component>
+      <component group="org.jacoco" name="org.jacoco.agent" version="0.8.15">
+         <artifact name="org.jacoco.agent-0.8.15.jar">
+            <sha256 value="81607adaa5b03a687a04049dee6b07e9665708c3e6f7b0626892ca9659be587c" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.15/org.jacoco.agent-0.8.15.jar (separately downloaded publisher artifact)"/>
+         </artifact>
+         <artifact name="org.jacoco.agent-0.8.15.pom">
+            <sha256 value="47eb24b1577e473cbba634399bc56fe7b366b18401bf911d0d8771f56f228966" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.15/org.jacoco.agent-0.8.15.pom (separately downloaded publisher artifact)"/>
+         </artifact>
+      </component>
       <component group="org.jacoco" name="org.jacoco.ant" version="0.8.14">
          <artifact name="org.jacoco.ant-0.8.14.jar">
             <sha256 value="9fff68954d5de3aad2bf838eaf886ed67d2c22a2d6c6f095548bade8c45caeae" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.ant/0.8.14/org.jacoco.ant-0.8.14.jar (direct artifact)"/>
@@ -5031,9 +5122,22 @@
             <sha256 value="2fc8e4b542163feef345eb59e898bcebdee16f65df40303032d92062427b15a5" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.ant/0.8.14/org.jacoco.ant-0.8.14.pom (direct artifact)"/>
          </artifact>
       </component>
+      <component group="org.jacoco" name="org.jacoco.ant" version="0.8.15">
+         <artifact name="org.jacoco.ant-0.8.15.jar">
+            <sha256 value="54fb6af97c95352d7deeb49113d7ad63f190eaa8cc9ae8e068fdb2f2a6de009e" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.ant/0.8.15/org.jacoco.ant-0.8.15.jar (separately downloaded publisher artifact)"/>
+         </artifact>
+         <artifact name="org.jacoco.ant-0.8.15.pom">
+            <sha256 value="96d1688a3e8723539de36eaeb3f0789ec05914585d69eae0f453c2924b559a0a" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.ant/0.8.15/org.jacoco.ant-0.8.15.pom (separately downloaded publisher artifact)"/>
+         </artifact>
+      </component>
       <component group="org.jacoco" name="org.jacoco.build" version="0.8.14">
          <artifact name="org.jacoco.build-0.8.14.pom">
             <sha256 value="87d059b35849df97779148fd7e52f63f1fcd03a4e7e64c2a61a6c9cce61a8de7" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.build/0.8.14/org.jacoco.build-0.8.14.pom (direct artifact)"/>
+         </artifact>
+      </component>
+      <component group="org.jacoco" name="org.jacoco.build" version="0.8.15">
+         <artifact name="org.jacoco.build-0.8.15.pom">
+            <sha256 value="3a2c89f80c2ab9caf1b403a62da4bcbd909ee52ea53747391267a5cdc968c123" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.build/0.8.15/org.jacoco.build-0.8.15.pom (separately downloaded publisher artifact)"/>
          </artifact>
       </component>
       <component group="org.jacoco" name="org.jacoco.core" version="0.8.14">
@@ -5044,12 +5148,28 @@
             <sha256 value="7b75bae2c1779af544369833afe1d68f5a3955e91d166cb19dff886534b1ad6c" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.14/org.jacoco.core-0.8.14.pom (direct artifact)"/>
          </artifact>
       </component>
+      <component group="org.jacoco" name="org.jacoco.core" version="0.8.15">
+         <artifact name="org.jacoco.core-0.8.15.jar">
+            <sha256 value="ade1e0fdb4cd80d8537b57c6edb70a1360c47fdc518c20c65314517479bc4d0d" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.15/org.jacoco.core-0.8.15.jar (separately downloaded publisher artifact)"/>
+         </artifact>
+         <artifact name="org.jacoco.core-0.8.15.pom">
+            <sha256 value="7b283b35bb2bda3b827b4da89ce968d257d1d98dd8594d7c8cb5b2f6d8cd9b15" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.15/org.jacoco.core-0.8.15.pom (separately downloaded publisher artifact)"/>
+         </artifact>
+      </component>
       <component group="org.jacoco" name="org.jacoco.report" version="0.8.14">
          <artifact name="org.jacoco.report-0.8.14.jar">
             <sha256 value="a3e2026060ab8b8d5c650706406234bb4c033dfd5376afeb8b1666e8ed27c453" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.14/org.jacoco.report-0.8.14.jar (direct artifact)"/>
          </artifact>
          <artifact name="org.jacoco.report-0.8.14.pom">
             <sha256 value="e2ebf2c580f86afa7f75f43a28109dd894c42463928bc9911777e35275108e58" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.14/org.jacoco.report-0.8.14.pom (direct artifact)"/>
+         </artifact>
+      </component>
+      <component group="org.jacoco" name="org.jacoco.report" version="0.8.15">
+         <artifact name="org.jacoco.report-0.8.15.jar">
+            <sha256 value="66a79e36edc77a1ebf6689e76a976e12ab4f1af515cbd09555840fba775714f4" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.15/org.jacoco.report-0.8.15.jar (separately downloaded publisher artifact)"/>
+         </artifact>
+         <artifact name="org.jacoco.report-0.8.15.pom">
+            <sha256 value="a1ea901ca04547f1dc24e75dde104b3a7171ff9d0c2b8f43b3153be09ac3c08a" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.15/org.jacoco.report-0.8.15.pom (separately downloaded publisher artifact)"/>
          </artifact>
       </component>
       <component group="org.jcommander" name="jcommander" version="1.85">
@@ -6568,6 +6688,14 @@
             <sha256 value="321ddbb7ee6fe4f53dea6b4cd6db74154d6bfa42391c1f763b361b9f485acf05" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/ow2/ow2/1.5.1/ow2-1.5.1.pom (direct artifact)"/>
          </artifact>
       </component>
+      <component group="org.ow2.asm" name="asm" version="9.10.1">
+         <artifact name="asm-9.10.1.jar">
+            <sha256 value="ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="asm-9.10.1.pom">
+            <sha256 value="e1b1c3832ca3ac0a9e563c405f4c760118b5556a4920daee14058886197e094d" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="org.ow2.asm" name="asm" version="9.9">
          <artifact name="asm-9.9-sources.jar">
             <sha256 value="e37000a2a0bc9f0bef373714ad7dde4082212351847b74618d483057a4ae186c" origin="Verified 2026-12-02 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.9/asm-9.9-sources.jar.sha256 (repository SHA-256 sidecar)"/>
@@ -6590,9 +6718,22 @@
             <sha256 value="909f24a710c728e0e5d643ec0b4834a63cb3d30022100d583d5dd6a26e35cda6" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.9/asm-analysis-9.9.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
+      <component group="org.ow2.asm" name="asm-bom" version="9.10.1">
+         <artifact name="asm-bom-9.10.1.pom">
+            <sha256 value="709472d69cf785d4b679eee0e6e0575d4b104476ddf35265ef1117e73c129cd4" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm-bom/9.10.1/asm-bom-9.10.1.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
       <component group="org.ow2.asm" name="asm-bom" version="9.9">
          <artifact name="asm-bom-9.9.pom">
             <sha256 value="0fa27336fa7b62923ca9bdc69526ebe712a3bfb1f7ee8bf76c4a0b3f85f19d62" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm-bom/9.9/asm-bom-9.9.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="org.ow2.asm" name="asm-commons" version="9.10.1">
+         <artifact name="asm-commons-9.10.1.jar">
+            <sha256 value="6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="asm-commons-9.10.1.pom">
+            <sha256 value="ceb2c43f3a273db88af8652d89ed6312f3e91a1a1e0ffc6f7823169278cf795c" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="org.ow2.asm" name="asm-commons" version="9.9">
@@ -6604,6 +6745,14 @@
          </artifact>
          <artifact name="asm-commons-9.9.pom">
             <sha256 value="18a5d3ef1377e7544b3ca3210f261396b987f6010ef591d3872adae63119ee43" origin="Verified 2026-10-11 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.9/asm-commons-9.9.pom.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+      </component>
+      <component group="org.ow2.asm" name="asm-tree" version="9.10.1">
+         <artifact name="asm-tree-9.10.1.jar">
+            <sha256 value="3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar.sha256 (repository SHA-256 sidecar)"/>
+         </artifact>
+         <artifact name="asm-tree-9.10.1.pom">
+            <sha256 value="963eebdea6e2e1ff25c9068b64a238e1585c99f8acd455595ac159a7f52b6c41" origin="Verified 2026-12-03 against https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.pom.sha256 (repository SHA-256 sidecar)"/>
          </artifact>
       </component>
       <component group="org.ow2.asm" name="asm-tree" version="9.9">
