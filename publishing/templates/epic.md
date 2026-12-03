@@ -8,7 +8,7 @@ Problem/evidence: <confirmed need and dated sources>. Unknowns: <unverified assu
 | ---: | --- | --- | --- |
 | 1 | #N | <scope> | <issue or none> |
 
-Native sub-issue order must match this table. Preparation leaves unstarted children and epic Backlog; actual execution moves the relevant item and epic to In Progress. Keep an explicitly paused item On Hold. Do not manufacture dependency links from schedule order.
+Native sub-issue order must match this table. Preparation leaves unstarted children and epic Backlog; actual execution moves the relevant item and epic to In Progress. Keep an explicitly paused item On Hold. Order is a scheduling preference, not a dependency. Run independent children in separate worktrees in parallel; coordinate overlapping ownership and use the exact-head, current-main gate for each merge. Do not manufacture dependency links from schedule order.
 
 ## Completion and delivery
 
