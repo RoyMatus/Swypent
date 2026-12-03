@@ -16,3 +16,6 @@ gradlew text eol=lf
 *.pdf binary
 *.mxl binary
 *.jar binary
+
+# Unified diff context lines use a leading space, including empty lines.
+/publishing/design/gameplay-polish-v1/game-board-after-epic-prefix.patch whitespace=-blank-at-eol

@@ -16,4 +16,3 @@
 - On device, compare a long snake with turns in all themes and at least one rectangular pitch. Keep one coherent color along the snake but show discernible variations in relief; confirm no outlines shift, no asset seam, no color cycling at turns and no changed collisions. Use app-native AAPT2 / Gradle gate before merging; this kit received packaging and offline image checks, not a device launch.
 
 Base artwork: `RoyMatus/Swypent@f3ad13be931ddf0b5c6e58fa644d052eed01ca9d` (#5). Reference v1: SHA-256 `47b1c5b8ca6d123ef6611687e1d55098b7ff9aaecf55adabc9e1e774bc21b1bf`. Only v2 should be installed for #20.
-

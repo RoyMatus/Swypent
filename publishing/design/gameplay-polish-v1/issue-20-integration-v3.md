@@ -25,4 +25,3 @@
 Prefer a separate v3-only integration commit so it can be reverted without touching later history. Otherwise, in a clean worktree run `git apply -R --check /path/to/v3/wiring/after-16.patch` and then `git apply -R /path/to/v3/wiring/after-16.patch` (or its `base.patch` counterpart if that was applied). The reverse patch also restores the original seven-column selection test. Replacing the WebPs alone is **not** enough, because the v3 selector still addresses ten columns.
 
 Delete only the added v3 `SnakeArmorOrder.kt` after reversing its wiring. Copy the twelve original v2 WebPs from the preserved V2 ZIP, SHA-256 `2976c19db8a3bf6f771986577c57256a8e209213e9927d8538d1ce10a8b80f65`, then run v2's `verify.py --repo <checkout>`. No other resources, notes, or tickets are rolled back. If a reverse apply fails because later code changed the same lines, do not force/reset; revert only the v3 integration in a new change and rerun the gates.
-
