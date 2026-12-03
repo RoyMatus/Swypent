@@ -427,7 +427,6 @@ class GameViewModel internal constructor(
                     victoryAnimationMillis = 0L
                 }
                 next.eaten > previous.eaten -> feedback.play(FeedbackEvent.FRUIT, soundEnabled, vibrationAllowed)
-                manual -> feedback.play(FeedbackEvent.MANUAL, soundEnabled, vibrationAllowed)
             }
             if (next != previous && !next.gameOver) saveSession()
             if (next.gameOver || next.victoryPending) syncOrdinaryMusic()
