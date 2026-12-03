@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,6 +58,12 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
     val playing = model.screen == GameScreen.PLAYING
     val density = LocalDensity.current.density
     val impact = model.collisionImpact
+    val visualFrame = remember(model) { mutableLongStateOf(0L) }
+    if (model.autoTick && playing) {
+        LaunchedEffect(model, playing, model.movementGeneration) {
+            do { withFrameNanos { visualFrame.longValue = it } } while (model.sampleMovement() != null)
+        }
+    }
     if (model.autoTick && impact != null) {
         LaunchedEffect(model, impact) {
             while (model.collisionImpact === impact) {
@@ -85,7 +93,12 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                     )
                 }) {
                 GameGridBackground()
-                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs)
+                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
+                    sampleMovement = {
+                        // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
+                        visualFrame.longValue
+                        model.sampleMovement()
+                    })
                 val cellWidth = maxWidth / BoardGeometry.WIDTH
                 val cellHeight = maxHeight / BoardGeometry.HEIGHT
                 state.food?.let { food -> BoardFruitArt(food, cellWidth, cellHeight) }
