@@ -42,7 +42,7 @@ class AndroidGameFeedback(private val context: Context) : GameFeedback {
         val next = ThemeSounds.forPalette(id)
         if (next != selected) stopSound()
         selected = next
-        samples.getOrPut(next) { pool.load(context, next.drop, 1) to pool.load(context, next.clear, 1) }
+        samples.getOrPut(next) { pool.load(context, next.collision, 1) to pool.load(context, next.fruit, 1) }
     }
 
     /** Skips sounds not yet loaded and requests vibration with supported Android usage attributes. */
@@ -51,13 +51,13 @@ class AndroidGameFeedback(private val context: Context) : GameFeedback {
         if (released) return
         stop()
         val pair = samples.getValue(selected)
-        val sample = if (event == FeedbackEvent.MANUAL) pair.first else pair.second
+        val sample = if (event == FeedbackEvent.COLLISION) pair.first else pair.second
         if (sound && sample in loaded) {
             val volume = selected.volume(event)
             val stream = pool.play(sample, volume, volume, 1, 0, 1f)
             if (stream != 0) streams.add(stream)
         }
-        vibrate(if (event == FeedbackEvent.MANUAL) HapticPulse.Drop else HapticPulse.Clear, vibration)
+        if (event == FeedbackEvent.FRUIT) vibrate(HapticPulse.Clear, vibration)
     }
 
     /** Previews vibration when its setting is enabled, without playing sound. */

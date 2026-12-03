@@ -8,15 +8,15 @@ import org.junit.Test
 /** Gain routing and attenuation safety; these checks cannot assess perceived loudness. */
 class ThemeSoundGainTest {
     @Test fun eventUsesItsOwnSampleGain() {
-        val pair = ThemeSoundPair(R.raw.drop_soft, R.raw.clear_soft, .4f, .2f)
-        assertEquals(.4f, pair.volume(FeedbackEvent.MANUAL), 0f)
+        val pair = ThemeSoundPair(R.raw.sfx_classic_collision, R.raw.sfx_classic_fruit, .4f, .2f)
+        assertEquals(.4f, pair.volume(FeedbackEvent.COLLISION), 0f)
         assertEquals(.2f, pair.volume(FeedbackEvent.FRUIT), 0f)
     }
 
-    @Test fun classicClearOutlierIsAttenuatedMoreThanItsDrop() {
+    @Test fun classicFruitUsesASofterGainThanCollision() {
         val pair = ThemeSounds.forPalette("classic")
-        assertTrue(pair.volume(FeedbackEvent.FRUIT) < pair.volume(FeedbackEvent.MANUAL))
-        assertTrue(pair.volume(FeedbackEvent.MANUAL) < .55f)
+        assertTrue(pair.volume(FeedbackEvent.FRUIT) < pair.volume(FeedbackEvent.COLLISION))
+        assertTrue(pair.volume(FeedbackEvent.COLLISION) < .55f)
     }
 
     @Test fun everyThemeUsesFinitePositiveAttenuationOnly() {
@@ -36,10 +36,10 @@ class ThemeSoundGainTest {
     @Test fun invalidOrAmplifyingCalibrationIsRejected() {
         for (volume in listOf(0f, -.1f, .56f, Float.NaN, Float.POSITIVE_INFINITY)) {
             assertThrows(IllegalArgumentException::class.java) {
-                ThemeSoundPair(R.raw.drop_soft, R.raw.clear_soft, volume, .2f)
+                ThemeSoundPair(R.raw.sfx_classic_collision, R.raw.sfx_classic_fruit, volume, .2f)
             }
             assertThrows(IllegalArgumentException::class.java) {
-                ThemeSoundPair(R.raw.drop_soft, R.raw.clear_soft, .2f, volume)
+                ThemeSoundPair(R.raw.sfx_classic_collision, R.raw.sfx_classic_fruit, .2f, volume)
             }
         }
     }

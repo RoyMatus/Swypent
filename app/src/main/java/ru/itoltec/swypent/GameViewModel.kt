@@ -423,10 +423,13 @@ class GameViewModel internal constructor(
                 next.victoryPending -> {
                     gestures.cancel()
                     feedback.stop()
+                    if (next.body.size > previous.body.size) feedback.play(FeedbackEvent.FRUIT, soundEnabled, false)
                     screen = GameScreen.VICTORY
                     victoryAnimationMillis = 0L
                 }
-                next.eaten > previous.eaten -> feedback.play(FeedbackEvent.FRUIT, soundEnabled, vibrationAllowed)
+                next.body.size > previous.body.size -> {
+                    feedback.play(FeedbackEvent.FRUIT, soundEnabled, vibrationAllowed)
+                }
             }
             if (next != previous && !next.gameOver) saveSession()
             if (next.gameOver || next.victoryPending) syncOrdinaryMusic()
@@ -439,7 +442,12 @@ class GameViewModel internal constructor(
             feedback.stop()
             saveSession()
             statistics.saveResult(next)
-            val impact = CollisionImpactPose.fromStep(previous, next)?.takeIf { animationsEnabled() }
+            val contact = CollisionImpactPose.fromStep(previous, next)
+            when {
+                contact != null -> feedback.play(FeedbackEvent.COLLISION, soundEnabled, false)
+                next.body.size > previous.body.size -> feedback.play(FeedbackEvent.FRUIT, soundEnabled, false)
+            }
+            val impact = contact?.takeIf { animationsEnabled() }
             if (impact == null) screen = lossScreen()
             else {
                 collisionStartedAt = contactAt
