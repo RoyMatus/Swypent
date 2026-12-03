@@ -1,0 +1,18 @@
+# #16 · Smooth movement handoff
+
+**For integration, not an APK or a second set of sprites.** The finished asset here is the movement sampler, checked wiring patch and motion reference. Render the game's existing themed bitmaps at these coordinates; do not generate or edit any head/body art. Based on RoyMatus/Swypent main `f3ad13be931ddf0b5c6e58fa644d052eed01ca9d`.
+
+## Install exactly
+
+From a clean feature worktree, extract the ZIP outside the checkout. Copy the contents of `drop-in/` into the repository root, preserving paths. Run `git apply --check /path/to/wire-movement.patch` and `git apply /path/to/wire-movement.patch`. Do not replace whole production files. If intervening work changes a patch context, retain its changes and port only the named hunks. The package does not change or persist the logical game state.
+
+* `CommittedSnakeMotion.kt`: consumes only accepted engine steps. Centers move linearly along the committed axis edge; growing tails remain at their previous cell. An early manual step keeps the currently displayed position, retains previous corner(s), and compresses the remaining polyline into the remaining visual interval; a 34 ms lower bound avoids zero-duration snaps. Never extrapolate, interpolate diagonally, or move into a collision target.
+* `GameViewModel.Simulation.step` publishes each committed move only after the existing timer's deadline update. `GameTimeline` remains the only movement timer. The sampler retimes in place on hold/release, resets on pause/start/loss and skips disabled animations. Visual presentation can trail the simulation by up to one ordinary interval; score, food, accessibility and collision rules follow the committed game state immediately.
+* `GameContent` invalidates the draw layer from Compose display frames during a transition; the visual frame loop **never** calls `Simulation.step` or `advanceFrame`. `GameBoard` samples an edge, applies the normal cell pitch including rectangular boards, rotates by the shortest heading change, blends differing armor rows, and uses the existing artwork. The #6 collision renderer still owns the terminal pose; #21/#22 belong in the head's existing local transform.
+* `trajectory.csv`, `movement-preview.webp` and `movement-still.png` are references ONLY; do not compile them into the app. Preview is a cropped board in Nord, using the existing canonical sprite files. CSV coordinates are cell centers measured from board origin; positive Y points down, canonical head angle zero is UP, clockwise is positive. 84 frames, 25 fps, 7 moves with two corners plus additional turns; the running game renders at the device frame rate.
+
+## Verified / acceptance still to run in the integration PR
+
+The sampler compiled with Kotlin 2.2.21 against this repository's actual GameEngine and GameRules. Re-run: `python verify_motion.py /absolute/path/to/Swypent /path/to/kotlinc output.csv` (omit the last two arguments to use PATH and skip CSV). The checker verifies 1,320 indexed segment-edge/growing-tail samples plus initial/retimed phase continuity, exact endpoints, no interpolation on rejected collision, and reset. The preview derives its transforms from this Kotlin run. All 84 WebP frames decode.
+
+On a device, test normal and held speed, early taps, successive swipes including #14, legal tail entry, fruit/growth, wall/self collision, pause/Continue, restoration, reduced motion and a rectangular portrait field. Capture a straight and a two-corner run at 1×. Check inactive screens stop visual frames. No Android app build, device frame-time or integration test is claimed by this package.

@@ -1,0 +1,13 @@
+# #21 · Theme-matched eyelid motion
+
+Ship 12 premultiplied-at-draw-time lossless RGBA atlases of two authored eyelids, each masked to its actual iris. No head replacement. Atlas 816 × 80: four 204 × 80 tiles, native head destination (26,72)–(230,152), up-facing. Decode only the active theme once. Tile indices 0,1,2,3 depict 28%, 58%, 84% and closed. At 5000 active milliseconds and every 5000 thereafter: 0–31 → 0, 32–59 → 1, 60–89 → 2, 90–135 → 3, 136–165 → 2, 166–193 → 1, 194–225 → 0; otherwise draw no lid.
+
+**Apply exactly one patch.** In the epic sequence after #16 use `git apply --check /path/to/packet/wiring/after-16.patch` then `git apply /path/to/packet/wiring/after-16.patch`. On untouched pinned main without #16 use `wiring/base.patch` instead. Never apply both. Both install the same authored result. The patch passes a draw-time lambda so Compose invalidates drawing without recomposing the playfield every frame. The visual-only time projection reads `GameViewModel`'s existing clock. This is the single face clock reused by #22.
+
+At times 4999, 5000, 5090, 5225, 5226, 10090 active ms inspect open, closing, closed, reopening, open, closed. Check eyes stay attached to the rotating/interpolated snout in all four directions. `preview/all-themes.jpg` shows native face + close stages; animated WebP presents everyone together with a shortened idle hold.
+
+Pinned base: `RoyMatus/Swypent@f3ad13be931ddf0b5c6e58fa644d052eed01ca9d` (includes the #5 artwork and #6 collision renderer). This is an integration packet, not an app build. Keep only the contents of `drop-in/` in production. Do not copy previews, fixtures or the ZIP to Android resources.
+
+Unzip outside the checkout. Run `python verify.py` there (standard library), or `python verify.py --pixels` for decoded-pixel measurements (Pillow). Copy `drop-in/` **contents** to your checkout root with paths preserved. Verify from the packet with `python verify.py --repo /path/to/Swypent --pixels`. On Windows use `py` or `python`. Existing files listed in the manifest are replaced deliberately; do not generate, redraw, recolor or derive art at runtime.
+
+The presentation clock samples the existing accumulated active play milliseconds plus its unaccounted monotonic delta without mutating state. It sleeps during the gap and uses vsync only during the shared 396 ms cue. It resets to rest on Pause, background, collision, game over or disabled animations; lifetime time and round/restoration accounting remain owned by the game. No second movement timer, particle clock, hitbox, or audio event. The bitmap placement uses the same interpolated head transform as #16. Draw order: tongue (if installed), normal head, lids (if installed), collision overlay (idle cues suppressed).
