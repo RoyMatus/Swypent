@@ -38,10 +38,13 @@ internal fun SnakeBoard(
     armorSeed: Long = 0L,
     impact: CollisionImpactPose? = null,
     impactElapsedMs: Long = 0L,
+    faceTime: () -> Long = { -1L },
     sampleMovement: () -> MovementSlice? = { null },
 ) {
     val resources = LocalContext.current.resources
-    val artwork = remember(resources, palette.id) { SnakeBoardArtwork(resources, snakeArtworkFor(palette.id)) }
+    val artwork = remember(resources, palette.id) {
+        SnakeBoardArtwork(resources, snakeArtworkFor(palette.id), palette.id)
+    }
     val effect = remember(resources, palette.id, impact) {
         impact?.let { ImpactArtwork(resources, palette.id, it) }
     }
@@ -49,13 +52,16 @@ internal fun SnakeBoard(
     SideEffect { artwork.materialOrder = materialOrder }
     Canvas(Modifier.fillMaxSize().testTag("snakeBoard")) {
         drawIntoCanvas {
+            artwork.facePlayedMs = if (effect == null) faceTime() else -1L
             val motion = if (effect == null) sampleMovement() else null
             artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs, motion)
         }
     }
 }
 
-private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtworkResources) {
+private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtworkResources, paletteId: String) {
+    var facePlayedMs = -1L
+    private val blinkArt = SnakeBlinkArt(resources, paletteId)
     private val head = requireNotNull(BitmapFactory.decodeResource(resources, art.head))
     private val armor = requireNotNull(BitmapFactory.decodeResource(resources, art.armor))
     private val headDestination = RectF(0f, 0f, head.width.toFloat(), head.height.toFloat())
@@ -166,6 +172,7 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         canvas.scale(currentScale * (pose?.acrossScale ?: 1f), currentScale * (pose?.forwardScale ?: 1f))
         canvas.translate(-art.headBounds.centerX, -art.headBounds.centerY)
         canvas.drawBitmap(head, null, headDestination, paint)
+        blinkArt.draw(canvas, paint, facePlayedMs)
         canvas.restoreToCount(saved)
     }
 }

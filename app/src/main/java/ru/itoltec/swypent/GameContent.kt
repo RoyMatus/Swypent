@@ -61,6 +61,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
     val playing = model.screen == GameScreen.PLAYING
     val density = LocalDensity.current.density
     val impact = model.collisionImpact
+    val faceClock = rememberSnakeFaceTime(model, playing && impact == null)
     val visualFrame = rememberMovementFrame(model, playing)
     if (model.autoTick && impact != null) {
         LaunchedEffect(model, impact) {
@@ -92,6 +93,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                 }) {
                 GameGridBackground()
                 SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
+                    faceTime = { faceClock.value },
                     sampleMovement = {
                         // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
                         visualFrame.longValue
