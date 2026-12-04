@@ -15,7 +15,7 @@ Intended behavior: <observable before/after>. Authorized files/systems: <scope>.
 
 Risk and selected local check: <risk -> check and evidence>. Final exact-head PR gate: required. Release gate: <required when releasing, otherwise not applicable>. Testing Project value: <choose only if the current Project schema exposes it; otherwise not applicable>.
 
-TDD plan: <acceptance scenario and selected test level for RED/GREEN, or exception reason and alternative checks under [TESTING.md](../../TESTING.md#tdd-for-behavior-changes)>. Trial position: <1/3, 2/3 or 3/3 with prior pilot ticket links while the three-ticket trial is active; otherwise not applicable>.
+TDD plan, when applicable: <acceptance scenario and selected test level for RED/GREEN, or exception reason and alternative checks under [TESTING.md](../../TESTING.md#tdd-for-behavior-changes)>.
 
 ## Metadata decision
 
