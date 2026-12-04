@@ -55,6 +55,6 @@ Windows is the sole mandatory verification platform. A missing Windows executor 
 
 ## Compact task handoff
 
-> Read the ticket and affected code. Reuse the current host profile or diagnose this execution host if new. State the changed behavior, file ownership, resource budget and smallest risk-covering checks. Implement, review and run those checks; reuse valid evidence across agents. Batch the final PR commit and complete its required local gate. Preserve failures and report actual counts/durations, cached results and limitations. After an epic merge, publish the development review required by AGENTS.md.
+> Read the ticket and affected code. Reuse the current host profile or diagnose this execution host if new. State the changed behavior, file ownership, resource budget and smallest risk-covering checks. Implement, review and run those checks; reuse valid evidence across agents. Batch the final PR commit and complete its required local gate. Preserve failures and report actual counts/durations, cached results and limitations. After an epic merge, summarize evidence and link a separate review when AGENTS.md requires it.
 
 Record actual phase/check timing with the existing [development workflow](DEVELOPMENT-WORKFLOW.md). Compare matching scope/environment over several runs; do not infer productivity from commit timestamps or promise a speedup from one cached build. Research and the evidence behind this policy are in the 2026-10-11 audit.
