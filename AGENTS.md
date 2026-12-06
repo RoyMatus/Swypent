@@ -48,6 +48,7 @@ Keep task guidance in `.agents/skills/` and automation in `tools/`. IDE-specific
 
 - Before device tests, inspect `adb devices -l` and identify serial/model. Start with an isolated headless emulator (`-no-window`), always selecting an explicit serial. Open a window only for required visual/manual verification.
 - Use the connected Pixel 7 for real-device behavior, update compatibility or release acceptance; state the risk covered. Documentation/local-tool-only merges do not require reinstalling the game. Authorized Swypent uninstall may remove its data; never uninstall unrelated apps. Leave Swypent installed afterward.
+- Install Swypent on the Pixel 7 only at the user's request and after the applicable checks pass. By default, update the existing installation in place and preserve app data. After installation, verify that the app launches. If the change affects saved sessions or the game loop, verify that Continue resumes the session.
 
 ## Delivery
 
