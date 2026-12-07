@@ -33,14 +33,18 @@ class GestureControllerTest {
         assertTrue(taps.isEmpty())
     }
 
-    @Test fun oneContactRecognizesThreeTurnsAndIgnoresStraightMovementAndJitter() {
+    @Test fun continuationRecognizesBoostBeforeHoldWithoutSendingAnExtraTurn() {
         val gestures = GestureController(GestureConfig(), { direction, _ ->
             turns.add(direction)
         }, { taps.add(it) })
 
         gestures.down(100f, 100f, 0)
         gestures.move(100f, 79f, 20)
+        gestures.move(100f, 75f, 30)
+        assertEquals(320L, gestures.holdDeadline)
         gestures.move(100f, 50f, 40)
+        assertEquals(40L, gestures.holdDeadline)
+        gestures.consumeHold()
         gestures.move(96f, 48f, 50)
         gestures.move(100f, 50f, 60)
         assertEquals(listOf(Direction.UP), turns)
@@ -48,7 +52,7 @@ class GestureControllerTest {
         gestures.move(79f, 50f, 80)
         gestures.move(79f, 71f, 100)
         assertEquals(listOf(Direction.UP, Direction.LEFT, Direction.DOWN), turns)
-        assertEquals(320L, gestures.holdDeadline)
+        assertNull(gestures.holdDeadline)
 
         gestures.up(79f, 71f, 110)
         assertNull(gestures.holdDeadline)
@@ -82,6 +86,7 @@ class GestureControllerTest {
         assertNull(gestures.holdDeadline)
         gestures.down(0f, 0f, 500)
         gestures.move(-30f, 0f, 520)
+        gestures.move(-60f, 0f, 540)
         assertEquals(listOf(Direction.LEFT), turns)
         assertNull(gestures.holdDeadline)
     }

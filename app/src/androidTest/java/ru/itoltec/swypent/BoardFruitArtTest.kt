@@ -3,23 +3,28 @@ package ru.itoltec.swypent
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.Rect
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
@@ -27,6 +32,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
@@ -51,6 +58,7 @@ class BoardFruitArtTest {
     private val fixture = GameState(listOf(Cell(4, 12), Cell(3, 12), Cell(2, 12)))
     private var state by mutableStateOf(fixture)
     private var palette by mutableStateOf(GamePalettes.all.first())
+    private var reference by mutableStateOf<ReferenceRaster?>(null)
 
     @Test fun approvedCutoutsRenderOnEveryTheme() {
         showBoard()
@@ -73,6 +81,34 @@ class BoardFruitArtTest {
         } finally {
             sources.values.forEach(Bitmap::recycle)
         }
+    }
+
+    @Test fun fruitCollectionDoesNotMoveTheBoard() {
+        showBoard()
+        assertBoardStableAcrossFruitAwards()
+    }
+
+    @Test fun fruitCollectionDoesNotMoveTheCompactBoardAtLargeFontScale() {
+        showBoard(compact = true)
+        assertBoardStableAcrossFruitAwards()
+    }
+
+    private fun assertBoardStableAcrossFruitAwards() {
+        val board = compose.onNodeWithTag("snakeBoard", useUnmergedTree = true)
+        val initialBounds = board.fetchSemanticsNode().boundsInRoot
+        assertTrue(initialBounds.width > 0 && initialBounds.height > 0)
+        // The removed grid used three columns, adding rows at awards one, four, and seven.
+        for (awards in listOf(1, 3, 4, 6, 7)) {
+            compose.runOnIdle {
+                state = fixture.copy(score = awards.toLong() * GameRules.FRUIT_STEP)
+            }
+            assertEquals(
+                "Board bounds after $awards fruit awards",
+                initialBounds,
+                board.fetchSemanticsNode().boundsInRoot,
+            )
+        }
+        compose.onAllNodesWithTag("earnedFruits", useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test fun cherryGapsRevealTheUserPhotoAndGrid() {
@@ -111,7 +147,10 @@ class BoardFruitArtTest {
             val frame = if (compact) Modifier.size(320.dp, 495.dp) else Modifier.fillMaxSize()
             SwypentTheme(darkTheme = true, dynamicColor = false) {
                 CompositionLocalProvider(LocalGamePalette provides palette, LocalDensity provides testDensity) {
-                    Box(frame) { GameContent(model, state) }
+                    Box(frame, contentAlignment = AbsoluteAlignment.TopLeft) {
+                        GameContent(model, state)
+                        reference?.let { ReferenceImage(it) }
+                    }
                 }
             }
         }
@@ -127,21 +166,51 @@ class BoardFruitArtTest {
         assertBounds(label, expectedDraw, measuredDraw)
         val crop = Rect(expectedDraw).apply { inset(-4, -4) }
         val actual = Bitmap.createBitmap(board, crop.left, crop.top, crop.width(), crop.height())
-        val expected = Bitmap.createBitmap(crop.width(), crop.height(), Bitmap.Config.ARGB_8888)
         try {
-            val canvas = Canvas(expected)
-            canvas.drawBitmap(empty, crop, Rect(0, 0, crop.width(), crop.height()), null)
             // Compare artwork at the measured raster rectangle after independently verifying placement.
             measuredDraw.offset(-crop.left, -crop.top)
             saveCapture(actual, label)
-            if (fruit == Fruit.CHERRY) assertCherryGap(label, actual, expected, measuredDraw)
-            canvas.drawBitmap(source, null, measuredDraw, Paint(Paint.FILTER_BITMAP_FLAG))
-            assertPixels(label, actual, expected)
+            if (fruit == Fruit.CHERRY) assertCherryGap(label, actual, empty, measuredDraw, crop)
+            val expected = captureReference(ReferenceRaster(empty, source, crop, measuredDraw))
+            try {
+                assertPixels(label, actual, expected)
+            } finally {
+                expected.recycle()
+            }
             compose.onNodeWithTag("food", useUnmergedTree = true).assertContentDescriptionEquals(fruit.title)
         } finally {
-            expected.recycle()
             actual.recycle()
             board.recycle()
+        }
+    }
+
+    private data class ReferenceRaster(val empty: Bitmap, val source: Bitmap, val crop: Rect, val draw: Rect)
+
+    private fun captureReference(raster: ReferenceRaster): Bitmap {
+        compose.runOnIdle { reference = raster }
+        try {
+            return compose.onNodeWithTag("fruitRasterReference").captureToImage().asAndroidBitmap()
+        } finally {
+            compose.runOnIdle { reference = null }
+            compose.waitForIdle()
+        }
+    }
+
+    /** Draws the approved source without using BoardFruitArt, through the same screen rasterizer. */
+    @Composable
+    private fun ReferenceImage(raster: ReferenceRaster) = with(LocalDensity.current) {
+        val crop = raster.crop
+        val draw = raster.draw
+        Box(Modifier.size(crop.width().toDp(), crop.height().toDp()).testTag("fruitRasterReference"),
+            contentAlignment = AbsoluteAlignment.TopLeft) {
+            Canvas(Modifier.fillMaxSize()) {
+                val cropSize = IntSize(crop.width(), crop.height())
+                drawImage(raster.empty.asImageBitmap(), srcOffset = IntOffset(crop.left, crop.top),
+                    srcSize = cropSize, dstSize = cropSize)
+            }
+            Image(raster.source.asImageBitmap(), contentDescription = null,
+                modifier = Modifier.absoluteOffset(draw.left.toDp(), draw.top.toDp())
+                    .size(draw.width().toDp(), draw.height().toDp()))
         }
     }
 
@@ -164,11 +233,12 @@ class BoardFruitArtTest {
         )
     }
 
-    private fun assertCherryGap(label: String, actual: Bitmap, empty: Bitmap, draw: Rect) {
+    private fun assertCherryGap(label: String, actual: Bitmap, empty: Bitmap, draw: Rect, crop: Rect) {
         // This source point is inside the fully transparent opening between the cherry stems.
         val x = draw.left + 119 * draw.width() / 256
         val y = draw.top + 100 * draw.height() / 256
-        assertEquals("$label: the cherry stem gap at crop pixel ($x, $y)", empty.getPixel(x, y), actual.getPixel(x, y))
+        assertEquals("$label: the cherry stem gap at crop pixel ($x, $y)",
+            empty.getPixel(x + crop.left, y + crop.top), actual.getPixel(x, y))
     }
 
     private fun spriteRect(board: Bitmap, source: Bitmap): Rect {
@@ -188,7 +258,8 @@ class BoardFruitArtTest {
     private fun assertPixels(label: String, actual: Bitmap, expected: Bitmap) {
         val actualPixels = actual.pixels()
         val expectedPixels = expected.pixels()
-        // API 35 hardware captures measured up to a 15-level RGB difference from software filtering.
+        assertEquals("$label: reference width", actual.width, expected.width)
+        assertEquals("$label: reference height", actual.height, expected.height)
         val differences = IntArray(actualPixels.size) { colorDistance(actualPixels[it], expectedPixels[it]) }
         val mismatches = differences.count { it > 4 }
         val largerDifferences = differences.count { it > 16 }
