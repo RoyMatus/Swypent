@@ -9,6 +9,7 @@ private const val FULL_TURN = 360f
 private const val MAX_RADIUS = .25f
 private const val MIN_RADIUS = .06f
 private const val TURN_MIDPOINT = .5f
+private const val ARMOR_REAR_HISTORY = 3
 
 /** The queue contains only committed moves. A pending turn can shape the end of its incoming edge. */
 internal class CommittedSnakeMotion {
@@ -59,8 +60,9 @@ internal class CommittedSnakeMotion {
         val accepted = previous.pending?.takeIf { it.outgoing == after.direction }
         accepted?.finishApproach(at)
         val corners = (listOf(null, accepted) + previous.corners.drop(1)).take(after.body.size)
-        val previousTail = before.body.last().takeUnless { it == after.body.last() } ?: previous.previousTail
-        frames += MotionFrame(after, corners, previousTail)
+        val tailTrail = if (before.body.last() == after.body.last()) previous.tailTrail
+        else listOf(before.body.last()) + previous.tailTrail.take(ARMOR_REAR_HISTORY - 1)
+        frames += MotionFrame(after, corners, tailTrail)
         startMs = at
         untilMs = maxOf(at + MIN_VISUAL_MS, deadline)
     }
@@ -94,16 +96,11 @@ internal class CommittedSnakeMotion {
 internal class MotionFrame(
     val state: GameState,
     val corners: List<TurnBend?> = emptyList(),
-    val previousTail: Cell? = null,
+    val tailTrail: List<Cell> = emptyList(),
 ) {
     var pending: TurnBend? = null
+    private val tailBends = ArmorScalePath(state.body, tailTrail).hasRearBend()
     val hasVisualBend get() = pending != null || corners.any { it != null && it.radius > 0f } || tailBends
-
-    private val tailBends: Boolean get() {
-        val rear = previousTail ?: return false
-        val ahead = state.body.getOrNull(state.body.lastIndex - 1) ?: return false
-        return ahead.x != rear.x && ahead.y != rear.y
-    }
 
     fun corner(index: Int): TurnBend? = if (index == 0) pending else corners.getOrNull(index)
 }
@@ -167,8 +164,7 @@ internal class MovementSlice(
 
     fun armorPath(): ArmorScalePath = ArmorScalePath(
         after.body,
-        to.previousTail ?: before.body.last(),
-        from.previousTail,
+        to.tailTrail.ifEmpty { listOf(before.body.last()).filterNot { it == after.body.last() } },
     )
 
     fun centerX(i: Int): Float {

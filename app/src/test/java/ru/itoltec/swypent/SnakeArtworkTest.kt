@@ -3,6 +3,7 @@ package ru.itoltec.swypent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -69,13 +70,14 @@ class SnakeArtworkTest {
         assertTrue(actual.take(10) != actual.drop(10).take(10))
     }
 
-    @Test fun tailKeepsItsBendAcrossTheNextCommittedStep() {
+    @Test fun tailKeepsItsBendUntilTheWholeScaleLeavesTheCorner() {
         val initial = GameState(
             listOf(Cell(5, 6), Cell(5, 5), Cell(5, 4), Cell(4, 4)),
             direction = Direction.DOWN,
         )
         val settled = initial.copy(body = listOf(Cell(5, 7)) + initial.body.dropLast(1))
         val next = settled.copy(body = listOf(Cell(5, 8)) + settled.body.dropLast(1))
+        val pastCorner = next.copy(body = listOf(Cell(5, 9)) + next.body.dropLast(1))
         val movement = CommittedSnakeMotion()
         movement.commit(initial, settled, at = 0, deadline = 100)
         val oldSlice = movement.sample(100)
@@ -84,6 +86,11 @@ class SnakeArtworkTest {
         movement.commit(settled, next, at = 100, deadline = 200)
         val newMesh = tailMesh(requireNotNull(movement.sample(100)))
         assertArrayEquals(oldMesh, newMesh, .0001f)
+
+        val tailLeavingCorner = tailMesh(requireNotNull(movement.sample(200)))
+        movement.commit(next, pastCorner, at = 200, deadline = 300)
+        assertArrayEquals(tailLeavingCorner, tailMesh(requireNotNull(movement.sample(200))), .0001f)
+        assertNull(movement.sample(300))
     }
 
     private fun tailMesh(slice: MovementSlice): FloatArray {

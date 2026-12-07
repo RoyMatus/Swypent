@@ -92,20 +92,17 @@ private const val ARMOR_CORNER_RADIUS = .5f
 private const val QUARTER_TURN_RADIANS = (Math.PI / 2).toFloat()
 
 /** One path through the committed cells, shared by every row of every deforming scale. */
-internal class ArmorScalePath(private val body: List<Cell>, previousTail: Cell? = null, olderTail: Cell? = null) {
-    private val extraTail = previousTail?.takeUnless { it == body.lastOrNull() }
-    // Keep the rear leg of a turn until the last scale has finished passing through it.
-    private val extraRear = olderTail?.takeIf { extraTail != null && it != extraTail }
-    private val lastStation = body.lastIndex + when {
-        extraRear != null -> 2
-        extraTail != null -> 1
-        else -> 0
-    }
+internal class ArmorScalePath(private val body: List<Cell>, private val tailTrail: List<Cell> = emptyList()) {
+    private val lastStation = body.lastIndex + tailTrail.size
+
+    // At rest the last scale can still straddle the bend in the first released tail cell.
+    fun hasRearBend(): Boolean =
+        body.lastIndex > 0 && (body.lastIndex..minOf(body.size, lastStation - 1)).any(::cornerAt)
 
     fun fillMesh(center: Float, vertices: FloatArray): Boolean {
         val firstTouched = (center - ARMOR_TILE_HALF_LENGTH).roundToInt().coerceAtLeast(1)
         val lastTouched = (center + ARMOR_TILE_HALF_LENGTH).roundToInt().coerceAtMost(lastStation - 1)
-        if ((firstTouched..lastTouched).none { corner(cell(it - 1), cell(it + 1)) }) return false
+        if ((firstTouched..lastTouched).none(::cornerAt)) return false
 
         for (row in 0..ARMOR_MESH_ROWS) {
             val distance = center + ARMOR_TILE_HALF_LENGTH * (2f * row / ARMOR_MESH_ROWS - 1f)
@@ -114,11 +111,10 @@ internal class ArmorScalePath(private val body: List<Cell>, previousTail: Cell? 
         return true
     }
 
-    private fun cell(station: Int): Cell = when (station) {
-        body.size -> requireNotNull(extraTail)
-        body.size + 1 -> requireNotNull(extraRear)
-        else -> body[station]
-    }
+    private fun cell(station: Int): Cell =
+        if (station < body.size) body[station] else tailTrail[station - body.size]
+
+    private fun cornerAt(station: Int): Boolean = corner(cell(station - 1), cell(station + 1))
 
     private fun corner(ahead: Cell, behind: Cell): Boolean = ahead.x != behind.x && ahead.y != behind.y
 
@@ -144,7 +140,8 @@ internal class ArmorScalePath(private val body: List<Cell>, previousTail: Cell? 
         val normalY = (cosine * inX + sine * outX) * ARMOR_MESH_HALF_WIDTH
         vertices[offset] = x - normalX
         vertices[offset + 1] = y - normalY
-        vertices[offset + 2] = x + normalX
-        vertices[offset + 3] = y + normalY
+        val rightVertex = offset + 2
+        vertices[rightVertex] = x + normalX
+        vertices[rightVertex + 1] = y + normalY
     }
 }
