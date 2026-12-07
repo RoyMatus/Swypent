@@ -134,8 +134,7 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         else canvas.translate(motion.centerX(index) * cellSize.width, motion.centerY(index) * cellSize.height)
         // The local tile rotates before the board's potentially unequal axis scales are applied.
         canvas.scale(cellSize.width / ARMOR_CELL_PITCH, cellSize.height / ARMOR_CELL_PITCH)
-        val priorRotation = motion?.priorDirection(index)?.snakeRotation ?: forward.snakeRotation
-        canvas.rotate(motion?.angle(priorRotation, forward.snakeRotation) ?: forward.snakeRotation)
+        canvas.rotate(motion?.armorAngle(index, forward) ?: forward.snakeRotation)
         val gain = pose?.rgbGain ?: 1f
         val armorPaint = if (gain == 1f) paint else {
             gainMatrix.setScale(gain, gain, gain, 1f)
@@ -170,8 +169,7 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         val saved = canvas.save()
         if (motion == null) canvas.translateToCellCenter(cell, cellSize, pose?.offset)
         else canvas.translate(motion.centerX(0) * cellSize.width, motion.centerY(0) * cellSize.height)
-        val priorRotation = motion?.before?.direction?.snakeRotation ?: direction.snakeRotation
-        val faceAngle = motion?.angle(priorRotation, direction.snakeRotation) ?: direction.snakeRotation
+        val faceAngle = motion?.headAngle() ?: direction.snakeRotation
         canvas.rotate(faceAngle)
         val currentScale = motion?.let {
             val oldScale = art.headBounds.scaleFor(it.before.direction, cellSize.width, cellSize.height)

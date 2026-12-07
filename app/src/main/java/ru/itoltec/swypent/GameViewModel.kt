@@ -193,6 +193,7 @@ class GameViewModel internal constructor(
         if (freshBoard) options.randomizeRoundTheme()
         lastAccountedAt = clock()
         timeline = GameTimeline(state.stepMillis, lastAccountedAt, remaining)
+        simulation.anticipateTurn(state, lastAccountedAt)
         screen = if (state.victoryPending) GameScreen.VICTORY else GameScreen.PLAYING
         if (state.victoryPending) victoryAnimationMillis = 0L
         simulation.syncOrdinaryMusic()
@@ -316,6 +317,10 @@ class GameViewModel internal constructor(
             val turned = state?.let { engine.turn(it, direction) }
             if (turned != null && turned != state) {
                 game = turned
+                if (turned.turns.size == 1) {
+                    simulation.anticipateTurn(turned, at)
+                    movementGeneration++
+                }
                 simulation.saveSession()
             }
             return turned != null
@@ -417,12 +422,23 @@ class GameViewModel internal constructor(
             lastAccountedAt = maxOf(now, lastAccountedAt)
         }
 
+        fun anticipateTurn(state: GameState, at: Long) {
+            val direction = state.turns.firstOrNull() ?: return
+            if (!state.victoryPending && animationsEnabled()) {
+                movement.anticipate(state, direction, at, timeline.deadline,
+                    canRound = engine.canEnter(state, state.body.first().move(direction)))
+            }
+        }
+
         fun step(at: Long, manual: Boolean) {
             val previous = game?.takeIf { playing && !it.gameOver } ?: return
             val next = engine.step(previous, manual)
             game = next
             if (manual) timeline.retime(at, next.stepMillis) else timeline.nextStep(at, next.stepMillis)
-            if (animationsEnabled()) movement.commit(previous, next, at, timeline.deadline) else movement.reset()
+            if (animationsEnabled()) {
+                movement.commit(previous, next, at, timeline.deadline)
+                anticipateTurn(next, at)
+            } else movement.reset()
             movementGeneration++
             when {
                 next.gameOver -> commitLoss(previous, next)
