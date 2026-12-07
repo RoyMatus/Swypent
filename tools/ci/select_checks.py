@@ -105,6 +105,8 @@ FULL_SOURCES = {
     "RecordShareAction.kt",
     "SegmentFireworks.kt",
     "SnakeArmorOrder.kt",
+    "SnakeArmorLightingRenderer.kt",
+    "SnakeScaleLighting.kt",
     "SnakeArtwork.kt",
     "SnakeBlinkArt.kt",
     "SnakeTongueArt.kt",

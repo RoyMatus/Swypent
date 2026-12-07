@@ -10,6 +10,8 @@ import android.graphics.Rect
 import android.graphics.RectF
 import androidx.compose.ui.geometry.Size
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,7 +40,7 @@ class TurningArmorTest {
     @Test fun straightBodyStillDrawsTheOriginalAtlasPixels() {
         val resources = ApplicationProvider.getApplicationContext<Context>().resources
         val art = snakeArtworkFor("classic")
-        val renderer = SnakeBoardArtwork(resources, art, "classic")
+        val renderer = SnakeBoardArtwork(resources, art, "classic", lightingEnabled = false)
         val atlas = BitmapFactory.decodeResource(resources, art.armor)
         val before = GameState(List(7) { Cell(5, 11 - it) }, direction = Direction.DOWN)
         val after = before.copy(body = listOf(Cell(5, 12)) + before.body.dropLast(1))
@@ -48,6 +50,97 @@ class TurningArmorTest {
         val expected = bodyBitmap()
         drawReferenceBody(Canvas(expected), atlas, motion)
         assertTrue(actual.sameAs(expected))
+    }
+
+    @Test fun meshTintBrightensRgbWithoutChangingTransparentOrTranslucentPixelsAlpha() {
+        val source = Bitmap.createBitmap(SYNTHETIC_SIDE, SYNTHETIC_SIDE, Bitmap.Config.ARGB_8888)
+        val sourcePaint = Paint().apply { color = Color.argb(128, 60, 90, 120) }
+        Canvas(source).drawRect(2f, 0f, SYNTHETIC_SIDE.toFloat(), SYNTHETIC_SIDE.toFloat(), sourcePaint)
+        val tile = encodeArmorLightingTile(source, Rect(0, 0, SYNTHETIC_SIDE, SYNTHETIC_SIDE), 0)
+        val neutral = drawTintedTile(tile, Color.rgb(128, 128, 128))
+        val redLit = drawTintedTile(tile, Color.rgb(160, 128, 128))
+        val baseline = neutral.getPixel(5, 5)
+        val lit = redLit.getPixel(5, 5)
+        assertEquals(0, Color.alpha(redLit.getPixel(0, 5)))
+        assertEquals(128, Color.alpha(lit))
+        assertEquals(Color.alpha(baseline), Color.alpha(lit))
+        assertTrue(abs(Color.red(baseline) - 60) <= 4)
+        assertTrue(Color.red(lit) > Color.red(baseline) + 35)
+        assertEquals(Color.green(baseline), Color.green(lit))
+        assertEquals(Color.blue(baseline), Color.blue(lit))
+    }
+
+    @Test fun allThemesKeepTheirBodySilhouetteAndChangeRgbWithLighting() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val (from, to) = frames(Direction.RIGHT)
+        val motion = MovementSlice(from, to, .5f, 0L)
+        val evidence = File(context.cacheDir, "ticket-42").apply { check(isDirectory || mkdirs()) }
+        val original = bodyBitmap()
+        val lit = bodyBitmap()
+        for (palette in GamePalettes.all) {
+            val art = snakeArtworkFor(palette.id)
+            val plainRenderer = SnakeBoardArtwork(context.resources, art, palette.id, lightingEnabled = false)
+            val litRenderer = SnakeBoardArtwork(context.resources, art, palette.id)
+            val size = Size(12f * PITCH, 20f * PITCH)
+            original.eraseColor(Color.TRANSPARENT)
+            lit.eraseColor(Color.TRANSPARENT)
+            plainRenderer.draw(Canvas(original), size, to.state, null, 0L, motion)
+            litRenderer.draw(Canvas(lit), size, to.state, null, 0L, motion)
+            assertLitBody(palette.id, original, lit)
+            saveLightingFrame(evidence, palette.id + "-original", original)
+            saveLightingFrame(evidence, palette.id + "-lit", lit)
+        }
+    }
+
+    @Test fun samePoseKeepsIdenticalHighlightsAcrossDrawTimes() {
+        val resources = ApplicationProvider.getApplicationContext<Context>().resources
+        val renderer = SnakeBoardArtwork(resources, snakeArtworkFor("synthwave_84"), "synthwave_84")
+        val (from, to) = frames(Direction.LEFT)
+        val motion = MovementSlice(from, to, .67f, 0L)
+        val size = Size(12f * PITCH, 20f * PITCH)
+        val before = bodyBitmap()
+        val after = bodyBitmap()
+        renderer.draw(Canvas(before), size, to.state, null, 0L, motion)
+        renderer.draw(Canvas(after), size, to.state, null, 60_000L, motion)
+        assertTrue(before.sameAs(after))
+    }
+
+    private fun drawTintedTile(tile: Bitmap, tint: Int): Bitmap {
+        val side = SYNTHETIC_SIDE.toFloat()
+        val result = Bitmap.createBitmap(SYNTHETIC_SIDE, SYNTHETIC_SIDE, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { colorFilter = armorLightingDecodeFilter() }
+        Canvas(result).drawBitmapMesh(tile, 1, 1, floatArrayOf(0f, 0f, side, 0f, 0f, side, side, side),
+            0, IntArray(4) { tint }, 0, paint)
+        return result
+    }
+
+    private fun assertLitBody(palette: String, original: Bitmap, lit: Bitmap) {
+        val originalRow = IntArray(original.width)
+        val litRow = IntArray(lit.width)
+        var changedOpaquePixels = 0
+        var alphaMismatches = 0
+        for (y in 7 * PITCH until original.height) {
+            original.getPixels(originalRow, 0, original.width, 0, y, original.width, 1)
+            lit.getPixels(litRow, 0, lit.width, 0, y, lit.width, 1)
+            for (x in litRow.indices) {
+                val old = originalRow[x]
+                val new = litRow[x]
+                if (abs(Color.alpha(old) - Color.alpha(new)) > 2) alphaMismatches++
+                if (Color.alpha(old) >= HALF_OPACITY && hasVisibleTint(old, new)) changedOpaquePixels++
+            }
+        }
+        assertEquals("$palette changed atlas alpha", 0, alphaMismatches)
+        assertTrue("$palette has no visible light on the body", changedOpaquePixels > PITCH)
+    }
+
+    private fun hasVisibleTint(original: Int, lit: Int): Boolean =
+        maxOf(Color.red(lit) - Color.red(original), Color.green(lit) - Color.green(original),
+            Color.blue(lit) - Color.blue(original)) > 6
+
+    private fun saveLightingFrame(evidence: File, id: String, frame: Bitmap) {
+        File(evidence, "$id.png").outputStream().use {
+            check(frame.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
     }
 
     private fun assertBentMask(
@@ -128,5 +221,6 @@ class TurningArmorTest {
         const val PITCH = 128
         const val CORNER = 4
         const val HALF_OPACITY = 128
+        const val SYNTHETIC_SIDE = 8
     }
 }

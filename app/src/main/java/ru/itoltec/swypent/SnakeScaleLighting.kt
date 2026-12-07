@@ -120,6 +120,7 @@ internal class SnakeScaleLighting(val profile: SnakeLightingProfile) {
     }
 
     fun facetAlpha(x: Float, y: Float): Float {
+        if (facetGain == 0f) return 0f
         val facet = profile.facet ?: return 0f
         val dx = x - facetX
         val dy = y - facetY

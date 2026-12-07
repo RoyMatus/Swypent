@@ -59,13 +59,21 @@ internal fun SnakeBoard(
     }
 }
 
-internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtworkResources, paletteId: String) {
+internal class SnakeBoardArtwork(
+    resources: Resources,
+    private val art: SnakeArtworkResources,
+    paletteId: String,
+    lightingEnabled: Boolean = true,
+) {
     var facePlayedMs = -1L
     var biteCue: SnakeBiteCue? = null
     private val blinkArt = SnakeBlinkArt(resources, paletteId)
     private val tongueArt = SnakeTongueArt(resources, paletteId)
     private val head = requireNotNull(BitmapFactory.decodeResource(resources, art.head))
     private val armor = requireNotNull(BitmapFactory.decodeResource(resources, art.armor))
+    private val lighting = if (lightingEnabled) {
+        SnakeArmorLightingRenderer(armor, snakeLightingProfiles.getValue(GamePalettes.find(paletteId).id))
+    } else null
     private val headDestination = RectF(0f, 0f, head.width.toFloat(), head.height.toFloat())
     private val armorSource = Rect()
     private val armorDestination = RectF(-ARMOR_ANCHOR, -ARMOR_ANCHOR, ARMOR_ANCHOR, ARMOR_ANCHOR)
@@ -121,7 +129,8 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
         val cell = body[index]
         val forward = directionFrom(cell, body[index - 1])
         val rear = body.getOrNull(index + 1)?.let { directionFrom(cell, it) }
-        val sourceLeft = materialOrder.slot(index) * ARMOR_TILE_SIZE
+        val slot = materialOrder.slot(index)
+        val sourceLeft = slot * ARMOR_TILE_SIZE
         val shape = when {
             rear == null -> ArmorShape.TAIL
             pose != null -> armorShape(forward, rear)
@@ -130,27 +139,44 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
         val sourceTop = shape.row * ARMOR_TILE_SIZE
         armorSource.set(sourceLeft, sourceTop, sourceLeft + ARMOR_TILE_SIZE, sourceTop + ARMOR_TILE_SIZE)
         if (path?.fillMesh(motion?.armorStation(index) ?: index.toFloat(), armorMesh) == true) {
+            lighting?.prepareBent(armorMesh, index, slot)
             drawBentArmor(canvas, cellSize)
             return
         }
 
+        val x = motion?.centerX(index) ?: cell.x + CELL_CENTER
+        val y = motion?.centerY(index) ?: cell.y + CELL_CENTER
+        val angle = motion?.armorAngle(index, forward) ?: forward.snakeRotation
         val saved = canvas.save()
-        if (motion == null) canvas.translateToCellCenter(cell, cellSize, pose?.offset)
-        else canvas.translate(motion.centerX(index) * cellSize.width, motion.centerY(index) * cellSize.height)
+        canvas.translate((x + (pose?.offset?.x ?: 0f)) * cellSize.width,
+            (y + (pose?.offset?.y ?: 0f)) * cellSize.height)
         // The local tile rotates before the board's potentially unequal axis scales are applied.
         canvas.scale(cellSize.width / ARMOR_CELL_PITCH, cellSize.height / ARMOR_CELL_PITCH)
-        canvas.rotate(motion?.armorAngle(index, forward) ?: forward.snakeRotation)
-        val gain = pose?.rgbGain ?: 1f
-        val armorPaint = if (gain == 1f) paint else {
-            gainMatrix.setScale(gain, gain, gain, 1f)
-            gainPaint.colorFilter = ColorMatrixColorFilter(gainMatrix)
-            gainPaint
+        canvas.rotate(angle)
+        if (lighting != null && path != null) {
+            lighting.prepare(x, y, angle, index, slot)
+            lighting.drawStraight(canvas, armorSource)
+        } else {
+            val gain = pose?.rgbGain ?: 1f
+            val armorPaint = if (gain == 1f) paint else {
+                gainMatrix.setScale(gain, gain, gain, 1f)
+                gainPaint.colorFilter = ColorMatrixColorFilter(gainMatrix)
+                gainPaint
+            }
+            canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
         }
-        canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
         canvas.restoreToCount(saved)
     }
 
     private fun drawBentArmor(canvas: NativeCanvas, cellSize: Size) {
+        val saved = canvas.save()
+        canvas.scale(cellSize.width, cellSize.height)
+        if (lighting == null) drawOriginalBentArmor(canvas)
+        else lighting.drawBent(canvas, armorSource, armorMesh)
+        canvas.restoreToCount(saved)
+    }
+
+    private fun drawOriginalBentArmor(canvas: NativeCanvas) {
         val tileId = armorSource.top * armor.width + armorSource.left
         val tile = bentArmorTiles.getOrPut(tileId) {
             // Only trim transparent sides. The textured width stays inside the bend radius,
@@ -158,10 +184,7 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
             Bitmap.createBitmap(armor, armorSource.left + ARMOR_MESH_CROP, armorSource.top,
                 ARMOR_TILE_SIZE - 2 * ARMOR_MESH_CROP, ARMOR_TILE_SIZE)
         }
-        val saved = canvas.save()
-        canvas.scale(cellSize.width, cellSize.height)
         canvas.drawBitmapMesh(tile, ARMOR_MESH_COLUMNS, ARMOR_MESH_ROWS, armorMesh, 0, null, 0, paint)
-        canvas.restoreToCount(saved)
     }
 
     private fun drawHead(
