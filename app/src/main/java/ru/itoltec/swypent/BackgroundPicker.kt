@@ -45,6 +45,11 @@ import kotlin.math.roundToInt
 
 private const val BACKGROUND_VEIL_ALPHA = .72f
 
+internal data class GameplayGeometry(val safeTop: Float, val cellHeight: Float)
+
+internal fun gameplayGeometry(height: Float, safeTop: Float): GameplayGeometry =
+    GameplayGeometry(safeTop, (height - safeTop).coerceAtLeast(0f) / BoardGeometry.HEIGHT)
+
 @Composable
 internal fun BackgroundPicker(background: CustomBackground) {
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }

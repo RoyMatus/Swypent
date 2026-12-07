@@ -31,13 +31,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-internal const val FRUIT_GAP = 4f
-
-internal data class GameplayGeometry(val safeTop: Float, val cellHeight: Float)
-
-internal fun gameplayGeometry(height: Float, safeTop: Float): GameplayGeometry =
-    GameplayGeometry(safeTop, (height - safeTop).coerceAtLeast(0f) / BoardGeometry.HEIGHT)
-
 @Composable
 internal fun GameGridBackground(geometry: GameplayGeometry? = null) {
     val palette = LocalGamePalette.current
