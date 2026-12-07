@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 
 private const val STRAIGHT_COLUMNS = 8
 private const val STRAIGHT_ROWS = 10
-private const val BENT_COLUMNS = 8
+private const val BENT_COLUMNS = 1
 private const val NEUTRAL = 128
 private const val CHANNEL_MAX = 255
 private const val ENCODED_SPAN = CHANNEL_MAX - NEUTRAL
@@ -46,7 +46,9 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
     }
 
     fun drawBent(canvas: Canvas, source: Rect, rows: FloatArray) {
-        bent.interpolateRows(rows)
+        // Keep the original diagonals. Extra columns on a non-parallel strip would change the
+        // piecewise texture mapping of the corner and move partially transparent edge pixels.
+        rows.copyInto(bent.vertices)
         draw(canvas, source, bent, bentTiles, ARMOR_MESH_CROP)
     }
 
@@ -54,7 +56,9 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
         val tileId = source.top * atlas.width + source.left
         val tile = tiles.getOrPut(tileId) { encodeArmorLightingTile(atlas, source, crop) }
         for (i in mesh.colors.indices) {
-            val x = mesh.u[i % (mesh.columns + 1)]
+            // Bent rows have two edge vertices. Sample the inboard part of each bevel so its
+            // light continues across the rendered surface between the original mesh edges.
+            val x = mesh.u[i % (mesh.columns + 1)] * if (crop == 0) 1f else .5f
             val y = mesh.v[i / (mesh.columns + 1)]
             val key = light.key.alpha(x, y)
             val fill = light.fill.alpha(x, y)
@@ -83,22 +87,6 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
         val vertices = FloatArray(2 * colors.size) { i ->
             val vertex = i / 2
             ARMOR_ANCHOR * (if (i % 2 == 0) u[vertex % u.size] else v[vertex / u.size])
-        }
-
-        fun interpolateRows(edges: FloatArray) {
-            var vertex = 0
-            for (row in v.indices) {
-                val edge = row * ARMOR_MESH_ROW_COORDINATES
-                val x0 = edges[edge]
-                val y0 = edges[edge + 1]
-                val dx = edges[edge + 2] - x0
-                val dy = edges[edge + 3] - y0
-                for (column in u.indices) {
-                    val t = column.toFloat() / columns
-                    vertices[vertex++] = x0 + t * dx
-                    vertices[vertex++] = y0 + t * dy
-                }
-            }
         }
     }
 }

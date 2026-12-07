@@ -86,9 +86,9 @@ class TurningArmorTest {
             lit.eraseColor(Color.TRANSPARENT)
             plainRenderer.draw(Canvas(original), size, to.state, null, 0L, motion)
             litRenderer.draw(Canvas(lit), size, to.state, null, 0L, motion)
-            assertLitBody(palette.id, original, lit)
             saveLightingFrame(evidence, palette.id + "-original", original)
             saveLightingFrame(evidence, palette.id + "-lit", lit)
+            assertLitBody(palette.id, original, lit)
         }
     }
 
