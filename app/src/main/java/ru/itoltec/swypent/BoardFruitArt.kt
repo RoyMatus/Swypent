@@ -10,12 +10,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.Dp
 
 private const val BOARD_FRUIT_SPAN = 1.16f
+private val bananaBitePixel = Offset(150f, 159f)
 
 /** Source pixels; right and bottom are exclusive at alpha >= 8. */
 private data class BoardFruitSprite(val drawable: Int, val left: Int, val top: Int, val right: Int, val bottom: Int) {
@@ -50,6 +53,17 @@ private fun Fruit.boardSprite(): BoardFruitSprite = when (this) {
     Fruit.WATERMELON -> BoardFruitSprite(
         R.drawable.board_fruit_watermelon, left = 18, top = 8, right = 238, bottom = 248
     )
+}
+
+/** Use a point within the fruit's opaque area so the fork appears to touch the cutout. */
+internal fun fruitBitePoint(food: Food, cellSize: Size): Offset {
+    val center = Offset(cellSize.width * (food.cell.x + .5f), cellSize.height * (food.cell.y + .5f))
+    if (food.fruit != Fruit.BANANA) return center
+
+    // The banana curves around its center. Project a measured point inside the edible part of the sprite.
+    val sprite = food.fruit.boardSprite()
+    val scale = minOf(cellSize.width / sprite.width, cellSize.height / sprite.height) * BOARD_FRUIT_SPAN
+    return center + (bananaBitePixel - Offset(sprite.centerX, sprite.centerY)) * scale
 }
 
 /** An overlay in the board's coordinate system. Grid and gameplay input belong to its parent. */

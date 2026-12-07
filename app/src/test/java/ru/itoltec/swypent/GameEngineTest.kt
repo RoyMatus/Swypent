@@ -8,6 +8,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GameEngineTest {
+    @Test fun upcomingFoodUsesOnlyTheNextLegalStep() {
+        val engine = GameEngine()
+        val start = GameState(listOf(Cell(5, 5), Cell(4, 5), Cell(3, 5)))
+        val straight = Food(Cell(6, 5), Fruit.APPLE)
+        val above = Food(Cell(5, 4), Fruit.PEAR)
+        assertEquals(straight, engine.upcomingFood(start.copy(food = straight)))
+        assertNull(engine.upcomingFood(start.copy(food = above)))
+        val turningUp = start.copy(food = above, turns = listOf(Direction.UP, Direction.LEFT))
+        val turningDown = turningUp.copy(turns = listOf(Direction.DOWN, Direction.RIGHT))
+        assertEquals(above, engine.upcomingFood(turningUp))
+        assertNull(engine.upcomingFood(turningDown))
+        assertNull(engine.upcomingFood(start.copy(food = straight, gameOver = true)))
+        val occupied = Food(start.body.last(), Fruit.PEAR)
+        val loop = start.copy(body = listOf(Cell(3, 4), Cell(4, 4), Cell(4, 5), start.body.last()),
+            direction = Direction.LEFT, turns = listOf(Direction.DOWN), food = occupied)
+        assertNull(engine.upcomingFood(loop))
+    }
     private val engine = GameEngine(Random(4))
 
     @Test fun rapidTurnsCommitInOrderEvenWhenEndingOppositeTheOriginalDirection() {

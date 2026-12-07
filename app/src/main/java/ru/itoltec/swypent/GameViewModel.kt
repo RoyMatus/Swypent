@@ -338,7 +338,9 @@ class GameViewModel internal constructor(
 
         fun pointerMove(x: Float, y: Float, time: Long) {
             if (simulation.playing) gestures.move(x, y, time)
-            simulation.scheduleNextEvent()
+            val holdAt = gestures.holdDeadline
+            if (holdAt != null && holdAt <= time) simulation.advanceFrame(time)
+            else simulation.scheduleNextEvent()
         }
 
         fun pointerUp(x: Float, y: Float, time: Long) {
@@ -367,6 +369,15 @@ class GameViewModel internal constructor(
         get() = if (simulation.playing && animationsEnabled()) {
             playedMillis + (clock() - lastAccountedAt).coerceAtLeast(0L)
         } else null
+
+    internal val nextBiteFood: Food?
+        get() = game?.takeIf { simulation.playing }?.let(engine::upcomingFood)
+
+    internal val snakeBiteCue: SnakeBiteCue?
+        get() {
+            val progress = timeline.biteProgress(clock()) ?: return null
+            return nextBiteFood?.takeIf { animationsEnabled() }?.let { SnakeBiteCue(it, progress) }
+        }
 
     internal inner class Simulation {
         val playing: Boolean get() = screen == GameScreen.PLAYING && activeForeground

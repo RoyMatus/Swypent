@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -22,12 +21,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -38,7 +35,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -52,34 +48,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import ru.itoltec.swypent.ui.theme.SwypentTheme
 
 private const val SCORE_FONT_FIT_STEPS = 12
 private const val SCORE_PULSE_LEG_MILLIS = 110
-private const val FRUIT_COLUMNS = 3
-private const val MAX_HUD_FRUIT_SIZE_DP = 30f
-private const val GAMEPLAY_FRUIT_SHRINK_FACTOR = 1.5f
 
 
 /** Current score scale exposed for testing a single pulse with a controlled Compose clock. */
@@ -224,36 +212,29 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
 private fun screenMenuSkin(palette: GamePalette, screen: GameScreen, cropPreview: Boolean): MenuSkin? =
     rememberMenuSkin(palette).takeIf { usesMenuSkin(screen, cropPreview) }
 
-/** Fits one HUD line without clipping its text at large font scales or long scores. */
+/** Fits one HUD line using the same typography that draws it. */
 @Composable
-private fun fittedHudFont(text: String, preferred: TextUnit, width: Dp, height: Dp? = null,
-    fontFamily: FontFamily? = null, fontWeight: FontWeight? = null): TextUnit {
+private fun fittedHudStyle(text: String, style: TextStyle, widthPx: Int): TextStyle {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val style = TextStyle(fontSize = preferred, fontFamily = fontFamily, fontWeight = fontWeight,
-        lineHeight = preferred * 1.2f, letterSpacing = 0.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false))
-    return remember(text, preferred, width, height, density, style, measurer) {
-        val widthPx = with(density) { width.roundToPx() }.coerceAtLeast(1)
-        val bounds = Constraints(minWidth = widthPx, maxWidth = widthPx,
-            maxHeight = height?.let { with(density) { it.toPx().toInt() }.coerceAtLeast(1) } ?: Constraints.Infinity)
-        fun fits(font: TextUnit): Boolean = !measurer.measure(text,
-            style = style.copy(fontSize = font, lineHeight = font * 1.2f),
+    return remember(text, widthPx, density, style, measurer) {
+        val bounds = Constraints(minWidth = widthPx, maxWidth = widthPx)
+        fun fits(candidate: TextStyle): Boolean = !measurer.measure(text, style = candidate,
             constraints = bounds, softWrap = false, maxLines = 1).hasVisualOverflow
-        if (fits(preferred)) preferred else {
+        if (fits(style)) style else {
             // Measure the actual constrained paragraph rather than assuming proportional glyph widths.
             var low = .1f
-            var high = preferred.value
+            var high = style.fontSize.value
             repeat(SCORE_FONT_FIT_STEPS) {
                 val middle = (low + high) / 2
-                if (fits(middle.sp)) low = middle else high = middle
+                if (fits(style.copy(fontSize = middle.sp))) low = middle else high = middle
             }
-            low.sp
+            style.copy(fontSize = low.sp)
         }
     }
 }
 
-/** Keeps the digital score and collection in the top-right HUD lane. */
+/** Keeps the run's fruit count separate from the digital score. */
 @Composable
 internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
     val displayed = remember(state.score) { displayScore(state.score) }
@@ -261,9 +242,7 @@ internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
         val laneWidth = maxWidth * .55f
         val scoreHeight = minOf(27.dp, laneWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
-        val scoreWidth = maxOf(66.dp, scoreHeight * digitalScoreAspect(displayed.length))
-        Column(Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(FRUIT_GAP.dp)) {
+        Column(Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.End) {
             DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
                 modifier = Modifier.graphicsLayer {
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
@@ -273,101 +252,34 @@ internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
                     this[ScorePulseScale] = scale.value
                     contentDescription = "Очки $displayed"
                 }.testTag("score"))
-            EarnedFruits(state, scoreWidth, Modifier.width(scoreWidth).testTag("earnedFruits"))
         }
-        LevelProgress(state, maxWidth - laneWidth, Modifier.align(Alignment.TopStart))
+        FruitsEaten(state.eaten, maxWidth - laneWidth, Modifier.align(Alignment.TopStart))
     }
 }
 
 @Composable
-private fun LevelProgress(state: GameState, width: Dp, modifier: Modifier) {
-    var previousLevel by remember { mutableIntStateOf(state.level) }
-    var highlighted by remember { mutableStateOf(false) }
-    LaunchedEffect(state.level) {
-        highlighted = state.level > previousLevel
-        previousLevel = state.level
-        if (highlighted) {
-            delay(LEVEL_HIGHLIGHT_MILLIS)
-            highlighted = false
-        }
+private fun FruitsEaten(eaten: Int, width: Dp, modifier: Modifier) {
+    val text = eaten.toString()
+    val description = stringResource(R.string.fruits_eaten_description, eaten)
+    val typography = MaterialTheme.typography
+    val style = typography.titleMedium
+    // Reserve the same two-line band at this font scale so the field stays in place.
+    val height = with(LocalDensity.current) {
+        (style.lineHeight.roundToPx() + typography.bodyMedium.lineHeight.roundToPx()).toDp()
     }
-    val palette = LocalGamePalette.current
-    val level = "Уровень ${state.level} · ещё ${state.fruitsUntilNextLevel}"
-    val eaten = "Съедено ${state.eaten}"
-    val titleStyle = MaterialTheme.typography.titleMedium
-    val bodyStyle = MaterialTheme.typography.bodyMedium
-    Column(modifier.width(width)) {
-        Text(level, color = if (highlighted) palette.accent else palette.text, maxLines = 1,
-            style = titleStyle, fontWeight = FontWeight.Bold,
-            fontSize = fittedHudFont(level, titleStyle.fontSize, width, fontWeight = FontWeight.Bold),
-            modifier = Modifier.testTag("levelProgress").semantics {
-                contentDescription = "Уровень ${state.level}. " +
-                    "Фруктов до следующего уровня: ${state.fruitsUntilNextLevel}."
-            })
-        Text(eaten, color = palette.muted, style = bodyStyle, maxLines = 1,
-            fontSize = fittedHudFont(eaten, bodyStyle.fontSize, width))
+    val iconSize = minOf(20.dp, width / 3)
+    val gap = minOf(6.dp, width / 6)
+    val textWidthPx = with(LocalDensity.current) {
+        (width.roundToPx() - iconSize.roundToPx() - gap.roundToPx()).coerceAtLeast(0)
+    }
+    Row(modifier.width(width).height(height).testTag("fruitsEaten").clearAndSetSemantics {
+        contentDescription = description
+    }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
+        FruitIcon(Fruit.APPLE, Modifier.size(iconSize))
+        Text(text, color = LocalGamePalette.current.text, maxLines = 1, softWrap = false,
+            style = fittedHudStyle(text, style.copy(fontWeight = FontWeight.Bold), textWidthPx))
     }
 }
-
-private const val LEVEL_HIGHLIGHT_MILLIS = 900L
-
-/** Fixed cells keep fruit columns and icon bounds stable as quantities change. */
-@Composable
-private fun EarnedFruits(state: GameState, width: Dp, modifier: Modifier) {
-    val fruitRows = remember(fruitCount(state.score)) {
-        Fruit.entries.zip(state.fruitCounts).filter { it.second > 0 }.chunked(FRUIT_COLUMNS)
-    }
-    if (fruitRows.isEmpty()) return
-    val itemWidth = ((width - FRUIT_GAP.dp * (FRUIT_COLUMNS - 1)) / FRUIT_COLUMNS).coerceAtLeast(1.dp)
-    val iconSize = minOf(MAX_HUD_FRUIT_SIZE_DP.dp, itemWidth * .8f).coerceAtLeast(1.dp)
-    val renderedIconSize = iconSize / GAMEPLAY_FRUIT_SHRINK_FACTOR
-    val badgeWidth = minOf(18.dp, itemWidth)
-    val badgeHeight = minOf(14.dp, badgeWidth)
-    val itemHeight = renderedIconSize + badgeHeight * .5f
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(FRUIT_GAP.dp)) {
-        fruitRows.forEach { row ->
-            Row(Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
-                row.forEach { (fruit, count) ->
-                    Box(Modifier.size(itemWidth, itemHeight).testTag("earnedFruit_${fruit.name}")) {
-                        FruitIcon(fruit, Modifier.align(Alignment.TopStart)
-                            .size(renderedIconSize)
-                            .testTag("earnedFruitIcon_${fruit.name}"))
-                        if (count > 1) {
-                            val badgeLeft = minOf(itemWidth - badgeWidth,
-                                renderedIconSize - badgeWidth * .5f).coerceAtLeast(0.dp)
-                            Box(Modifier.align(Alignment.BottomStart).offset(x = badgeLeft)
-                                .size(badgeWidth, badgeHeight).testTag("earnedFruitQuantity_${fruit.name}"),
-                                contentAlignment = Alignment.Center) {
-                                FruitQuantity(fruit, count, badgeWidth, badgeHeight)
-                            }
-                        }
-                    }
-                }
-                repeat(FRUIT_COLUMNS - row.size) { Spacer(Modifier.size(itemWidth, itemHeight)) }
-            }
-        }
-    }
-}
-
-/** Decorative stroke shares the fill's layout but exposes no duplicate accessibility label. */
-@Composable
-private fun FruitQuantity(fruit: Fruit, count: Long, width: Dp, height: Dp) {
-    val label = fruitQuantityLabel(count)
-    val font = fittedHudFont(label, 10.sp, (width - 2.dp).coerceAtLeast(1.dp), height)
-    val style = TextStyle(fontSize = font, lineHeight = font * 1.2f, letterSpacing = 0.sp,
-        textAlign = TextAlign.Center, platformStyle = PlatformTextStyle(includeFontPadding = false))
-    val strokeWidth = with(LocalDensity.current) { 1.dp.toPx() }
-    val textWidth = Modifier.width((width - 2.dp).coerceAtLeast(1.dp))
-    Text(label, maxLines = 1, softWrap = false, color = Color.Black,
-        style = style.copy(drawStyle = Stroke(width = strokeWidth)),
-        modifier = textWidth.clearAndSetSemantics {})
-    Text(label, maxLines = 1, softWrap = false, color = Color.White, style = style,
-        modifier = textWidth.testTag("earnedFruitCount_${fruit.name}")
-            .semantics { contentDescription = "${fruit.title}: $count" })
-}
-
 
 @Composable
 private fun rememberScorePulse(state: GameState):

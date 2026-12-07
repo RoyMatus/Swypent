@@ -9,6 +9,7 @@ private const val FULL_TURN = 360f
 private const val MAX_RADIUS = .25f
 private const val MIN_RADIUS = .06f
 private const val TURN_MIDPOINT = .5f
+private const val ARMOR_REAR_HISTORY = 3
 
 /** The queue contains only committed moves. A pending turn can shape the end of its incoming edge. */
 internal class CommittedSnakeMotion {
@@ -59,7 +60,9 @@ internal class CommittedSnakeMotion {
         val accepted = previous.pending?.takeIf { it.outgoing == after.direction }
         accepted?.finishApproach(at)
         val corners = (listOf(null, accepted) + previous.corners.drop(1)).take(after.body.size)
-        frames += MotionFrame(after, corners)
+        val tailTrail = if (before.body.last() == after.body.last()) previous.tailTrail
+        else listOf(before.body.last()) + previous.tailTrail.take(ARMOR_REAR_HISTORY - 1)
+        frames += MotionFrame(after, corners, tailTrail)
         startMs = at
         untilMs = maxOf(at + MIN_VISUAL_MS, deadline)
     }
@@ -90,9 +93,14 @@ internal class CommittedSnakeMotion {
     companion object { private const val MIN_VISUAL_MS = 34L }
 }
 
-internal class MotionFrame(val state: GameState, val corners: List<TurnBend?> = emptyList()) {
+internal class MotionFrame(
+    val state: GameState,
+    val corners: List<TurnBend?> = emptyList(),
+    val tailTrail: List<Cell> = emptyList(),
+) {
     var pending: TurnBend? = null
-    val hasVisualBend get() = pending != null || corners.any { it != null && it.radius > 0f }
+    private val tailBends = ArmorScalePath(state.body, tailTrail).hasRearBend()
+    val hasVisualBend get() = pending != null || corners.any { it != null && it.radius > 0f } || tailBends
 
     fun corner(index: Int): TurnBend? = if (index == 0) pending else corners.getOrNull(index)
 }
@@ -146,6 +154,18 @@ internal class MovementSlice(
     val after get() = to.state
 
     private fun prior(i: Int) = before.body[minOf(i, before.body.lastIndex)]
+
+    // Position on the committed body guide, measured from the head in cell steps.
+    fun armorStation(index: Int): Float = if (prior(index) == after.body[index]) {
+        index.toFloat()
+    } else {
+        index + 1f - t
+    }
+
+    fun armorPath(): ArmorScalePath = ArmorScalePath(
+        after.body,
+        to.tailTrail.ifEmpty { listOf(before.body.last()).filterNot { it == after.body.last() } },
+    )
 
     fun centerX(i: Int): Float {
         val bend = curve(i)
