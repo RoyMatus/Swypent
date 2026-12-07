@@ -87,6 +87,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                 GameGridBackground()
                 SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
                     faceTime = { faceClock.value },
+                    biteCue = { model.snakeBiteCue },
                     sampleMovement = {
                         // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
                         visualFrame.longValue
