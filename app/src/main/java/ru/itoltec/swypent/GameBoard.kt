@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -36,6 +37,7 @@ internal fun SnakeBoard(
     impact: CollisionImpactPose? = null,
     impactElapsedMs: Long = 0L,
     faceTime: () -> Long = { -1L },
+    biteCue: () -> SnakeBiteCue? = { null },
     sampleMovement: () -> MovementSlice? = { null },
 ) {
     val resources = LocalContext.current.resources
@@ -50,6 +52,7 @@ internal fun SnakeBoard(
     Canvas(Modifier.fillMaxSize().testTag("snakeBoard")) {
         drawIntoCanvas {
             artwork.facePlayedMs = if (effect == null) faceTime() else -1L
+            artwork.biteCue = if (effect == null) biteCue()?.takeIf { it.food == state.food } else null
             val motion = if (effect == null) sampleMovement() else null
             artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs, motion)
         }
@@ -58,6 +61,7 @@ internal fun SnakeBoard(
 
 internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtworkResources, paletteId: String) {
     var facePlayedMs = -1L
+    var biteCue: SnakeBiteCue? = null
     private val blinkArt = SnakeBlinkArt(resources, paletteId)
     private val tongueArt = SnakeTongueArt(resources, paletteId)
     private val head = requireNotNull(BitmapFactory.decodeResource(resources, art.head))
@@ -159,18 +163,28 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
         } ?: scale
         canvas.scale(currentScale * (pose?.acrossScale ?: 1f), currentScale * (pose?.forwardScale ?: 1f))
         canvas.translate(-art.headBounds.centerX, -art.headBounds.centerY)
+        val bite = biteCue
         val flickFrame = snakeFlickFrame(facePlayedMs)
-        if (flickFrame >= 0) {
+        if (bite != null || flickFrame >= 0) {
             // Derive cell pitch along the rotating head axes, including non-square cells.
             val radians = Math.toRadians(faceAngle.toDouble())
             val s = kotlin.math.sin(radians)
             val c = kotlin.math.cos(radians)
             val forward = 1.0 / kotlin.math.hypot(s / cellSize.width, c / cellSize.height)
             val cross = 1.0 / kotlin.math.hypot(c / cellSize.width, s / cellSize.height)
-            tongueArt.draw(canvas, paint, flickFrame, cross.toFloat() / currentScale, forward.toFloat() / currentScale)
+            val crossCellLocal = cross.toFloat() / currentScale
+            if (bite == null) {
+                tongueArt.draw(canvas, paint, flickFrame, crossCellLocal, forward.toFloat() / currentScale)
+            } else {
+                val headCenter = Offset((motion?.centerX(0) ?: (cell.x + CELL_CENTER)) * cellSize.width,
+                    (motion?.centerY(0) ?: (cell.y + CELL_CENTER)) * cellSize.height)
+                val fruitPoint = fruitBitePoint(bite.food, cellSize)
+                val aim = biteAim(fruitPoint, headCenter, faceAngle, currentScale, art.headBounds)
+                tongueArt.drawBite(canvas, paint, aim, bite.progress, crossCellLocal)
+            }
         }
         canvas.drawBitmap(head, null, headDestination, paint)
-        blinkArt.draw(canvas, paint, facePlayedMs)
+        if (bite == null) blinkArt.draw(canvas, paint, facePlayedMs)
         canvas.restoreToCount(saved)
     }
 }

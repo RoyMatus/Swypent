@@ -31,7 +31,9 @@ internal fun rememberSnakeFaceTime(model: GameViewModel, active: Boolean): State
     val result = remember(model, active) { mutableLongStateOf(-1L) }
     if (active && model.autoTick) {
         val view = LocalView.current
-        DisposableEffect(view, model) {
+        // Wake the same face clock for fruit approaches, even between idle cues.
+        val approachingFood = model.nextBiteFood != null
+        DisposableEffect(view, model, approachingFood) {
             val callback = object : Runnable {
                 override fun run() {
                     val time = model.snakeFaceTimeMs
@@ -39,7 +41,7 @@ internal fun rememberSnakeFaceTime(model: GameViewModel, active: Boolean): State
                         result.longValue = -1L
                         view.postDelayed(this, SETTINGS_RECHECK_MS)
                     } else {
-                        val wait = delayUntilFaceCue(time)
+                        val wait = if (approachingFood) 0L else delayUntilFaceCue(time)
                         if (wait > 0) {
                             result.longValue = -1L
                             view.postDelayed(this, wait)
