@@ -75,6 +75,30 @@ class BoardFruitArtTest {
         }
     }
 
+    @Test fun fruitCollectionDoesNotMoveTheBoard() {
+        showBoard()
+        assertBoardStableAcrossFruitAwards()
+    }
+
+    @Test fun fruitCollectionDoesNotMoveTheCompactBoardAtLargeFontScale() {
+        showBoard(compact = true)
+        assertBoardStableAcrossFruitAwards()
+    }
+
+    private fun assertBoardStableAcrossFruitAwards() {
+        val board = compose.onNodeWithTag("snakeBoard", useUnmergedTree = true)
+        val initialBounds = board.fetchSemanticsNode().boundsInRoot
+        assertTrue(initialBounds.width > 0 && initialBounds.height > 0)
+        // The removed grid used three columns, adding rows at awards one, four, and seven.
+        for (awards in listOf(1, 3, 4, 6, 7)) {
+            compose.runOnIdle {
+                state = fixture.copy(score = awards.toLong() * GameRules.FRUIT_STEP)
+            }
+            assertEquals("Board bounds after $awards fruit awards", initialBounds, board.fetchSemanticsNode().boundsInRoot)
+        }
+        compose.onAllNodesWithTag("earnedFruits", useUnmergedTree = true).assertCountEquals(0)
+    }
+
     @Test fun cherryGapsRevealTheUserPhotoAndGrid() {
         val model = showBoard(compact = true)
         val source = checkerboardPhoto()
