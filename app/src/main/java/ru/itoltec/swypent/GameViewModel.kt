@@ -338,7 +338,9 @@ class GameViewModel internal constructor(
 
         fun pointerMove(x: Float, y: Float, time: Long) {
             if (simulation.playing) gestures.move(x, y, time)
-            simulation.scheduleNextEvent()
+            val holdAt = gestures.holdDeadline
+            if (holdAt != null && holdAt <= time) simulation.advanceFrame(time)
+            else simulation.scheduleNextEvent()
         }
 
         fun pointerUp(x: Float, y: Float, time: Long) {
