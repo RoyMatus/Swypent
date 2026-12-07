@@ -14,12 +14,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
 
 internal const val FACE_CYCLE_MS = 5_000L
-private const val FACE_CUE_MS = 396L
+private const val BLINK_DURATION_MS = 226L
+private const val OPEN_EYES_GAP_MS = 60L
+internal const val IDLE_FLICK_START_MS = BLINK_DURATION_MS + OPEN_EYES_GAP_MS
 private const val SETTINGS_RECHECK_MS = 500L
 private const val EYE_TILE_WIDTH = 204
 private const val EYE_TILE_HEIGHT = 80
 
-private val blinkStages = listOf(32L to 0, 60L to 1, 90L to 2, 136L to 3, 166L to 2, 194L to 1, 226L to 0)
+private val blinkStages = listOf(
+    32L to 0, 60L to 1, 90L to 2, 136L to 3, 166L to 2, 194L to 1, BLINK_DURATION_MS to 0,
+)
 
 /** Samples active play on the platform frame clock. The simulation owns movement and saved time. */
 @Composable
@@ -27,7 +31,9 @@ internal fun rememberSnakeFaceTime(model: GameViewModel, active: Boolean): State
     val result = remember(model, active) { mutableLongStateOf(-1L) }
     if (active && model.autoTick) {
         val view = LocalView.current
-        DisposableEffect(view, model) {
+        // Wake the same face clock for fruit approaches, even between idle cues.
+        val approachingFood = model.nextBiteFood != null
+        DisposableEffect(view, model, approachingFood) {
             val callback = object : Runnable {
                 override fun run() {
                     val time = model.snakeFaceTimeMs
@@ -35,7 +41,7 @@ internal fun rememberSnakeFaceTime(model: GameViewModel, active: Boolean): State
                         result.longValue = -1L
                         view.postDelayed(this, SETTINGS_RECHECK_MS)
                     } else {
-                        val wait = delayUntilFaceCue(time)
+                        val wait = if (approachingFood) 0L else delayUntilFaceCue(time)
                         if (wait > 0) {
                             result.longValue = -1L
                             view.postDelayed(this, wait)
@@ -60,7 +66,7 @@ private fun delayUntilFaceCue(time: Long): Long {
     val cycle = time % FACE_CYCLE_MS
     return when {
         time < FACE_CYCLE_MS -> FACE_CYCLE_MS - time
-        cycle >= FACE_CUE_MS -> FACE_CYCLE_MS - cycle
+        cycle >= IDLE_FLICK_START_MS + FLICK_DURATION_MS -> FACE_CYCLE_MS - cycle
         else -> 0L
     }
 }

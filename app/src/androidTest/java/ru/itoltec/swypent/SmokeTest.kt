@@ -1,6 +1,7 @@
 package ru.itoltec.swypent
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -21,10 +22,16 @@ class SmokeTest {
             ViewModelProvider(compose.activity)[GameViewModel::class.java].navigation.finishLaunchIntro()
         }
         compose.onNodeWithTag("newGame").performClick()
-        compose.onNodeWithTag("snakeBoard").assertIsDisplayed()
+        awaitBoard()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithTag("mainMenu").assertIsDisplayed()
         compose.onNodeWithTag("resumeGame").performClick()
-        compose.onNodeWithTag("snakeBoard").assertIsDisplayed()
+        awaitBoard()
+    }
+
+    private fun awaitBoard() {
+        val board = compose.onNodeWithTag("snakeBoard")
+        compose.waitUntil(1_000) { board.isDisplayed() }
+        board.assertIsDisplayed()
     }
 }

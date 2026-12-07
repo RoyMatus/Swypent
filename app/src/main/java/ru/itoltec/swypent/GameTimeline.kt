@@ -1,5 +1,7 @@
 package ru.itoltec.swypent
 
+private const val MAX_BITE_CUE_MS = 90L
+
 /** Monotonic event schedule, shared by automatic movement and the held-swipe transition. */
 internal class GameTimeline(baseMillis: Long, now: Long, remainingMillis: Long = baseMillis) {
     private var interval = baseMillis
@@ -27,6 +29,12 @@ internal class GameTimeline(baseMillis: Long, now: Long, remainingMillis: Long =
     }
 
     fun baseRemaining(now: Long, baseMillis: Long): Long = scaledRemaining(now, baseMillis)
+
+    fun biteProgress(now: Long): Float? {
+        val window = minOf(MAX_BITE_CUE_MS, interval / 2).coerceAtLeast(1L)
+        val remaining = deadline - now
+        return if (remaining in 1..window) 1f - remaining.toFloat() / window else null
+    }
 
     private fun scaledRemaining(now: Long, target: Long): Long =
         ((deadline - now).coerceIn(0L, interval) * target + interval - 1) / interval
