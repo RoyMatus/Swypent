@@ -8,8 +8,27 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+import xml.etree.ElementTree as ET
 
-from release_smoke import smoke_diagnostics
+from release_smoke import game_over_score, smoke_diagnostics
+
+
+class ReleaseSmokeResultTests(unittest.TestCase):
+    @staticmethod
+    def nodes(*labels):
+        return [ET.Element('node', {'text': label, 'enabled': 'true'}) for label in labels]
+
+    def test_current_result_exposes_zero_and_nonzero_scores(self):
+        for score in ('0', '125'):
+            with self.subTest(score=score):
+                nodes = self.nodes('Игра окончена', 'Итоги партии', 'Марафон', score, '', 'очков')
+                self.assertEqual(score, game_over_score(nodes))
+
+    def test_title_and_score_label_without_score_do_not_pass(self):
+        self.assertIsNone(game_over_score(self.nodes('Игра окончена', 'Итоги партии', 'очков', '25')))
+
+    def test_score_on_a_different_screen_does_not_pass(self):
+        self.assertIsNone(game_over_score(self.nodes('Результаты', 'История рекордов', '25', 'очков')))
 
 
 class ReleaseSmokeDiagnosticsTests(unittest.TestCase):

@@ -11,6 +11,17 @@ import time
 import xml.etree.ElementTree as ET
 
 
+def game_over_score(nodes):
+    """Find the result card's numeric score immediately before its unit."""
+    labels = [node.get('text') or node.get('content-desc') for node in nodes
+              if node.get('enabled') == 'true']
+    labels = [label for label in labels if label]
+    if not {'Игра окончена', 'Итоги партии'}.issubset(labels):
+        return None
+    return next((score for score, unit in zip(labels, labels[1:])
+                 if unit == 'очков' and re.fullmatch(r'[0-9]+', score)), None)
+
+
 @contextmanager
 def smoke_diagnostics(adb, output, observations):
     """Attempt every diagnostic without replacing a failure from the exercised UI."""
@@ -65,15 +76,20 @@ def main():
         xml = adb('shell', 'cat', '/sdcard/swypent-release-smoke.xml')
         return list(ET.fromstring(xml).iter('node'))
 
-    def find(*labels):
+    def wait_for(probe, description):
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
-            for node in nodes():
-                values = (node.get('text', ''), node.get('content-desc', ''))
-                if any(value in labels for value in values) and node.get('enabled') == 'true':
-                    return node
+            result = probe(nodes())
+            if result is not None:
+                return result
             time.sleep(.5)
-        raise RuntimeError(f'Release UI did not expose any of {labels!r}')
+        raise RuntimeError(f'Release UI did not expose {description}')
+
+    def find(*labels):
+        def find_label(snapshot):
+            return next((node for node in snapshot if node.get('enabled') == 'true'
+                         and (node.get('text') in labels or node.get('content-desc') in labels)), None)
+        return wait_for(find_label, f'any of {labels!r}')
 
     def click(label, pause_during_play=False):
         node = find(label)
@@ -115,10 +131,11 @@ def main():
         if 'Новый рекорд' in (end_screen.get('text'), end_screen.get('content-desc')):
             adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
             find('Игра окончена')
-        find('РЕЗУЛЬТАТ ПАРТИИ')
+        score = wait_for(game_over_score, 'the game-over result and numeric score')
         screenshot('release-result')
         observations.append('signed release launch, settings, game, pause/continue and wall collision passed')
-    print('Actual signed release smoke passed: menu, settings, new game, pause and Continue.')
+        observations.append(f'signed game-over result showed {score} очков')
+    print('Actual signed release smoke passed: menu, settings, new game, pause, Continue and game-over score.')
 
 
 if __name__ == '__main__':
