@@ -190,9 +190,10 @@ class SnakeLifecycleTest {
         val before = lane.copy(score = 1600, eaten = 4, food = Food(Cell(3, 4), Fruit.CHERRY),
             turns = listOf(Direction.UP, Direction.LEFT))
         val model = model(before)
-        compose.setContent { SwypentApp(model) {} }
-        val progress = compose.onNodeWithTag("levelProgress").assertIsDisplayed()
-        progress.assertContentDescriptionEquals("Уровень 1. Фруктов до следующего уровня: 1.")
+        val displayedModel = mutableStateOf(model)
+        compose.setContent { SwypentApp(displayedModel.value) {} }
+        val counter = compose.onNodeWithTag("fruitsEaten").assertIsDisplayed()
+        counter.assertContentDescriptionEquals("Съедено фруктов: 4")
         compose.runOnIdle {
             time = 480
             model.simulation.advanceFrame()
@@ -200,13 +201,18 @@ class SnakeLifecycleTest {
             assertEquals(listOf(Direction.LEFT), model.game!!.turns)
             assertEquals(2000L, model.game!!.score)
         }
-        progress.assertContentDescriptionEquals("Уровень 2. Фруктов до следующего уровня: 7.")
-        compose.runOnIdle {
+        counter.assertContentDescriptionEquals("Съедено фруктов: 5")
+        val restored = compose.runOnIdle {
             time = 500
             model.pause()
             time = 1000
             val restored = model(null)
             restored.resume()
+            displayedModel.value = restored
+            restored
+        }
+        counter.assertContentDescriptionEquals("Съедено фруктов: 5")
+        compose.runOnIdle {
             restored.simulation.advanceFrame(1409)
             assertEquals(Cell(3, 4), restored.game!!.body.first())
             restored.simulation.advanceFrame(1410)
