@@ -121,6 +121,36 @@ class SnakeLifecycleTest {
         assertEquals(0L, model.game!!.score)
     }
 
+    @Test fun swipeContinuationBoostSurvivesSecondTurnAndReleaseUsesNewLevelTempo() = onMain {
+        val model = model(lane.copy(eaten = 4, food = Food(Cell(3, 4), Fruit.CHERRY)))
+        model.input.pointerDown(0f, 0f, time)
+        time = 20
+        model.input.pointerMove(0f, -26f, time)
+        time = 60
+        model.input.pointerMove(0f, -52f, time)
+        time = 80
+        model.input.pointerMove(-26f, -52f, time)
+        assertEquals(listOf(Direction.UP, Direction.LEFT), model.game!!.turns)
+
+        time = 362
+        model.simulation.advanceFrame(time)
+        assertEquals(lane.body, model.game!!.body)
+        time = 363
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(3, 4), model.game!!.body.first())
+        assertEquals(2, model.game!!.level)
+        assertEquals(listOf(Direction.LEFT), model.game!!.turns)
+
+        model.input.pointerUp(-26f, -52f, time)
+        time = 792
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(3, 4), model.game!!.body.first())
+        time = 793
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(2, 4), model.game!!.body.first())
+        assertTrue(model.game!!.turns.isEmpty())
+    }
+
     @Test fun bendOnReleaseEndsBoostEvenIfTheHoldDeadlineWasPending() = onMain {
         val model = model()
         model.input.pointerDown(0f, 0f, time)
