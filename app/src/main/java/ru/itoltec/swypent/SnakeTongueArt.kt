@@ -9,6 +9,7 @@ import android.graphics.RectF
 
 private const val FLICK_FRAME_MS = 36L
 private const val FLICK_FRAME_COUNT = 11
+internal const val FLICK_DURATION_MS = FLICK_FRAME_MS * FLICK_FRAME_COUNT
 private const val FLICK_NATIVE_PITCH = 192f
 private const val FLICK_TILE_WIDTH = 64
 private const val FLICK_TILE_HEIGHT = 104
@@ -19,7 +20,8 @@ private const val FLICK_BELOW_PIVOT = 8f
 
 internal fun snakeFlickFrame(playedMs: Long): Int {
     if (playedMs < FACE_CYCLE_MS) return -1
-    return ((playedMs % FACE_CYCLE_MS) / FLICK_FRAME_MS).toInt().takeIf { it < FLICK_FRAME_COUNT } ?: -1
+    val age = playedMs % FACE_CYCLE_MS - IDLE_FLICK_START_MS
+    return if (age in 0 until FLICK_DURATION_MS) (age / FLICK_FRAME_MS).toInt() else -1
 }
 
 private fun flickArt(palette: String): Pair<Int, Int> = when (palette) {
