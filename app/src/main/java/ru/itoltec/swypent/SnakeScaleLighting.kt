@@ -89,6 +89,7 @@ private const val FACET_HALF_RANGE = .48f
 private const val FACET_HASH = -1640531527
 private const val FACET_HASH_SHIFT = 8
 private const val FACET_DEPTH_SHIFT = 16
+private const val SMOOTH_STEP_SCALE = 3f
 
 /**
  * Draw-time workspace reused across scales. Pose uses continuous board-cell coordinates and the
@@ -120,8 +121,8 @@ internal class SnakeScaleLighting(val profile: SnakeLightingProfile) {
     }
 
     fun facetAlpha(x: Float, y: Float): Float {
-        if (facetGain == 0f) return 0f
-        val facet = profile.facet ?: return 0f
+        val facet = profile.facet
+        if (facetGain == 0f || facet == null) return 0f
         val dx = x - facetX
         val dy = y - facetY
         val falloff = 1f - (dx * dx + dy * dy) / (facet.radius * facet.radius)
@@ -157,5 +158,5 @@ internal class SnakeScaleLighting(val profile: SnakeLightingProfile) {
 
 private fun smoothStep(value: Float): Float {
     val t = value.coerceIn(0f, 1f)
-    return t * t * (3f - 2f * t)
+    return t * t * (SMOOTH_STEP_SCALE - 2f * t)
 }

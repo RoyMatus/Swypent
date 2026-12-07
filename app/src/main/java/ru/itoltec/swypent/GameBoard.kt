@@ -157,15 +157,17 @@ internal class SnakeBoardArtwork(
             lighting.prepare(x, y, angle, index, slot)
             lighting.drawStraight(canvas, armorSource)
         } else {
-            val gain = pose?.rgbGain ?: 1f
-            val armorPaint = if (gain == 1f) paint else {
-                gainMatrix.setScale(gain, gain, gain, 1f)
-                gainPaint.colorFilter = ColorMatrixColorFilter(gainMatrix)
-                gainPaint
-            }
-            canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
+            canvas.drawBitmap(armor, armorSource, armorDestination, originalArmorPaint(pose))
         }
         canvas.restoreToCount(saved)
+    }
+
+    private fun originalArmorPaint(pose: ImpactScalePose?): Paint {
+        val gain = pose?.rgbGain ?: 1f
+        if (gain == 1f) return paint
+        gainMatrix.setScale(gain, gain, gain, 1f)
+        gainPaint.colorFilter = ColorMatrixColorFilter(gainMatrix)
+        return gainPaint
     }
 
     private fun drawBentArmor(canvas: NativeCanvas, cellSize: Size) {
