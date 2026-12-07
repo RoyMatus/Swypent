@@ -15,8 +15,8 @@ import androidx.compose.ui.graphics.toArgb
 internal object SegmentFireworkTiming {
     private const val FIRST_MS = 240L
     private const val SHORT_SPACING_MS = 72L
-    private const val MAX_SPREAD_MS = 480L
     const val DURATION_MS = 120L
+    private const val MAX_SPREAD_MS = COLLISION_DURATION_MS - FIRST_MS - DURATION_MS
     private const val FRAMES = 16
 
     fun start(index: Int, lastIndex: Int): Long {

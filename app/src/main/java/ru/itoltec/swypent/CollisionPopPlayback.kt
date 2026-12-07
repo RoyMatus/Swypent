@@ -8,19 +8,17 @@ import android.util.Log
 /** Owns the one-shot segment pops independently of the initial contact sound. */
 internal class CollisionPopPlayback(private val attributes: AudioAttributes) {
     private var activeTrack: AudioTrack? = null
-    private var lastImpact: CollisionImpactPose? = null
-    private var muted = false
+    private var cachedWaveform: Pair<Int, ShortArray>? = null
     private var released = false
 
     /**
      * Call once when the live impact starts, on the same thread that owns the collision.
      * elapsedMillis reads the collision clock again after the PCM has reached AudioTrack.
      */
-    fun play(impact: CollisionImpactPose, samples: ShortArray, elapsedMillis: () -> Long) {
-        if (released || impact === lastImpact) return
-        lastImpact = impact
+    fun play(segmentCount: Int, elapsedMillis: () -> Long) {
+        if (released) return
         stop()
-        if (muted || samples.isEmpty()) return
+        val samples = waveform(segmentCount)
         try {
             val track = createTrack(samples.size)
             activeTrack = track
@@ -32,12 +30,6 @@ internal class CollisionPopPlayback(private val attributes: AudioAttributes) {
         }
     }
 
-    /** Muting cuts off the current effect. Unmuting only allows future collisions. */
-    fun setMuted(value: Boolean) {
-        muted = value
-        if (value) stop()
-    }
-
     fun stop() {
         activeTrack?.release()
         activeTrack = null
@@ -46,7 +38,15 @@ internal class CollisionPopPlayback(private val attributes: AudioAttributes) {
     fun release() {
         released = true
         stop()
-        lastImpact = null
+        cachedWaveform = null
+    }
+
+    private fun waveform(segmentCount: Int): ShortArray {
+        val cached = cachedWaveform
+        if (cached?.first == segmentCount) return cached.second
+        val samples = SegmentPopWaveform.build(segmentCount)
+        cachedWaveform = segmentCount to samples
+        return samples
     }
 
     private fun createTrack(sampleCount: Int): AudioTrack {

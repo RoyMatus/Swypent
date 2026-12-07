@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap
 class AndroidGameFeedback(private val context: Context) : GameFeedback {
     private val audioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+    private val collisionPops = CollisionPopPlayback(audioAttributes)
     private val vibrationAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_GAME).build()
     private val pool = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(audioAttributes).build()
@@ -60,6 +61,12 @@ class AndroidGameFeedback(private val context: Context) : GameFeedback {
         if (event == FeedbackEvent.FRUIT) vibrate(HapticPulse.Clear, vibration)
     }
 
+    override fun playCollisionCascade(segmentCount: Int, elapsedMillis: () -> Long) {
+        if (!released) collisionPops.play(segmentCount, elapsedMillis)
+    }
+
+    override fun stopCollisionCascade() = collisionPops.stop()
+
     /** Previews vibration when its setting is enabled, without playing sound. */
     override fun previewVibration() = vibrate(HapticPulse.Preview, true)
 
@@ -88,6 +95,7 @@ class AndroidGameFeedback(private val context: Context) : GameFeedback {
 
     /** Stops sound effects while leaving a line-clear vibration running. */
     override fun stopSound() {
+        stopCollisionCascade()
         streams.forEach(pool::stop)
         streams.clear()
     }
@@ -95,13 +103,14 @@ class AndroidGameFeedback(private val context: Context) : GameFeedback {
     /** Cancels only the current motor pulse. */
     override fun stopVibration() { vibrator?.cancel() }
 
-    /** Releases SoundPool and its load listener when the model is destroyed. */
+    /** Releases the owned audio resources when the model is destroyed. */
     override fun release() {
         if (released) return
         released = true
         stop()
         pool.setOnLoadCompleteListener(null)
         pool.release()
+        collisionPops.release()
         loaded.clear()
         samples.clear()
     }
