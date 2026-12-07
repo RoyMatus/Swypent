@@ -9,7 +9,7 @@ internal data class GestureConfig(
     val tapMillis: Long = 240L
 )
 
-/** Recognizes threshold-length swipe segments during a contact and schedules one hold. */
+/** Recognizes threshold-length swipe segments and schedules one boost per contact. */
 internal class GestureController(
     private val config: GestureConfig,
     private val turn: (Direction, Long) -> Boolean,
@@ -18,6 +18,7 @@ internal class GestureController(
     private var segmentStart: Touch? = null
     private var moved = false
     private var lastSwipe: Direction? = null
+    private var lastSwipeAccepted = false
     private var holdScheduled = false
     var holdDeadline: Long? = null
         private set
@@ -39,10 +40,13 @@ internal class GestureController(
         } else {
             if (dy > 0) Direction.DOWN else Direction.UP
         }
-        val changedDirection = direction != lastSwipe
+        if (direction == lastSwipe) {
+            if (lastSwipeAccepted) holdDeadline = holdDeadline?.coerceAtMost(now)
+            return
+        }
         lastSwipe = direction
-        val accepted = changedDirection && turn(direction, now)
-        if (accepted && segmentStart != null && !holdScheduled) {
+        lastSwipeAccepted = turn(direction, now) && segmentStart != null
+        if (lastSwipeAccepted && !holdScheduled) {
             holdScheduled = true
             holdDeadline = now + GameRules.HOLD_DELAY_MILLIS
         }
@@ -62,6 +66,7 @@ internal class GestureController(
         segmentStart = null
         moved = false
         lastSwipe = null
+        lastSwipeAccepted = false
         holdScheduled = false
         holdDeadline = null
     }
