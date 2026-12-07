@@ -93,6 +93,37 @@ class BoardFruitArtTest {
         assertBoardStableAcrossFruitAwards()
     }
 
+    @Test fun fruitCounterKeepsCompactBoardFixedThroughQuickStartAndRoundTransition() {
+        val engine = GameEngine(kotlin.random.Random(47))
+        val quickStart = engine.newGame(5)
+        showBoard(compact = true)
+        val counter = compose.onNodeWithTag("fruitsEaten")
+        val board = compose.onNodeWithTag("snakeBoard", useUnmergedTree = true)
+        compose.runOnIdle { state = quickStart }
+        assertEquals(5, quickStart.level)
+        counter.assertContentDescriptionEquals("Съедено фруктов: 0")
+        val counterBounds = counter.fetchSemanticsNode().boundsInRoot
+        val boardBounds = board.fetchSemanticsNode().boundsInRoot
+
+        val headNext = quickStart.body.first().move(quickStart.direction)
+        compose.runOnIdle {
+            state = quickStart.copy(eaten = 99, score = GameRules.ROUND_SCORE - 1L, food = Food(headNext, Fruit.CHERRY))
+        }
+        counter.assertContentDescriptionEquals("Съедено фруктов: 99")
+        assertEquals(counterBounds, counter.fetchSemanticsNode().boundsInRoot)
+        assertEquals(boardBounds, board.fetchSemanticsNode().boundsInRoot)
+
+        compose.runOnIdle { state = engine.step(state) }
+        counter.assertContentDescriptionEquals("Съедено фруктов: 100")
+        assertEquals(counterBounds, counter.fetchSemanticsNode().boundsInRoot)
+        assertEquals(boardBounds, board.fetchSemanticsNode().boundsInRoot)
+
+        compose.runOnIdle { state = engine.nextRound(state) }
+        counter.assertContentDescriptionEquals("Съедено фруктов: 100")
+        assertEquals(counterBounds, counter.fetchSemanticsNode().boundsInRoot)
+        assertEquals(boardBounds, board.fetchSemanticsNode().boundsInRoot)
+    }
+
     private fun assertBoardStableAcrossFruitAwards() {
         val board = compose.onNodeWithTag("snakeBoard", useUnmergedTree = true)
         val initialBounds = board.fetchSemanticsNode().boundsInRoot
