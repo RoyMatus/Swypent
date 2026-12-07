@@ -49,11 +49,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -214,29 +212,24 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
 private fun screenMenuSkin(palette: GamePalette, screen: GameScreen, cropPreview: Boolean): MenuSkin? =
     rememberMenuSkin(palette).takeIf { usesMenuSkin(screen, cropPreview) }
 
-/** Fits one HUD line without clipping its text at large font scales or long scores. */
+/** Fits one HUD line using the same typography that draws it. */
 @Composable
-private fun fittedHudFont(text: String, preferred: TextUnit, width: Dp): TextUnit {
+private fun fittedHudStyle(text: String, style: TextStyle, widthPx: Int): TextStyle {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val style = TextStyle(fontSize = preferred, fontWeight = FontWeight.Bold,
-        lineHeight = preferred * 1.2f, letterSpacing = 0.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false))
-    return remember(text, preferred, width, density, style, measurer) {
-        val widthPx = with(density) { width.roundToPx() }.coerceAtLeast(1)
+    return remember(text, widthPx, density, style, measurer) {
         val bounds = Constraints(minWidth = widthPx, maxWidth = widthPx)
-        fun fits(font: TextUnit): Boolean = !measurer.measure(text,
-            style = style.copy(fontSize = font, lineHeight = font * 1.2f),
+        fun fits(candidate: TextStyle): Boolean = !measurer.measure(text, style = candidate,
             constraints = bounds, softWrap = false, maxLines = 1).hasVisualOverflow
-        if (fits(preferred)) preferred else {
+        if (fits(style)) style else {
             // Measure the actual constrained paragraph rather than assuming proportional glyph widths.
             var low = .1f
-            var high = preferred.value
+            var high = style.fontSize.value
             repeat(SCORE_FONT_FIT_STEPS) {
                 val middle = (low + high) / 2
-                if (fits(middle.sp)) low = middle else high = middle
+                if (fits(style.copy(fontSize = middle.sp))) low = middle else high = middle
             }
-            low.sp
+            style.copy(fontSize = low.sp)
         }
     }
 }
@@ -276,14 +269,15 @@ private fun FruitsEaten(eaten: Int, width: Dp, modifier: Modifier) {
     }
     val iconSize = minOf(20.dp, width / 3)
     val gap = minOf(6.dp, width / 6)
-    val textWidth = (width - iconSize - gap).coerceAtLeast(1.dp)
+    val textWidthPx = with(LocalDensity.current) {
+        (width.roundToPx() - iconSize.roundToPx() - gap.roundToPx()).coerceAtLeast(0)
+    }
     Row(modifier.width(width).height(height).testTag("fruitsEaten").clearAndSetSemantics {
         contentDescription = description
     }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
         FruitIcon(Fruit.APPLE, Modifier.size(iconSize))
         Text(text, color = LocalGamePalette.current.text, maxLines = 1, softWrap = false,
-            style = style, fontWeight = FontWeight.Bold,
-            fontSize = fittedHudFont(text, style.fontSize, textWidth))
+            style = fittedHudStyle(text, style.copy(fontWeight = FontWeight.Bold), textWidthPx))
     }
 }
 
