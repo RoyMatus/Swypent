@@ -247,15 +247,17 @@ internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
         val laneWidth = maxWidth * .55f
         val scoreHeight = minOf(27.dp, laneWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
-        DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
-            modifier = Modifier.align(Alignment.TopEnd).graphicsLayer {
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
-                scaleX = scale.value
-                scaleY = scale.value
-            }.semantics {
-                this[ScorePulseScale] = scale.value
-                contentDescription = "Очки $displayed"
-            }.testTag("score"))
+        Column(Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.End) {
+            DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
+                modifier = Modifier.graphicsLayer {
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
+                    scaleX = scale.value
+                    scaleY = scale.value
+                }.semantics {
+                    this[ScorePulseScale] = scale.value
+                    contentDescription = "Очки $displayed"
+                }.testTag("score"))
+        }
         LevelProgress(state, maxWidth - laneWidth, Modifier.align(Alignment.TopStart))
     }
 }
