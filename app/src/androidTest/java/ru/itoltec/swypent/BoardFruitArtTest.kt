@@ -102,7 +102,11 @@ class BoardFruitArtTest {
             compose.runOnIdle {
                 state = fixture.copy(score = awards.toLong() * GameRules.FRUIT_STEP)
             }
-            assertEquals("Board bounds after $awards fruit awards", initialBounds, board.fetchSemanticsNode().boundsInRoot)
+            assertEquals(
+                "Board bounds after $awards fruit awards",
+                initialBounds,
+                board.fetchSemanticsNode().boundsInRoot,
+            )
         }
         compose.onAllNodesWithTag("earnedFruits", useUnmergedTree = true).assertCountEquals(0)
     }
