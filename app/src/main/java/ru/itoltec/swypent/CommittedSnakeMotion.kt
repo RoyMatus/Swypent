@@ -1,20 +1,25 @@
 package ru.itoltec.swypent
 
+import kotlin.math.atan2
 import kotlin.math.floor
 
 private const val CELL_CENTER = .5f
 private const val HALF_TURN = 180f
 private const val FULL_TURN = 360f
+private const val MAX_RADIUS = .25f
+private const val MIN_RADIUS = .06f
+private const val TURN_MIDPOINT = .5f
 
-/** Only successful, already committed grid moves enter this presentation-only queue. */
+/** The queue contains only committed moves. A pending turn can shape the end of its incoming edge. */
 internal class CommittedSnakeMotion {
-    private val frames = mutableListOf<GameState>()
+    private val frames = mutableListOf<MotionFrame>()
     private var startMs = 0L
     private var untilMs = 1L
     private var startPosition = 0.0
 
     fun reset() {
         frames.clear()
+        startPosition = 0.0
     }
 
     private fun position(at: Long): Double {
@@ -22,16 +27,27 @@ internal class CommittedSnakeMotion {
         return startPosition + (frames.lastIndex - startPosition) * fraction
     }
 
-    /** Retarget the outstanding path; never cut a buffered corner or extrapolate an uncommitted cell. */
+    fun anticipate(state: GameState, outgoing: Direction, at: Long, deadline: Long, canRound: Boolean) {
+        if (frames.isEmpty()) frames += MotionFrame(state)
+        val current = frames.last()
+        if (current.pending != null) return
+        val approach = (position(at) - (frames.lastIndex - 1)).toFloat().coerceIn(0f, 1f)
+        val radius = (1f - approach).coerceAtMost(MAX_RADIUS)
+        current.pending = TurnBend(
+            state.direction, outgoing, radius.takeIf { canRound && it >= MIN_RADIUS } ?: 0f, at, deadline, approach,
+        )
+    }
+
+    /** Retarget the outstanding path without skipping any committed edge. */
     fun commit(before: GameState, after: GameState, at: Long, deadline: Long) {
         val roundEnded = before.gameOver || after.gameOver || after.victoryPending
         if (roundEnded || before.body == after.body) {
             reset()
             return
         }
-        if (frames.isEmpty() || frames.last().body != before.body) {
-            frames.clear()
-            frames += before
+        if (frames.isEmpty() || frames.last().state.body != before.body) {
+            reset()
+            frames += MotionFrame(before)
             startPosition = 0.0
         } else {
             val p = position(at)
@@ -39,7 +55,11 @@ internal class CommittedSnakeMotion {
             if (cut > 0) frames.subList(0, cut).clear()
             startPosition = p - cut
         }
-        frames += after
+        val previous = frames.last()
+        val accepted = previous.pending?.takeIf { it.outgoing == after.direction }
+        accepted?.finishApproach(at)
+        val corners = (listOf(null, accepted) + previous.corners.drop(1)).take(after.body.size)
+        frames += MotionFrame(after, corners)
         startMs = at
         untilMs = maxOf(at + MIN_VISUAL_MS, deadline)
     }
@@ -55,22 +75,114 @@ internal class CommittedSnakeMotion {
     }
 
     fun sample(at: Long): MovementSlice? {
-        if (frames.size < 2) return null
+        val current = frames.lastOrNull() ?: return null
         val p = position(at)
-        return if (p >= frames.lastIndex) null else {
-            val index = floor(p).toInt()
-            MovementSlice(frames[index], frames[index + 1], (p - index).toFloat())
+        return when {
+            frames.size == 1 -> current.pending?.let { MovementSlice(current, current, 1f, at) }
+            p >= frames.lastIndex && !current.hasVisualBend -> null
+            else -> {
+                val index = floor(p).toInt().coerceAtMost(frames.lastIndex - 1)
+                MovementSlice(frames[index], frames[index + 1], (p - index).toFloat(), at)
+            }
         }
     }
 
     companion object { private const val MIN_VISUAL_MS = 34L }
 }
 
-/** Linear centers on an actual single grid edge. Extra tail stays pinned for a growth step. */
-internal data class MovementSlice(val before: GameState, val after: GameState, val t: Float) {
+internal class MotionFrame(val state: GameState, val corners: List<TurnBend?> = emptyList()) {
+    var pending: TurnBend? = null
+    val hasVisualBend get() = pending != null || corners.any { it != null && it.radius > 0f }
+
+    fun corner(index: Int): TurnBend? = if (index == 0) pending else corners.getOrNull(index)
+}
+
+/** A quadratic contained in the two legal edges' corner, tangent to each straight section. */
+internal class TurnBend(
+    val incoming: Direction,
+    val outgoing: Direction,
+    val radius: Float,
+    private val acceptedAt: Long,
+    private val deadline: Long,
+    private val approach: Float,
+) {
+    private var entryHeading = TURN_MIDPOINT
+    fun x(cell: Cell, u: Float) = coordinate(cell.x, incoming.dx, outgoing.dx, u)
+    fun y(cell: Cell, u: Float) = coordinate(cell.y, incoming.dy, outgoing.dy, u)
+
+    private fun coordinate(center: Int, inAxis: Int, outAxis: Int, u: Float): Float {
+        val remaining = 1f - u
+        return center + CELL_CENTER + radius * (outAxis * u * u - inAxis * remaining * remaining)
+    }
+
+    fun incomingHeading(at: Long, progress: Float): Float {
+        val duration = (deadline - acceptedAt).coerceAtLeast(1L).toFloat()
+        val phase = if (approach == 1f) (at - acceptedAt).coerceAtLeast(1L) / duration
+        else maxOf((progress - approach) / (1f - approach), 1f / duration)
+        return TURN_MIDPOINT * phase.coerceIn(0f, 1f)
+    }
+
+    fun finishApproach(at: Long) {
+        if (approach == 1f) entryHeading = incomingHeading(at, 1f)
+    }
+
+    fun outgoingHeading(t: Float): Float {
+        val portion = (t / maxOf(radius, MIN_RADIUS)).coerceAtMost(1f)
+        return entryHeading + (1f - entryHeading) * portion
+    }
+
+    fun tangent(u: Float): Float = angle((atan2(u, 1f - u) / (Math.PI / 2)).toFloat())
+
+    fun angle(fraction: Float): Float = interpolateAngle(incoming.snakeRotation, outgoing.snakeRotation, fraction)
+}
+
+internal class MovementSlice(
+    private val from: MotionFrame,
+    private val to: MotionFrame,
+    val t: Float,
+    private val at: Long,
+) {
+    val before get() = from.state
+    val after get() = to.state
+
     private fun prior(i: Int) = before.body[minOf(i, before.body.lastIndex)]
-    fun centerX(i: Int) = prior(i).x + (after.body[i].x - prior(i).x) * t + CELL_CENTER
-    fun centerY(i: Int) = prior(i).y + (after.body[i].y - prior(i).y) * t + CELL_CENTER
+
+    fun centerX(i: Int): Float {
+        val bend = curve(i)
+        return bend?.turn?.x(bend.cell, bend.u) ?: (prior(i).x + (after.body[i].x - prior(i).x) * t + CELL_CENTER)
+    }
+
+    fun centerY(i: Int): Float {
+        val bend = curve(i)
+        return bend?.turn?.y(bend.cell, bend.u) ?: (prior(i).y + (after.body[i].y - prior(i).y) * t + CELL_CENTER)
+    }
+
+    private fun curve(i: Int): CurvePoint? {
+        if (from === to) return null
+        val origin = prior(i)
+        val target = after.body[i]
+        val departing = from.corner(i)
+        val arriving = to.corner(i)
+        val remaining = 1f - t
+        return when {
+            origin == target -> arriving?.takeIf { it.radius > 0f }?.let { CurvePoint(it, target, TURN_MIDPOINT) }
+            departing != null && t < departing.radius ->
+                CurvePoint(departing, origin, TURN_MIDPOINT + TURN_MIDPOINT * t / departing.radius)
+            arriving != null && remaining < arriving.radius ->
+                CurvePoint(arriving, target, TURN_MIDPOINT - TURN_MIDPOINT * remaining / arriving.radius)
+            else -> null
+        }
+    }
+
+    fun headAngle(): Float {
+        val next = to.corner(0)
+        val previous = from.corner(0)
+        val base = if (from !== to && previous != null) previous.angle(previous.outgoingHeading(t))
+        else interpolateAngle(before.direction.snakeRotation, after.direction.snakeRotation, t)
+        val anticipation = next?.let { it.angle(it.incomingHeading(at, t)) - it.incoming.snakeRotation } ?: 0f
+        return base + anticipation
+    }
+
     fun priorDirection(i: Int): Direction {
         val at = i.coerceAtMost(before.body.lastIndex)
         if (at == 0) return before.direction
@@ -78,5 +190,19 @@ internal data class MovementSlice(val before: GameState, val after: GameState, v
         val b = before.body[at - 1]
         return Direction.entries.first { it.dx == b.x - a.x && it.dy == b.y - a.y }
     }
-    fun angle(a: Float, b: Float): Float = a + ((b - a + (FULL_TURN + HALF_TURN)) % FULL_TURN - HALF_TURN) * t
+
+    fun armorAngle(index: Int, forward: Direction): Float {
+        val point = curve(index)
+        val departing = from.corner(index)
+        return when {
+            point != null -> point.turn.tangent(point.u)
+            departing != null && departing.radius > 0f && from !== to -> departing.outgoing.snakeRotation
+            else -> interpolateAngle(priorDirection(index).snakeRotation, forward.snakeRotation, t)
+        }
+    }
+
+    private data class CurvePoint(val turn: TurnBend, val cell: Cell, val u: Float)
 }
+
+private fun interpolateAngle(from: Float, to: Float, fraction: Float): Float =
+    from + ((to - from + (FULL_TURN + HALF_TURN)) % FULL_TURN - HALF_TURN) * fraction

@@ -74,10 +74,18 @@ class GameEngine(private val random: Random = Random.Default) {
         val direction = state.turns.firstOrNull() ?: state.direction
         val head = state.body.first().move(direction)
         val growing = head == state.food?.cell
-        val occupied = if (growing) state.body else state.body.dropLast(1)
-        return if (!BoardGeometry.contains(head) || head in occupied) {
+        return if (!canEnter(state, head)) {
             state.copy(gameOver = true, turns = emptyList())
-        } else move(state, direction, listOf(head) + occupied, growing, manual)
+        } else {
+            val occupied = if (growing) state.body else state.body.dropLast(1)
+            move(state, direction, listOf(head) + occupied, growing, manual)
+        }
+    }
+
+    internal fun canEnter(state: GameState, head: Cell): Boolean {
+        val occupiedIndex = state.body.indexOf(head)
+        val occupiedSize = if (head == state.food?.cell) state.body.size else state.body.lastIndex
+        return BoardGeometry.contains(head) && (occupiedIndex == -1 || occupiedIndex >= occupiedSize)
     }
 
     private fun move(state: GameState, direction: Direction, body: List<Cell>, growing: Boolean,

@@ -23,6 +23,8 @@ These project heuristics are starting points, not Android minimum requirements o
 
 Share one profile and resource reservation across agents and worktrees on the same host. Do not launch competing Gradle builds/emulators to appear parallel. Parallelize independent reading, implementation and review only when useful. Recheck after moving machines, toolchain/resource changes, OOM or sustained slowdown; do not repeat diagnosis per command. The probe requires x86/x86_64 images for an X64 host and arm64-v8a for Arm64; unknown architectures remain unverified. Check the actual chosen AVD before booting: installed compatible images and acceleration do not prove that AVD is configured correctly or boots successfully. A suitable connected physical device is an exception for device-specific behavior, not an automatic replacement for an emulator.
 
+Before creating an AVD, run `adb devices -l` and `emulator -list-avds`. Reuse a suitable existing profile and target its explicit serial. Wait if the compatible AVD is busy. Create a profile only when the required API, ABI or image is unavailable in existing profiles, or when the check requires a separate environment. Remove only your own temporary profile when it is no longer needed.
+
 Pass the selected budget explicitly; both verification and release runners accept `-MaxWorkers` without changing global Gradle properties:
 
 ```powershell
