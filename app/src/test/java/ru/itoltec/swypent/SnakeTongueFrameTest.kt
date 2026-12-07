@@ -9,11 +9,14 @@ class SnakeTongueFrameTest {
         assertEquals(-1, snakeFlickFrame(4_999L))
         for (start in listOf(5_000L, 10_000L)) {
             for (frame in 0..10) {
-                val frameStart = start + frame * 36L
+                val frameStart = start + 286L + frame * 36L
                 assertEquals(frame, snakeFlickFrame(frameStart))
                 assertEquals(frame, snakeFlickFrame(frameStart + 35L))
             }
-            assertEquals(-1, snakeFlickFrame(start + 396L))
+            for (offset in 0L until 286L) {
+                assertEquals(-1, snakeFlickFrame(start + offset))
+            }
+            assertEquals(-1, snakeFlickFrame(start + 682L))
             assertEquals(-1, snakeFlickFrame(start + 4_999L))
         }
     }
