@@ -42,13 +42,13 @@ internal class GestureController(
         }
         if (direction == lastSwipe) {
             if (lastSwipeAccepted) holdDeadline = holdDeadline?.coerceAtMost(now)
-            return
-        }
-        lastSwipe = direction
-        lastSwipeAccepted = turn(direction, now) && segmentStart != null
-        if (lastSwipeAccepted && !holdScheduled) {
-            holdScheduled = true
-            holdDeadline = now + GameRules.HOLD_DELAY_MILLIS
+        } else {
+            lastSwipe = direction
+            lastSwipeAccepted = turn(direction, now) && segmentStart != null
+            if (lastSwipeAccepted && !holdScheduled) {
+                holdScheduled = true
+                holdDeadline = now + GameRules.HOLD_DELAY_MILLIS
+            }
         }
     }
 
