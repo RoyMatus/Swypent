@@ -194,9 +194,11 @@ internal class MovementSlice(
     fun armorAngle(index: Int, forward: Direction): Float {
         val point = curve(index)
         val departing = from.corner(index)
+        val arriving = to.corner(index)
         return when {
             point != null -> point.turn.tangent(point.u)
             departing != null && departing.radius > 0f && from !== to -> departing.outgoing.snakeRotation
+            arriving != null && arriving.radius > 0f && from !== to -> arriving.incoming.snakeRotation
             else -> interpolateAngle(priorDirection(index).snakeRotation, forward.snakeRotation, t)
         }
     }

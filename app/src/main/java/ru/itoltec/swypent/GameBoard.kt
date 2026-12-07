@@ -6,8 +6,6 @@ import android.graphics.Canvas as NativeCanvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import androidx.compose.foundation.Canvas
@@ -29,7 +27,6 @@ private const val ARMOR_TILE_SIZE = 192
 private const val ARMOR_ANCHOR = 96f
 private const val ARMOR_CELL_PITCH = 128f
 private const val CELL_CENTER = .5f
-private const val OPAQUE_ALPHA = 255
 
 @Composable
 internal fun SnakeBoard(
@@ -59,7 +56,7 @@ internal fun SnakeBoard(
     }
 }
 
-private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtworkResources, paletteId: String) {
+internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtworkResources, paletteId: String) {
     var facePlayedMs = -1L
     private val blinkArt = SnakeBlinkArt(resources, paletteId)
     private val tongueArt = SnakeTongueArt(resources, paletteId)
@@ -70,9 +67,6 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
     private val armorDestination = RectF(-ARMOR_ANCHOR, -ARMOR_ANCHOR, ARMOR_ANCHOR, ARMOR_ANCHOR)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val gainPaint = Paint(paint)
-    private val mixPaint = Paint(paint)
-    private val previousSource = Rect()
-    private val plusMode = PorterDuffXfermode(PorterDuff.Mode.ADD)
     private val gainMatrix = ColorMatrix()
 
     var materialOrder by mutableStateOf(SnakeArmorOrder(0L))
@@ -120,13 +114,13 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
         val forward = directionFrom(cell, body[index - 1])
         val rear = body.getOrNull(index + 1)?.let { directionFrom(cell, it) }
         val sourceLeft = materialOrder.slot(index) * ARMOR_TILE_SIZE
-        val nextRow = armorShape(forward, rear).row
-        val priorRow = motion?.let { m ->
-            val i = minOf(index, m.before.body.lastIndex)
-            val priorRear = m.before.body.getOrNull(i + 1)?.let { directionFrom(m.before.body[i], it) }
-            if (i == 0) nextRow else armorShape(m.priorDirection(i), priorRear).row
-        } ?: nextRow
-        val sourceTop = nextRow * ARMOR_TILE_SIZE
+        // A body scale keeps its silhouette as the path turns under it.
+        val shape = when {
+            rear == null -> ArmorShape.TAIL
+            pose != null -> armorShape(forward, rear)
+            else -> ArmorShape.STRAIGHT
+        }
+        val sourceTop = shape.row * ARMOR_TILE_SIZE
         armorSource.set(sourceLeft, sourceTop, sourceLeft + ARMOR_TILE_SIZE, sourceTop + ARMOR_TILE_SIZE)
 
         val saved = canvas.save()
@@ -141,19 +135,7 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
             gainPaint.colorFilter = ColorMatrixColorFilter(gainMatrix)
             gainPaint
         }
-        if (motion == null || priorRow == nextRow) canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
-        else {
-            val layer = canvas.saveLayer(armorDestination, null)
-            mixPaint.alpha = ((1f - motion.t) * OPAQUE_ALPHA).toInt()
-            val oldTop = priorRow * ARMOR_TILE_SIZE
-            previousSource.set(sourceLeft, oldTop, sourceLeft + ARMOR_TILE_SIZE, oldTop + ARMOR_TILE_SIZE)
-            canvas.drawBitmap(armor, previousSource, armorDestination, mixPaint)
-            mixPaint.alpha = OPAQUE_ALPHA - mixPaint.alpha
-            mixPaint.xfermode = plusMode
-            canvas.drawBitmap(armor, armorSource, armorDestination, mixPaint)
-            mixPaint.xfermode = null
-            canvas.restoreToCount(layer)
-        }
+        canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
         canvas.restoreToCount(saved)
     }
 
@@ -193,7 +175,7 @@ private class SnakeBoardArtwork(resources: Resources, private val art: SnakeArtw
     }
 }
 
-private class ImpactArtwork(resources: Resources, private val paletteId: String, val pose: CollisionImpactPose) {
+internal class ImpactArtwork(resources: Resources, private val paletteId: String, val pose: CollisionImpactPose) {
     val fireworks = SegmentFireworks(resources, paletteId, pose)
     private val clip = ImpactAtlases.load(resources).clip(paletteId, pose.kind.id)
     private val bitmap = requireNotNull(BitmapFactory.decodeResource(resources, clip.drawableRes))
