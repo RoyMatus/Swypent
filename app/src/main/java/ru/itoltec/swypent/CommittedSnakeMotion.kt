@@ -59,7 +59,8 @@ internal class CommittedSnakeMotion {
         val accepted = previous.pending?.takeIf { it.outgoing == after.direction }
         accepted?.finishApproach(at)
         val corners = (listOf(null, accepted) + previous.corners.drop(1)).take(after.body.size)
-        frames += MotionFrame(after, corners)
+        val previousTail = before.body.last().takeUnless { it == after.body.last() } ?: previous.previousTail
+        frames += MotionFrame(after, corners, previousTail)
         startMs = at
         untilMs = maxOf(at + MIN_VISUAL_MS, deadline)
     }
@@ -90,9 +91,19 @@ internal class CommittedSnakeMotion {
     companion object { private const val MIN_VISUAL_MS = 34L }
 }
 
-internal class MotionFrame(val state: GameState, val corners: List<TurnBend?> = emptyList()) {
+internal class MotionFrame(
+    val state: GameState,
+    val corners: List<TurnBend?> = emptyList(),
+    val previousTail: Cell? = null,
+) {
     var pending: TurnBend? = null
-    val hasVisualBend get() = pending != null || corners.any { it != null && it.radius > 0f }
+    val hasVisualBend get() = pending != null || corners.any { it != null && it.radius > 0f } || tailBends
+
+    private val tailBends: Boolean get() {
+        val rear = previousTail ?: return false
+        val ahead = state.body.getOrNull(state.body.lastIndex - 1) ?: return false
+        return ahead.x != rear.x && ahead.y != rear.y
+    }
 
     fun corner(index: Int): TurnBend? = if (index == 0) pending else corners.getOrNull(index)
 }
@@ -146,6 +157,19 @@ internal class MovementSlice(
     val after get() = to.state
 
     private fun prior(i: Int) = before.body[minOf(i, before.body.lastIndex)]
+
+    // Position on the committed body guide, measured from the head in cell steps.
+    fun armorStation(index: Int): Float = if (prior(index) == after.body[index]) {
+        index.toFloat()
+    } else {
+        index + 1f - t
+    }
+
+    fun armorPath(): ArmorScalePath = ArmorScalePath(
+        after.body,
+        to.previousTail ?: before.body.last(),
+        from.previousTail,
+    )
 
     fun centerX(i: Int): Float {
         val bend = curve(i)

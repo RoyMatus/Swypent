@@ -1,6 +1,7 @@
 package ru.itoltec.swypent
 
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas as NativeCanvas
 import android.graphics.ColorMatrix
@@ -24,8 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 
 private const val ARMOR_TILE_SIZE = 192
-private const val ARMOR_ANCHOR = 96f
-private const val ARMOR_CELL_PITCH = 128f
+private const val ARMOR_MESH_COLUMNS = 1
 private const val CELL_CENTER = .5f
 
 @Composable
@@ -65,6 +65,8 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
     private val headDestination = RectF(0f, 0f, head.width.toFloat(), head.height.toFloat())
     private val armorSource = Rect()
     private val armorDestination = RectF(-ARMOR_ANCHOR, -ARMOR_ANCHOR, ARMOR_ANCHOR, ARMOR_ANCHOR)
+    private val armorMesh = FloatArray((ARMOR_MESH_ROWS + 1) * ARMOR_MESH_ROW_COORDINATES)
+    private val bentArmorTiles = mutableMapOf<Int, Bitmap>()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val gainPaint = Paint(paint)
     private val gainMatrix = ColorMatrix()
@@ -85,10 +87,11 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
         val saved = canvas.save()
         canvas.clipRect(0f, 0f, size.width, size.height)
         val visible = motion?.after ?: state
+        val armorPath = if (effect == null) motion?.armorPath() ?: ArmorScalePath(visible.body) else null
         val lastIndex = visible.body.lastIndex
         for (index in lastIndex downTo 1) {
             if (effect == null || elapsedMs < SegmentFireworkTiming.start(index, lastIndex)) {
-                drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs), motion)
+                drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs), motion, armorPath)
             }
         }
         if (effect == null || elapsedMs < SegmentFireworkTiming.start(0, lastIndex)) {
@@ -109,12 +112,12 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
         cellSize: Size,
         pose: ImpactScalePose?,
         motion: MovementSlice?,
+        path: ArmorScalePath?,
     ) {
         val cell = body[index]
         val forward = directionFrom(cell, body[index - 1])
         val rear = body.getOrNull(index + 1)?.let { directionFrom(cell, it) }
         val sourceLeft = materialOrder.slot(index) * ARMOR_TILE_SIZE
-        // A body scale keeps its silhouette as the path turns under it.
         val shape = when {
             rear == null -> ArmorShape.TAIL
             pose != null -> armorShape(forward, rear)
@@ -122,6 +125,10 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
         }
         val sourceTop = shape.row * ARMOR_TILE_SIZE
         armorSource.set(sourceLeft, sourceTop, sourceLeft + ARMOR_TILE_SIZE, sourceTop + ARMOR_TILE_SIZE)
+        if (path?.fillMesh(motion?.armorStation(index) ?: index.toFloat(), armorMesh) == true) {
+            drawBentArmor(canvas, cellSize)
+            return
+        }
 
         val saved = canvas.save()
         if (motion == null) canvas.translateToCellCenter(cell, cellSize, pose?.offset)
@@ -136,6 +143,20 @@ internal class SnakeBoardArtwork(resources: Resources, private val art: SnakeArt
             gainPaint
         }
         canvas.drawBitmap(armor, armorSource, armorDestination, armorPaint)
+        canvas.restoreToCount(saved)
+    }
+
+    private fun drawBentArmor(canvas: NativeCanvas, cellSize: Size) {
+        val tileId = armorSource.top * armor.width + armorSource.left
+        val tile = bentArmorTiles.getOrPut(tileId) {
+            // Only trim transparent sides. The textured width stays inside the bend radius,
+            // so the inside edge can turn without mesh triangles folding over one another.
+            Bitmap.createBitmap(armor, armorSource.left + ARMOR_MESH_CROP, armorSource.top,
+                ARMOR_TILE_SIZE - 2 * ARMOR_MESH_CROP, ARMOR_TILE_SIZE)
+        }
+        val saved = canvas.save()
+        canvas.scale(cellSize.width, cellSize.height)
+        canvas.drawBitmapMesh(tile, ARMOR_MESH_COLUMNS, ARMOR_MESH_ROWS, armorMesh, 0, null, 0, paint)
         canvas.restoreToCount(saved)
     }
 

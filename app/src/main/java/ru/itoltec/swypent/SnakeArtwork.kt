@@ -1,5 +1,9 @@
 package ru.itoltec.swypent
 
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
 private const val HEAD_CELL_SPAN = 1.5f
 private const val RIGHT_ANGLE = 90f
 private const val HALF_TURN = 180f
@@ -73,5 +77,74 @@ internal fun armorShape(forward: Direction, rear: Direction?): ArmorShape {
         rearSide < 0 -> ArmorShape.REAR_LEFT
         rearSide > 0 -> ArmorShape.REAR_RIGHT
         else -> ArmorShape.STRAIGHT
+    }
+}
+
+internal const val ARMOR_ANCHOR = 96f
+internal const val ARMOR_CELL_PITCH = 128f
+internal const val ARMOR_MESH_CROP = 33
+internal const val ARMOR_MESH_ROWS = 24
+internal const val ARMOR_MESH_ROW_COORDINATES = 4
+private const val ARMOR_TILE_HALF_LENGTH = ARMOR_ANCHOR / ARMOR_CELL_PITCH
+private const val ARMOR_MESH_HALF_WIDTH = (ARMOR_ANCHOR - ARMOR_MESH_CROP) / ARMOR_CELL_PITCH
+private const val ARMOR_CELL_CENTER = .5f
+private const val ARMOR_CORNER_RADIUS = .5f
+private const val QUARTER_TURN_RADIANS = (Math.PI / 2).toFloat()
+
+/** One path through the committed cells, shared by every row of every deforming scale. */
+internal class ArmorScalePath(private val body: List<Cell>, previousTail: Cell? = null, olderTail: Cell? = null) {
+    private val extraTail = previousTail?.takeUnless { it == body.lastOrNull() }
+    // Keep the rear leg of a turn until the last scale has finished passing through it.
+    private val extraRear = olderTail?.takeIf { extraTail != null && it != extraTail }
+    private val lastStation = body.lastIndex + when {
+        extraRear != null -> 2
+        extraTail != null -> 1
+        else -> 0
+    }
+
+    fun fillMesh(center: Float, vertices: FloatArray): Boolean {
+        val firstTouched = (center - ARMOR_TILE_HALF_LENGTH).roundToInt().coerceAtLeast(1)
+        val lastTouched = (center + ARMOR_TILE_HALF_LENGTH).roundToInt().coerceAtMost(lastStation - 1)
+        if ((firstTouched..lastTouched).none { corner(cell(it - 1), cell(it + 1)) }) return false
+
+        for (row in 0..ARMOR_MESH_ROWS) {
+            val distance = center + ARMOR_TILE_HALF_LENGTH * (2f * row / ARMOR_MESH_ROWS - 1f)
+            fillRow(distance, row * ARMOR_MESH_ROW_COORDINATES, vertices)
+        }
+        return true
+    }
+
+    private fun cell(station: Int): Cell = when (station) {
+        body.size -> requireNotNull(extraTail)
+        body.size + 1 -> requireNotNull(extraRear)
+        else -> body[station]
+    }
+
+    private fun corner(ahead: Cell, behind: Cell): Boolean = ahead.x != behind.x && ahead.y != behind.y
+
+    private fun fillRow(distance: Float, offset: Int, vertices: FloatArray) {
+        val station = distance.roundToInt().coerceIn(0, lastStation)
+        val place = cell(station)
+        val ahead = cell((station - 1).coerceAtLeast(0))
+        val behind = cell((station + 1).coerceAtMost(lastStation))
+        val forward = station - distance
+        val bends = corner(ahead, behind)
+        val angle = (forward + ARMOR_CORNER_RADIUS) * QUARTER_TURN_RADIANS
+        val cosine = if (bends) cos(angle) else 1f
+        val sine = if (bends) sin(angle) else 0f
+        val inX = if (bends) place.x - behind.x else ahead.x.compareTo(behind.x)
+        val inY = if (bends) place.y - behind.y else ahead.y.compareTo(behind.y)
+        val outX = ahead.x - place.x
+        val outY = ahead.y - place.y
+        val along = if (bends) ARMOR_CORNER_RADIUS * (sine - 1f) else forward
+        val across = ARMOR_CORNER_RADIUS * (1f - cosine)
+        val x = place.x + ARMOR_CELL_CENTER + along * inX + across * outX
+        val y = place.y + ARMOR_CELL_CENTER + along * inY + across * outY
+        val normalX = -(cosine * inY + sine * outY) * ARMOR_MESH_HALF_WIDTH
+        val normalY = (cosine * inX + sine * outX) * ARMOR_MESH_HALF_WIDTH
+        vertices[offset] = x - normalX
+        vertices[offset + 1] = y - normalY
+        vertices[offset + 2] = x + normalX
+        vertices[offset + 3] = y + normalY
     }
 }

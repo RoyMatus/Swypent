@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
@@ -14,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TurningArmorTest {
-    @Test fun bendKeepsTheSameSolidScaleAsTheStraightBody() {
+    @Test fun bendChangesTheOutlineWithoutLosingTheScale() {
         for (incoming in listOf(Direction.LEFT, Direction.RIGHT)) {
             val (from, to) = frames(incoming)
             for (palette in listOf("synthwave_84", "classic")) {
@@ -28,11 +29,51 @@ class TurningArmorTest {
                     renderer.draw(Canvas(actual), Size(12f * PITCH, 20f * PITCH), to.state, null, 0, motion)
                     val expected = bodyBitmap()
                     drawReferenceBody(Canvas(expected), atlas, motion)
-                    assertTrue("$palette $incoming at $progress changed the scale silhouette or texture",
-                        actual.sameAs(expected))
+                    assertBentMask(palette, incoming, progress, actual, expected)
                 }
             }
         }
+    }
+
+    @Test fun straightBodyStillDrawsTheOriginalAtlasPixels() {
+        val resources = ApplicationProvider.getApplicationContext<Context>().resources
+        val art = snakeArtworkFor("classic")
+        val renderer = SnakeBoardArtwork(resources, art, "classic")
+        val atlas = BitmapFactory.decodeResource(resources, art.armor)
+        val before = GameState(List(7) { Cell(5, 11 - it) }, direction = Direction.DOWN)
+        val after = before.copy(body = listOf(Cell(5, 12)) + before.body.dropLast(1))
+        val motion = MovementSlice(MotionFrame(before), MotionFrame(after), .5f, 0)
+        val actual = bodyBitmap()
+        renderer.draw(Canvas(actual), Size(12f * PITCH, 20f * PITCH), after, null, 0, motion)
+        val expected = bodyBitmap()
+        drawReferenceBody(Canvas(expected), atlas, motion)
+        assertTrue(actual.sameAs(expected))
+    }
+
+    private fun assertBentMask(
+        palette: String,
+        incoming: Direction,
+        progress: Float,
+        actual: Bitmap,
+        rigid: Bitmap,
+    ) {
+        val x0 = 5 * PITCH
+        val y0 = 8 * PITCH
+        var outlineDifference = 0
+        var actualInk = 0
+        var rigidInk = 0
+        for (y in y0 until y0 + PITCH) {
+            for (x in x0 until x0 + PITCH) {
+                val bentOpaque = Color.alpha(actual.getPixel(x, y)) >= HALF_OPACITY
+                val rigidOpaque = Color.alpha(rigid.getPixel(x, y)) >= HALF_OPACITY
+                if (bentOpaque) actualInk++
+                if (rigidOpaque) rigidInk++
+                if (bentOpaque != rigidOpaque) outlineDifference++
+            }
+        }
+        assertTrue("$palette $incoming at $progress still draws a rigid outline", outlineDifference > PITCH)
+        assertTrue("$palette $incoming at $progress loses the scale at the corner",
+            actualInk in rigidInk * 3 / 5..rigidInk * 7 / 5)
     }
 
     @Test fun scaleFollowsTheTangentWithoutTurningEarly() {
@@ -86,5 +127,6 @@ class TurningArmorTest {
     private companion object {
         const val PITCH = 128
         const val CORNER = 4
+        const val HALF_OPACITY = 128
     }
 }
