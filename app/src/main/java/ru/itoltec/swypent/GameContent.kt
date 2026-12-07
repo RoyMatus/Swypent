@@ -31,13 +31,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-internal const val FRUIT_GAP = 4f
-
-internal data class GameplayGeometry(val safeTop: Float, val cellHeight: Float)
-
-internal fun gameplayGeometry(height: Float, safeTop: Float): GameplayGeometry =
-    GameplayGeometry(safeTop, (height - safeTop).coerceAtLeast(0f) / BoardGeometry.HEIGHT)
-
 @Composable
 internal fun GameGridBackground(geometry: GameplayGeometry? = null) {
     val palette = LocalGamePalette.current
@@ -94,6 +87,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                 GameGridBackground()
                 SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
                     faceTime = { faceClock.value },
+                    biteCue = { model.snakeBiteCue },
                     sampleMovement = {
                         // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
                         visualFrame.longValue

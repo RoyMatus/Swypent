@@ -71,7 +71,7 @@ class GameEngine(private val random: Random = Random.Default) {
 
     fun step(state: GameState, manual: Boolean = false): GameState {
         if (state.gameOver || state.victoryPending) return state
-        val direction = state.turns.firstOrNull() ?: state.direction
+        val direction = nextDirection(state)
         val head = state.body.first().move(direction)
         val growing = head == state.food?.cell
         return if (!canEnter(state, head)) {
@@ -81,6 +81,15 @@ class GameEngine(private val random: Random = Random.Default) {
             move(state, direction, listOf(head) + occupied, growing, manual)
         }
     }
+
+    /** Predict a pickup without consuming the turn queue or drawing a new fruit. */
+    internal fun upcomingFood(state: GameState): Food? {
+        if (state.gameOver || state.victoryPending) return null
+        val head = state.body.first().move(nextDirection(state))
+        return state.food?.takeIf { it.cell == head && canEnter(state, head) }
+    }
+
+    private fun nextDirection(state: GameState): Direction = state.turns.firstOrNull() ?: state.direction
 
     internal fun canEnter(state: GameState, head: Cell): Boolean {
         val occupiedIndex = state.body.indexOf(head)

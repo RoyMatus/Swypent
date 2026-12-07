@@ -3,7 +3,9 @@ package ru.itoltec.swypent
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -51,5 +53,28 @@ class SnakeFaceClockTest {
         restored.input.tap()
         assertEquals(GameScreen.COLLISION, restored.screen)
         assertNull(restored.snakeFaceTimeMs)
+    }
+
+    @Test fun biteTracksTheAcceptedTurnWithoutChangingPickupTime() {
+        var time = 0L
+        val food = Food(Cell(5, 4), Fruit.PEAR)
+        val start = GameState(listOf(Cell(5, 5), Cell(4, 5), Cell(3, 5)), food = food)
+        val model = GameViewModel(app, start, { time }, false, animationsEnabled = { true })
+
+        time = start.stepMillis - 40L
+        assertNull(model.snakeBiteCue)
+        assertFalse(model.input.turn(Direction.LEFT))
+        assertNull(model.snakeBiteCue)
+        assertTrue(model.input.turn(Direction.UP))
+        assertEquals(food, model.snakeBiteCue?.food)
+        assertEquals(food, model.game?.food)
+        assertEquals(0, model.game?.eaten)
+
+        time = start.stepMillis
+        assertNull(model.snakeBiteCue)
+        model.simulation.advanceFrame(time)
+        assertEquals(1, model.game?.eaten)
+        assertEquals(food.cell, model.game?.body?.first())
+        assertNull(model.snakeBiteCue)
     }
 }
