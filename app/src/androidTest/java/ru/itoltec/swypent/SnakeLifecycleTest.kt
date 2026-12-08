@@ -202,8 +202,8 @@ class SnakeLifecycleTest {
         val model = model(before)
         val displayedModel = mutableStateOf(model)
         compose.setContent { SwypentApp(displayedModel.value) {} }
-        val counter = compose.onNodeWithTag("fruitsEaten").assertIsDisplayed()
-        counter.assertContentDescriptionEquals("Съедено фруктов: 4")
+        val score = compose.onNodeWithTag("score").assertIsDisplayed()
+        score.assertContentDescriptionEquals("Очки 1600")
         compose.runOnIdle {
             time = 480
             model.simulation.advanceFrame()
@@ -211,7 +211,7 @@ class SnakeLifecycleTest {
             assertEquals(listOf(Direction.LEFT), model.game!!.turns)
             assertEquals(2000L, model.game!!.score)
         }
-        counter.assertContentDescriptionEquals("Съедено фруктов: 5")
+        score.assertContentDescriptionEquals("Очки 2000")
         val restored = compose.runOnIdle {
             time = 500
             model.pause()
@@ -221,7 +221,7 @@ class SnakeLifecycleTest {
             displayedModel.value = restored
             restored
         }
-        counter.assertContentDescriptionEquals("Съедено фруктов: 5")
+        score.assertContentDescriptionEquals("Очки 2000")
         compose.runOnIdle {
             restored.simulation.advanceFrame(1409)
             assertEquals(Cell(3, 4), restored.game!!.body.first())
