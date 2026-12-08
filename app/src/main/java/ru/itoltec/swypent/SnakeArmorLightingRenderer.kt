@@ -52,17 +52,16 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
             maxOf(straight.indices.size, bent.indices.size))
     }
 
-    fun begin(canvas: Canvas): Boolean =
-        (canvas.isHardwareAccelerated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q).also {
+    fun begin(canvas: Canvas, allowBatch: Boolean, playedMs: Long, motion: MovementSlice?, lastIndex: Int): Boolean {
+        sweepOrigin = motion?.armorStation(0) ?: 0f
+        val tailStation = motion?.armorStation(lastIndex) ?: lastIndex.toFloat()
+        sweep.prepare(playedMs, tailStation - sweepOrigin, TILE_HALF_LENGTH)
+        return (allowBatch && canvas.isHardwareAccelerated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q).also {
             if (it) batch.clear()
         }
+    }
 
     fun drawBatch(canvas: Canvas) = batch.draw(canvas)
-
-    fun prepareSweep(playedMs: Long, headStation: Float, tailStation: Float) {
-        sweepOrigin = headStation
-        sweep.prepare(playedMs, tailStation - headStation, TILE_HALF_LENGTH)
-    }
 
     fun appendStraight(source: Rect, x: Float, y: Float, angle: Float, cell: Size) {
         val row = if (source.top == 0) 0 else atlas.width / ARMOR_TILE_SIZE

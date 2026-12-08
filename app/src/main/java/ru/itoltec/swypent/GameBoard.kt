@@ -104,10 +104,10 @@ internal class SnakeBoardArtwork(
         canvas.clipRect(0f, 0f, size.width, size.height)
         val visible = motion?.after ?: state
         val armorPath = if (effect == null) motion?.armorPath() ?: ArmorScalePath(visible.body) else null
-        val batch = batchLighting && effect == null && lighting?.begin(canvas) == true
         val lastIndex = visible.body.lastIndex
-        lighting?.prepareSweep(lightingPlayedMs, motion?.armorStation(0) ?: 0f,
-            motion?.armorStation(lastIndex) ?: lastIndex.toFloat())
+        val batch = lighting?.begin(
+            canvas, batchLighting && effect == null, lightingPlayedMs, motion, lastIndex,
+        ) == true
         for (index in lastIndex downTo 1) {
             if (effect == null || elapsedMs < SegmentFireworkTiming.start(index, lastIndex)) {
                 drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs),
@@ -186,7 +186,9 @@ internal class SnakeBoardArtwork(
         return gainPaint
     }
 
-    private fun drawBentArmor(canvas: NativeCanvas, cellSize: Size, index: Int, slot: Int, batch: Boolean, station: Float) {
+    private fun drawBentArmor(
+        canvas: NativeCanvas, cellSize: Size, index: Int, slot: Int, batch: Boolean, station: Float,
+    ) {
         lighting?.prepareBent(armorMesh, index, slot, station)
         if (batch && lighting != null) {
             lighting.appendBent(armorSource, armorMesh, cellSize)
