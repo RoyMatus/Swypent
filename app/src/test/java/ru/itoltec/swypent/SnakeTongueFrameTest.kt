@@ -1,6 +1,7 @@
 package ru.itoltec.swypent
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -34,20 +35,28 @@ class SnakeTongueFrameTest {
 
     @Test fun fruitTargetUsesTheRenderedHeadTransformAndRectangularCellPitch() {
         val bounds = HeadInkBounds(19, 0, 236, 256)
-        val cell = Size(40f, 60f)
         val head = Offset(220f, 330f)
-        val vector = biteAim(fruitBitePoint(Food(Cell(6, 5), Fruit.APPLE), cell), head, 90f, .25f, bounds)
+        val vector = biteAim(Offset(260f, 330f), head, 90f, .25f, bounds)
         assertEquals(bounds.centerX, vector.x, .001f)
         assertEquals(bounds.centerY - 160f, vector.y, .001f)
-        val tilted = biteAim(fruitBitePoint(Food(Cell(5, 4), Fruit.PEAR), cell), head, 45f, .25f, bounds)
+        val tilted = biteAim(Offset(220f, 270f), head, 45f, .25f, bounds)
         assertEquals(bounds.centerX - 169.7056f, tilted.x, .01f)
         assertEquals(bounds.centerY - 169.7056f, tilted.y, .01f)
     }
 
     @Test fun bananaContactIsInsideTheCurvedFruitInsteadOfInItsEmptyMiddle() {
-        val aim = fruitBitePoint(Food(Cell(5, 5), Fruit.BANANA), Size(40f, 60f))
-        assertEquals(224.25334f, aim.x, .01f)
-        assertEquals(335.99333f, aim.y, .01f)
+        val classic = BoardFruitSprite(R.drawable.board_fruit_classic_banana,
+            Rect(12f, 15f, 244f, 240f), Offset(135f, 189f))
+        val light = BoardFruitSprite(R.drawable.board_fruit_github_light_banana,
+            Rect(12f, 15f, 244f, 241f), Offset(143f, 188f))
+        val cell = Cell(5, 5)
+        val pitch = Size(40f, 60f)
+        val classicAim = classic.bitePoint(cell, pitch)
+        val lightAim = light.bitePoint(cell, pitch)
+        assertEquals(221.4f, classicAim.x, .01f)
+        assertEquals(342.3f, classicAim.y, .01f)
+        assertEquals(223f, lightAim.x, .01f)
+        assertEquals(342f, lightAim.y, .01f)
     }
     @Test fun elevenFramesFollowTheSharedFaceCycle() {
         assertEquals(-1, snakeFlickFrame(-1L))

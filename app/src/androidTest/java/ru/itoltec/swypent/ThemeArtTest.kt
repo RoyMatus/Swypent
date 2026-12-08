@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -157,6 +158,7 @@ class ThemeArtTest {
         var cell by mutableStateOf(center)
         var pitchY by mutableStateOf(50)
         var backdrop by mutableStateOf(Color.Black)
+        val sprite = BoardFruitSprites.load(app.resources)["classic", Fruit.WATERMELON]
         compose.setContent {
             val density = LocalDensity.current
             val width = with(density) { 50.toDp() }
@@ -164,7 +166,7 @@ class ThemeArtTest {
             val guard = with(density) { 8.toDp() }
             Box(Modifier.background(backdrop).testTag("fruitGuard").padding(guard)) {
                 Box(Modifier.size(width * BoardGeometry.WIDTH, height * BoardGeometry.HEIGHT)) {
-                    BoardFruitArt(Food(cell, Fruit.WATERMELON), width, height)
+                    BoardFruitArt(Food(cell, Fruit.WATERMELON), sprite, Size(50f, pitchY.toFloat()))
                 }
             }
         }
@@ -177,17 +179,18 @@ class ThemeArtTest {
             assertEquals(50 * BoardGeometry.WIDTH + 16, black.width)
             assertEquals(height * BoardGeometry.HEIGHT + 16, black.height)
             val ink = fruitAlphaBounds(black, white)
-            // Watermelon alpha >= 8 occupies [18, 8, 238, 248) in the approved PNG.
-            val scale = 1.16f * minOf(50f / 220f, height / 240f)
-            assertNear("50×$height watermelon width", 220f * scale, ink.width().toFloat())
-            assertNear("50×$height watermelon height", 240f * scale, ink.height().toFloat())
+            // The approved Classic watermelon occupies [12, 31, 244, 224) at alpha >= 8.
+            val scale = 1.16f * minOf(50f / 232f, height / 193f)
+            assertNear("50×$height watermelon width", 232f * scale, ink.width().toFloat())
+            assertNear("50×$height watermelon height", 193f * scale, ink.height().toFloat())
             assertNear("50×$height watermelon center x", 233f, ink.exactCenterX())
             assertNear("50×$height watermelon center y", 8f + 7.5f * height, ink.exactCenterY())
             Log.i("BoardFruitEvidence", "Watermelon at 50×$height px pitch: $ink (8 px guard)")
             black.recycle()
             white.recycle()
         }
-        compose.runOnIdle { pitchY = 50; backdrop = Color.Black }
+        // At this pitch the wider watermelon overhangs its cell on both axes.
+        compose.runOnIdle { pitchY = 45; backdrop = Color.Black }
         assertFruitClipsAtEdges(guard, center) { next -> cell = next }
     }
 

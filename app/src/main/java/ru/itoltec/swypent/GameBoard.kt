@@ -40,6 +40,7 @@ internal fun SnakeBoard(
     biteCue: () -> SnakeBiteCue? = { null },
     sampleMovement: () -> MovementSlice? = { null },
     lightingTime: () -> Long = { -1L },
+    fruitSprite: BoardFruitSprite? = null,
 ) {
     val resources = LocalContext.current.resources
     val artwork = remember(resources, palette.id) {
@@ -53,13 +54,16 @@ internal fun SnakeBoard(
     Canvas(Modifier.fillMaxSize().testTag("snakeBoard")) {
         drawIntoCanvas {
             artwork.facePlayedMs = if (effect == null) faceTime() else -1L
-            artwork.biteCue = if (effect == null) biteCue()?.takeIf { it.food == state.food } else null
+            val cue = if (effect == null) biteCue()?.takeIf { it.food == state.food } else null
+            artwork.fruitBite = cue?.let { SnakeBoardBite(it, checkNotNull(fruitSprite)) }
             val motion = if (effect == null) sampleMovement() else null
             val lightingPlayedMs = if (effect == null) lightingTime() else -1L
             artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs, motion, lightingPlayedMs)
         }
     }
 }
+
+internal data class SnakeBoardBite(val cue: SnakeBiteCue, val sprite: BoardFruitSprite)
 
 internal class SnakeBoardArtwork(
     resources: Resources,
@@ -69,7 +73,7 @@ internal class SnakeBoardArtwork(
     private val batchLighting: Boolean = true,
 ) {
     var facePlayedMs = -1L
-    var biteCue: SnakeBiteCue? = null
+    var fruitBite: SnakeBoardBite? = null
     private val blinkArt = SnakeBlinkArt(resources, paletteId)
     private val tongueArt = SnakeTongueArt(resources, paletteId)
     private val head = requireNotNull(BitmapFactory.decodeResource(resources, art.head))
@@ -228,7 +232,7 @@ internal class SnakeBoardArtwork(
         canvas.rotate(faceAngle)
         canvas.scale(scale * (pose?.acrossScale ?: 1f), scale * (pose?.forwardScale ?: 1f))
         canvas.translate(-art.headBounds.centerX, -art.headBounds.centerY)
-        val bite = biteCue
+        val bite = fruitBite
         val flickFrame = snakeFlickFrame(facePlayedMs)
         if (bite != null || flickFrame >= 0) {
             // Derive cell pitch along the rotating head axes, including non-square cells.
@@ -244,9 +248,9 @@ internal class SnakeBoardArtwork(
             } else {
                 val headCenter = Offset((motion?.centerX(0) ?: (cell.x + CELL_CENTER)) * cellSize.width,
                     (motion?.centerY(0) ?: (cell.y + CELL_CENTER)) * cellSize.height)
-                val fruitPoint = fruitBitePoint(bite.food, cellSize)
+                val fruitPoint = bite.sprite.bitePoint(bite.cue.food.cell, cellSize)
                 val aim = biteAim(fruitPoint, headCenter, faceAngle, scale, art.headBounds)
-                tongueArt.drawBite(canvas, paint, aim, bite.progress, crossCellLocal, forwardCellLocal)
+                tongueArt.drawBite(canvas, paint, aim, bite.cue.progress, crossCellLocal, forwardCellLocal)
             }
         }
         canvas.drawBitmap(head, null, headDestination, paint)

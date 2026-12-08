@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -60,6 +61,10 @@ internal fun GameGridBackground(modifier: Modifier = Modifier) {
 @Composable
 internal fun GameContent(model: GameViewModel, state: GameState) {
     val palette = LocalGamePalette.current
+    val resources = LocalContext.current.resources
+    val fruitSprites = remember(resources) { BoardFruitSprites.load(resources) }
+    val food = state.food
+    val fruitSprite = food?.let { fruitSprites[palette.id, it.fruit] }
     val playing = model.screen == GameScreen.PLAYING
     val density = LocalDensity.current
     val impact = model.collisionImpact
@@ -79,7 +84,6 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
             .gamePointerInput(model, playing, density.density)
             .semantics {
                 val head = state.body.first()
-                val food = state.food
                 contentDescription = "Игровое поле. Голова: ${head.x + 1}, ${head.y + 1}." +
                     if (food == null) "" else " ${food.fruit.title}: ${food.cell.x + 1}, ${food.cell.y + 1}."
                 if (playing) customActions = listOf(
@@ -93,6 +97,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
             }) {
             GameGridBackground()
             SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
+                fruitSprite = fruitSprite,
                 faceTime = { faceClock.value },
                 biteCue = { model.snakeBiteCue },
                 lightingTime = { model.snakeFaceTimeMs ?: -1L },
@@ -101,9 +106,9 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                     visualFrame.longValue
                     model.sampledMovement
                 }, armorSeed = model.armorTextureSeed)
-            state.food?.let { food ->
+            if (food != null && fruitSprite != null) {
                 val cell = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()).boardCellSize()
-                with(density) { BoardFruitArt(food, cell.width.toDp(), cell.height.toDp()) }
+                BoardFruitArt(food, fruitSprite, cell)
             }
             GameHud(state, Modifier.padding(top = 5.dp))
         }
