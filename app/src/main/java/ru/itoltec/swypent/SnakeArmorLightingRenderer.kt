@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Build
 import androidx.compose.ui.geometry.Size
+import kotlin.math.abs
 import kotlin.math.atan2
 
 private const val STRAIGHT_COLUMNS = 8
@@ -19,10 +20,23 @@ private const val ENCODED_SPAN = CHANNEL_MAX - NEUTRAL
 private const val LIGHT_COLOR_SPAN = 64
 private const val ROUND_TO_NEAREST = .5f
 private const val BENT_U_EXTENT = (ARMOR_ANCHOR - ARMOR_MESH_CROP) / ARMOR_ANCHOR
+private const val TILE_HALF_LENGTH = ARMOR_ANCHOR / ARMOR_CELL_PITCH
+private const val SWEEP_KEY_BASE = .09f
+private const val SWEEP_KEY_GAIN = 1.35f
+private const val SWEEP_FILL_GAIN = .65f
+private const val SWEEP_EDGE_FALLOFF = .35f
+private const val SWEEP_MIN_WIDTH = .30f
+private val neutralLight = Color.rgb(NEUTRAL, NEUTRAL, NEUTRAL)
 
 /** Reuses meshes and encoded tile textures for the active palette. */
 internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: SnakeLightingProfile) {
     private val light = SnakeScaleLighting(profile)
+    private val sweep = SnakeLightSweep()
+    private var sweepOrigin = 0f
+    private var sweepStation = 0f
+    private val sweepKey = SWEEP_KEY_BASE + profile.key.opacity * SWEEP_KEY_GAIN
+    private val sweepFill = profile.fill.opacity * SWEEP_FILL_GAIN
+    private val sweepEdgeFalloff = SWEEP_EDGE_FALLOFF / (SWEEP_MIN_WIDTH + profile.key.width)
     private val straight = ScaleLightingMesh(STRAIGHT_COLUMNS, STRAIGHT_ROWS, 1f)
     private val bent = ScaleLightingMesh(BENT_COLUMNS, ARMOR_MESH_ROWS, BENT_U_EXTENT)
     private val straightTiles = mutableMapOf<Int, Bitmap>()
@@ -38,10 +52,14 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
             maxOf(straight.indices.size, bent.indices.size))
     }
 
-    fun begin(canvas: Canvas): Boolean =
-        (canvas.isHardwareAccelerated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q).also {
+    fun begin(canvas: Canvas, allowBatch: Boolean, playedMs: Long, motion: MovementSlice?, lastIndex: Int): Boolean {
+        sweepOrigin = motion?.armorStation(0) ?: 0f
+        val tailStation = motion?.armorStation(lastIndex) ?: lastIndex.toFloat()
+        sweep.prepare(playedMs, tailStation - sweepOrigin, TILE_HALF_LENGTH)
+        return (allowBatch && canvas.isHardwareAccelerated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q).also {
             if (it) batch.clear()
         }
+    }
 
     fun drawBatch(canvas: Canvas) = batch.draw(canvas)
 
@@ -60,19 +78,25 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
         batch.appendBent(source, bent, positions, cell)
     }
 
-    fun prepare(x: Float, y: Float, angle: Float, index: Int, slot: Int) =
-        light.prepare(x, y, angle, index, slot)
+    fun prepare(x: Float, y: Float, angle: Float, index: Int, slot: Int, station: Float) {
+        if (sweep.active) sweepStation = station - sweepOrigin
+        else light.prepare(x, y, angle, index, slot)
+    }
 
     fun drawStraight(canvas: Canvas, source: Rect) = draw(canvas, source, straight, straightTiles, 0)
 
-    fun prepareBent(rows: FloatArray, index: Int, slot: Int) {
+    fun prepareBent(rows: FloatArray, index: Int, slot: Int, station: Float) {
+        if (sweep.active) {
+            sweepStation = station - sweepOrigin
+            return
+        }
         val center = (ARMOR_MESH_ROWS / 2) * ARMOR_MESH_ROW_COORDINATES
         val x0 = rows[center]
         val y0 = rows[center + 1]
         val x1 = rows[center + 2]
         val y1 = rows[center + 3]
         val angle = Math.toDegrees(atan2((y1 - y0).toDouble(), (x1 - x0).toDouble())).toFloat()
-        prepare((x0 + x1) / 2f, (y0 + y1) / 2f, angle, index, slot)
+        prepare((x0 + x1) / 2f, (y0 + y1) / 2f, angle, index, slot, station)
     }
 
     fun drawBent(canvas: Canvas, source: Rect, rows: FloatArray) {
@@ -90,15 +114,21 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
     }
 
     private fun shade(mesh: ScaleLightingMesh, bent: Boolean) {
+        val sweeping = sweep.active
+        if (sweeping && !sweep.reaches(sweepStation, TILE_HALF_LENGTH)) {
+            mesh.colors.fill(neutralLight)
+            return
+        }
         val across = if (bent) .5f else 1f
         var index = 0
         for (y in mesh.v) {
+            val band = if (sweeping) sweep.alphaAt(sweepStation + y * TILE_HALF_LENGTH) else 0f
             for (u in mesh.u) {
                 // Bent rows only have two vertices. Sample inside the bevel at each edge.
                 val x = u * across
-                val key = light.key.alpha(x, y)
-                val fill = light.fill.alpha(x, y)
-                val facet = light.facetAlpha(x, y)
+                val key = if (sweeping) band * sweepKey * (1f - abs(x) * sweepEdgeFalloff) else light.key.alpha(x, y)
+                val fill = if (sweeping) band * sweepFill else light.fill.alpha(x, y)
+                val facet = if (sweeping) 0f else light.facetAlpha(x, y)
                 mesh.colors[index++] = Color.rgb(
                     channel(keyRgb.red * key + fillRgb.red * fill + facetRgb.red * facet),
                     channel(keyRgb.green * key + fillRgb.green * fill + facetRgb.green * facet),

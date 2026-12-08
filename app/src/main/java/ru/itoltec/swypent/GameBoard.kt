@@ -39,6 +39,7 @@ internal fun SnakeBoard(
     faceTime: () -> Long = { -1L },
     biteCue: () -> SnakeBiteCue? = { null },
     sampleMovement: () -> MovementSlice? = { null },
+    lightingTime: () -> Long = { -1L },
 ) {
     val resources = LocalContext.current.resources
     val artwork = remember(resources, palette.id) {
@@ -54,7 +55,8 @@ internal fun SnakeBoard(
             artwork.facePlayedMs = if (effect == null) faceTime() else -1L
             artwork.biteCue = if (effect == null) biteCue()?.takeIf { it.food == state.food } else null
             val motion = if (effect == null) sampleMovement() else null
-            artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs, motion)
+            val lightingPlayedMs = if (effect == null) lightingTime() else -1L
+            artwork.draw(it.nativeCanvas, size, state, effect, impactElapsedMs, motion, lightingPlayedMs)
         }
     }
 }
@@ -93,6 +95,7 @@ internal class SnakeBoardArtwork(
         effect: ImpactArtwork?,
         elapsedMs: Long,
         motion: MovementSlice?,
+        lightingPlayedMs: Long = -1L,
     ) {
         if (size.isEmpty()) return
         val cellSize = Size(size.width / BoardGeometry.WIDTH, size.height / BoardGeometry.HEIGHT)
@@ -101,8 +104,10 @@ internal class SnakeBoardArtwork(
         canvas.clipRect(0f, 0f, size.width, size.height)
         val visible = motion?.after ?: state
         val armorPath = if (effect == null) motion?.armorPath() ?: ArmorScalePath(visible.body) else null
-        val batch = batchLighting && effect == null && lighting?.begin(canvas) == true
         val lastIndex = visible.body.lastIndex
+        val batch = lighting?.begin(
+            canvas, batchLighting && effect == null, lightingPlayedMs, motion, lastIndex,
+        ) == true
         for (index in lastIndex downTo 1) {
             if (effect == null || elapsedMs < SegmentFireworkTiming.start(index, lastIndex)) {
                 drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs),
@@ -138,8 +143,9 @@ internal class SnakeBoardArtwork(
         val sourceLeft = slot * ARMOR_TILE_SIZE
         val sourceTop = armorTileShape(forward, rear, pose != null).row * ARMOR_TILE_SIZE
         armorSource.set(sourceLeft, sourceTop, sourceLeft + ARMOR_TILE_SIZE, sourceTop + ARMOR_TILE_SIZE)
-        if (path?.fillMesh(motion?.armorStation(index) ?: index.toFloat(), armorMesh) == true) {
-            drawBentArmor(canvas, cellSize, index, slot, batch)
+        val station = motion?.armorStation(index) ?: index.toFloat()
+        if (path?.fillMesh(station, armorMesh) == true) {
+            drawBentArmor(canvas, cellSize, index, slot, batch, station)
             return
         }
 
@@ -147,7 +153,7 @@ internal class SnakeBoardArtwork(
         val y = motion?.centerY(index) ?: cell.y + CELL_CENTER
         val angle = motion?.armorAngle(index, forward) ?: forward.snakeRotation
         if (batch && lighting != null) {
-            lighting.prepare(x, y, angle, index, slot)
+            lighting.prepare(x, y, angle, index, slot, station)
             lighting.appendStraight(armorSource, x, y, angle, cellSize)
             return
         }
@@ -158,7 +164,7 @@ internal class SnakeBoardArtwork(
         canvas.scale(cellSize.width / ARMOR_CELL_PITCH, cellSize.height / ARMOR_CELL_PITCH)
         canvas.rotate(angle)
         if (lighting != null && path != null) {
-            lighting.prepare(x, y, angle, index, slot)
+            lighting.prepare(x, y, angle, index, slot, station)
             lighting.drawStraight(canvas, armorSource)
         } else {
             canvas.drawBitmap(armor, armorSource, armorDestination, originalArmorPaint(pose))
@@ -180,8 +186,10 @@ internal class SnakeBoardArtwork(
         return gainPaint
     }
 
-    private fun drawBentArmor(canvas: NativeCanvas, cellSize: Size, index: Int, slot: Int, batch: Boolean) {
-        lighting?.prepareBent(armorMesh, index, slot)
+    private fun drawBentArmor(
+        canvas: NativeCanvas, cellSize: Size, index: Int, slot: Int, batch: Boolean, station: Float,
+    ) {
+        lighting?.prepareBent(armorMesh, index, slot, station)
         if (batch && lighting != null) {
             lighting.appendBent(armorSource, armorMesh, cellSize)
             return

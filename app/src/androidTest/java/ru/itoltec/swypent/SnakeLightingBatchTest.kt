@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,6 +31,7 @@ class SnakeLightingBatchTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private var batch by mutableStateOf(false)
     private var palette by mutableStateOf("dracula")
+    private var playedMs by mutableLongStateOf(-1L)
 
     @Test fun straightBentAndTailLightingMatchThePerTileHardwareRenderer() {
         val before = GameState(
@@ -49,16 +51,24 @@ class SnakeLightingBatchTest {
                 drawIntoCanvas {
                     check(it.nativeCanvas.isHardwareAccelerated)
                     it.nativeCanvas.drawColor(Color.BLACK)
-                    art.draw(it.nativeCanvas, size, after, null, 0, motion)
+                    art.draw(it.nativeCanvas, size, after, null, 0, motion, playedMs)
                 }
             }
         }
-        for (theme in listOf("dracula", "classic", "synthwave_84", "github_light")) {
-            compose.runOnIdle { batch = false; palette = theme }
-            val reference = capture()
-            compose.runOnIdle { batch = true }
-            val actual = capture()
-            assertEquals("$theme pixels differ by more than 3 RGB levels", 0, countMismatches(reference, actual))
+        val waveTimes = mapOf("dracula" to 850L, "classic" to 1600L, "synthwave_84" to 2400L, "github_light" to 1600L)
+        for ((theme, waveTime) in waveTimes) {
+            for (time in listOf(-1L, waveTime)) {
+                compose.runOnIdle {
+                    batch = false
+                    palette = theme
+                    playedMs = time
+                }
+                val reference = capture()
+                compose.runOnIdle { batch = true }
+                val actual = capture()
+                assertEquals("$theme at ${time}ms differs by more than 3 RGB levels", 0,
+                    countMismatches(reference, actual))
+            }
         }
     }
 

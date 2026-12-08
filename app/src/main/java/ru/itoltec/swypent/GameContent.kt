@@ -88,6 +88,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                 SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
                     faceTime = { faceClock.value },
                     biteCue = { model.snakeBiteCue },
+                    lightingTime = { model.snakeFaceTimeMs ?: -1L },
                     sampleMovement = {
                         // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
                         visualFrame.longValue
@@ -107,14 +108,15 @@ private fun rememberMovementFrame(model: GameViewModel, playing: Boolean): LongS
     if (model.autoTick && playing) {
         val view = LocalView.current
         DisposableEffect(view, model, model.movementGeneration) {
+            fun needsFrame() = model.sampledMovement != null || model.snakeFaceTimeMs != null
             // The sampler uses the Android movement clock. Invalidate Canvas on actual display frames.
             val callback = object : Runnable {
                 override fun run() {
                     frame.longValue++
-                    if (model.sampledMovement != null) view.postOnAnimation(this)
+                    if (needsFrame()) view.postOnAnimation(this)
                 }
             }
-            if (model.sampledMovement != null) view.postOnAnimation(callback)
+            if (needsFrame()) view.postOnAnimation(callback)
             onDispose { view.removeCallbacks(callback) }
         }
     }

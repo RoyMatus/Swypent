@@ -90,6 +90,34 @@ private const val FACET_HASH = -1640531527
 private const val FACET_HASH_SHIFT = 8
 private const val FACET_DEPTH_SHIFT = 16
 private const val SMOOTH_STEP_SCALE = 3f
+private const val SWEEP_TRAVEL_MS = 2_800L
+private const val SWEEP_PERIOD_MS = 3_600L
+private const val SWEEP_MIN_RADIUS = .75f
+private const val SWEEP_RADIUS_PER_CELL = .065f
+
+/** A single light band in body-path coordinates, where zero is the head. */
+internal class SnakeLightSweep {
+    var active = false
+        private set
+    private var center = Float.NEGATIVE_INFINITY
+    private var radius = SWEEP_MIN_RADIUS
+
+    fun prepare(playedMs: Long, tailStation: Float, tileHalfLength: Float) {
+        active = playedMs >= 0L
+        val phase = playedMs % SWEEP_PERIOD_MS
+        if (!active || phase >= SWEEP_TRAVEL_MS) {
+            center = Float.NEGATIVE_INFINITY
+            return
+        }
+        radius = SWEEP_MIN_RADIUS + tailStation * SWEEP_RADIUS_PER_CELL
+        val progress = phase.toFloat() / SWEEP_TRAVEL_MS
+        center = -radius + (tailStation + tileHalfLength + 2f * radius) * progress
+    }
+
+    fun reaches(station: Float, tileHalfLength: Float): Boolean = abs(station - center) < radius + tileHalfLength
+
+    fun alphaAt(station: Float): Float = smoothStep(1f - abs(station - center) / radius)
+}
 
 /**
  * Draw-time workspace reused across scales. Pose uses continuous board-cell coordinates and the
