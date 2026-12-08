@@ -18,6 +18,8 @@ class SmokeTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun launchGamePauseAndContinue() {
+        // The game deliberately ignores menu actions until its window is active.
+        compose.waitUntil(5_000) { compose.runOnIdle { compose.activity.hasWindowFocus() } }
         compose.runOnIdle {
             ViewModelProvider(compose.activity)[GameViewModel::class.java].navigation.finishLaunchIntro()
         }
