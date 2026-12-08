@@ -98,7 +98,7 @@ internal class SnakeBoardArtwork(
         lightingPlayedMs: Long = -1L,
     ) {
         if (size.isEmpty()) return
-        val cellSize = Size(size.width / BoardGeometry.WIDTH, size.height / BoardGeometry.HEIGHT)
+        val cellSize = size.boardCellSize()
         val impact = effect?.pose
         val saved = canvas.save()
         canvas.clipRect(0f, 0f, size.width, size.height)

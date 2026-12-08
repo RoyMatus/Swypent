@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -199,16 +198,12 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
 private fun screenMenuSkin(palette: GamePalette, screen: GameScreen, cropPreview: Boolean): MenuSkin? =
     rememberMenuSkin(palette).takeIf { usesMenuSkin(screen, cropPreview) }
 
-/** Shows the unchanged digital score while keeping the board's top edge stable. */
+/** Draws the digital score as a transparent overlay above the playfield. */
 @Composable
 internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
     val displayed = remember(state.score) { displayScore(state.score) }
     val scale = rememberScorePulse(state)
-    val typography = MaterialTheme.typography
-    val height = with(LocalDensity.current) {
-        (typography.titleMedium.lineHeight.roundToPx() + typography.bodyMedium.lineHeight.roundToPx()).toDp()
-    }
-    BoxWithConstraints(modifier.fillMaxWidth().height(height).padding(horizontal = 20.dp),
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 20.dp),
         contentAlignment = Alignment.TopCenter) {
         val scoreHeight = minOf(27.dp, maxWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
         DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
