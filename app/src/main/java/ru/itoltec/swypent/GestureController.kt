@@ -36,10 +36,7 @@ internal class GestureController(
         val anchor = segmentStart ?: return
         val dx = x - anchor.x
         val dy = y - anchor.y
-        if (!moved && hypot(dx, dy) > config.tapSlop) {
-            moved = true
-            if (requestedTempo == MovementTempo.BASE) acceleration = null
-        }
+        trackMovement(dx, dy)
         if (maxOf(abs(dx), abs(dy)) < config.swipeDistance) return
         segmentStart = anchor.copy(x = x, y = y)
         val direction = if (abs(dx) >= abs(dy)) {
@@ -71,6 +68,13 @@ internal class GestureController(
     fun consumeAcceleration() {
         acceleration?.let { requestedTempo = it.tempo }
         acceleration = null
+    }
+
+    private fun trackMovement(dx: Float, dy: Float) {
+        if (!moved && hypot(dx, dy) > config.tapSlop) {
+            moved = true
+            if (requestedTempo == MovementTempo.BASE) acceleration = null
+        }
     }
 
     private fun requestTempo(tempo: MovementTempo, at: Long) {
