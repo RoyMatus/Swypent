@@ -26,13 +26,17 @@ class SnakeArtworkTest {
             Direction.DOWN to 180f, Direction.LEFT to 270f)
         rotations.forEach { (direction, degrees) ->
             assertEquals(degrees, direction.snakeRotation, .001f)
-            assertEquals(90f / 256, classic.scaleFor(direction, 60f, 60f), .001f)
+            assertEquals(90f / 256, classic.scaleFor(60f, 60f), .001f)
         }
 
-        assertEquals(60f / 217, classic.scaleFor(Direction.UP, 40f, 80f), .001f)
-        assertEquals(60f / 217, classic.scaleFor(Direction.DOWN, 40f, 80f), .001f)
-        assertEquals(60f / 256, classic.scaleFor(Direction.LEFT, 40f, 80f), .001f)
-        assertEquals(60f / 256, classic.scaleFor(Direction.RIGHT, 40f, 80f), .001f)
+        val horizontalScale = classic.scaleFor(40f, 80f)
+        assertEquals(60f / 256, horizontalScale, .001f)
+        val horizontalInkWidth = 256f * horizontalScale
+        val horizontalInkHeight = 217f * horizontalScale
+        val verticalInkWidth = 217f * horizontalScale
+        val verticalInkHeight = 256f * horizontalScale
+        assertEquals(horizontalInkWidth, verticalInkHeight, .001f)
+        assertEquals(horizontalInkHeight, verticalInkWidth, .001f)
         assertEquals(127.5f, classic.centerX, .001f)
         assertEquals(128f, classic.centerY, .001f)
 
@@ -40,8 +44,7 @@ class SnakeArtworkTest {
         assertNotEquals(classic, dracula)
         assertEquals(128f, dracula.centerX, .001f)
         assertEquals(127.5f, dracula.centerY, .001f)
-        assertEquals(60f / 256, dracula.scaleFor(Direction.UP, 40f, 80f), .001f)
-        assertEquals(60f / 253, dracula.scaleFor(Direction.RIGHT, 40f, 80f), .001f)
+        assertEquals(60f / 253, dracula.scaleFor(40f, 80f), .001f)
     }
 
     @Test fun armorRowsFollowCanonicalRearNeighborForEveryForwardDirection() {

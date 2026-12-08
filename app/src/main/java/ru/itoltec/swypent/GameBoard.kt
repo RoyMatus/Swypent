@@ -112,7 +112,7 @@ internal class SnakeBoardArtwork(
         if (batch) lighting?.drawBatch(canvas)
         if (effect == null || elapsedMs < SegmentFireworkTiming.start(0, lastIndex)) {
             val direction = impact?.heading ?: visible.direction
-            val headScale = art.headBounds.scaleFor(direction, cellSize.width, cellSize.height)
+            val headScale = art.headBounds.scaleFor(cellSize.width, cellSize.height)
             val headPose = effect?.head(elapsedMs, cellSize)
             drawHead(canvas, visible.body.first(), direction, cellSize, headScale, headPose, motion)
         }
@@ -218,11 +218,7 @@ internal class SnakeBoardArtwork(
         else canvas.translate(motion.centerX(0) * cellSize.width, motion.centerY(0) * cellSize.height)
         val faceAngle = motion?.headAngle() ?: direction.snakeRotation
         canvas.rotate(faceAngle)
-        val currentScale = motion?.let {
-            val oldScale = art.headBounds.scaleFor(it.before.direction, cellSize.width, cellSize.height)
-            oldScale + (scale - oldScale) * it.t
-        } ?: scale
-        canvas.scale(currentScale * (pose?.acrossScale ?: 1f), currentScale * (pose?.forwardScale ?: 1f))
+        canvas.scale(scale * (pose?.acrossScale ?: 1f), scale * (pose?.forwardScale ?: 1f))
         canvas.translate(-art.headBounds.centerX, -art.headBounds.centerY)
         val bite = biteCue
         val flickFrame = snakeFlickFrame(facePlayedMs)
@@ -233,14 +229,14 @@ internal class SnakeBoardArtwork(
             val c = kotlin.math.cos(radians)
             val forward = 1.0 / kotlin.math.hypot(s / cellSize.width, c / cellSize.height)
             val cross = 1.0 / kotlin.math.hypot(c / cellSize.width, s / cellSize.height)
-            val crossCellLocal = cross.toFloat() / currentScale
+            val crossCellLocal = cross.toFloat() / scale
             if (bite == null) {
-                tongueArt.draw(canvas, paint, flickFrame, crossCellLocal, forward.toFloat() / currentScale)
+                tongueArt.draw(canvas, paint, flickFrame, crossCellLocal, forward.toFloat() / scale)
             } else {
                 val headCenter = Offset((motion?.centerX(0) ?: (cell.x + CELL_CENTER)) * cellSize.width,
                     (motion?.centerY(0) ?: (cell.y + CELL_CENTER)) * cellSize.height)
                 val fruitPoint = fruitBitePoint(bite.food, cellSize)
-                val aim = biteAim(fruitPoint, headCenter, faceAngle, currentScale, art.headBounds)
+                val aim = biteAim(fruitPoint, headCenter, faceAngle, scale, art.headBounds)
                 tongueArt.drawBite(canvas, paint, aim, bite.progress, crossCellLocal)
             }
         }

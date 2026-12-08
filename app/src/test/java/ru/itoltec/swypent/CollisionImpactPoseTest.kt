@@ -81,7 +81,7 @@ class CollisionImpactPoseTest {
             for (palette in GamePalettes.all) {
                 val bounds = snakeArtworkFor(palette.id).headBounds
                 val pitch = if (direction == Direction.RIGHT) cellWidth else cellHeight
-                val fitted = bounds.scaleFor(direction, cellWidth, cellHeight)
+                val fitted = bounds.scaleFor(cellWidth, cellHeight)
                 val expectedNose = (bounds.bottom - bounds.top) * fitted / (2f * pitch)
                 val nose = pose.noseReach(palette.id, cellWidth, cellHeight)
                 assertEquals(expectedNose, nose, EPSILON)

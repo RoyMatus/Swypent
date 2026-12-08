@@ -13,13 +13,12 @@ internal data class HeadInkBounds(val left: Int, val top: Int, val right: Int, v
     val centerX: Float get() = (left + right) / 2f
     val centerY: Float get() = (top + bottom) / 2f
 
-    fun scaleFor(direction: Direction, cellWidth: Float, cellHeight: Float): Float {
+    fun scaleFor(cellWidth: Float, cellHeight: Float): Float {
         val width = right - left
         val height = bottom - top
-        val horizontal = direction.dx != 0
-        val rotatedWidth = if (horizontal) height else width
-        val rotatedHeight = if (horizontal) width else height
-        return HEAD_CELL_SPAN * minOf(cellWidth / rotatedWidth, cellHeight / rotatedHeight)
+        // Keep the existing horizontal size as the scale for every facing. Rotation changes
+        // the ink bounds' screen-space width and height, but not the artwork's scale.
+        return HEAD_CELL_SPAN * minOf(cellWidth / height, cellHeight / width)
     }
 }
 
