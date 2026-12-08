@@ -2,26 +2,28 @@ package ru.itoltec.swypent
 
 private const val MAX_BITE_CUE_MS = 90L
 
-/** Monotonic event schedule, shared by automatic movement and the held-swipe transition. */
+internal enum class MovementTempo { BASE, HELD, CONTINUED }
+
+/** Monotonic event schedule for automatic movement and both swipe acceleration modes. */
 internal class GameTimeline(baseMillis: Long, now: Long, remainingMillis: Long = baseMillis) {
     private var interval = baseMillis
     var deadline = now + remainingMillis
         private set
-    var held = false
+    var tempo = MovementTempo.BASE
         private set
 
     fun nextStep(at: Long, baseMillis: Long) {
-        interval = if (held) GameRules.heldMillis(baseMillis) else baseMillis
+        interval = stepInterval(baseMillis)
         deadline = at + interval
     }
 
-    fun setHeld(value: Boolean, now: Long, baseMillis: Long) {
-        held = value
+    fun setTempo(value: MovementTempo, now: Long, baseMillis: Long) {
+        tempo = value
         retime(now, baseMillis)
     }
 
     fun retime(now: Long, baseMillis: Long) {
-        val next = if (held) GameRules.heldMillis(baseMillis) else baseMillis
+        val next = stepInterval(baseMillis)
         if (next != interval) {
             deadline = now + scaledRemaining(now, next)
             interval = next
@@ -34,6 +36,12 @@ internal class GameTimeline(baseMillis: Long, now: Long, remainingMillis: Long =
         val window = minOf(MAX_BITE_CUE_MS, interval / 2).coerceAtLeast(1L)
         val remaining = deadline - now
         return if (remaining in 1..window) 1f - remaining.toFloat() / window else null
+    }
+
+    private fun stepInterval(baseMillis: Long): Long = when (tempo) {
+        MovementTempo.BASE -> baseMillis
+        MovementTempo.HELD -> GameRules.heldMillis(baseMillis)
+        MovementTempo.CONTINUED -> GameRules.continuedSwipeMillis(baseMillis)
     }
 
     private fun scaledRemaining(now: Long, target: Long): Long =

@@ -27,9 +27,9 @@ class GestureControllerTest {
         assertTrue(turns.isEmpty())
         gestures.move(21f, 0f, 100)
         assertEquals(listOf(Direction.RIGHT), turns)
-        assertEquals(400L, gestures.holdDeadline)
+        assertEquals(400L, gestures.acceleration?.at)
         gestures.up(21f, 0f, 399)
-        assertNull(gestures.holdDeadline)
+        assertNull(gestures.acceleration?.at)
         assertTrue(taps.isEmpty())
     }
 
@@ -41,10 +41,10 @@ class GestureControllerTest {
         gestures.down(100f, 100f, 0)
         gestures.move(100f, 79f, 20)
         gestures.move(100f, 75f, 30)
-        assertEquals(320L, gestures.holdDeadline)
+        assertEquals(320L, gestures.acceleration?.at)
         gestures.move(100f, 50f, 40)
-        assertEquals(40L, gestures.holdDeadline)
-        gestures.consumeHold()
+        assertEquals(SwipeAcceleration(40L, MovementTempo.CONTINUED), gestures.acceleration)
+        gestures.consumeAcceleration()
         gestures.move(96f, 48f, 50)
         gestures.move(100f, 50f, 60)
         assertEquals(listOf(Direction.UP), turns)
@@ -52,65 +52,98 @@ class GestureControllerTest {
         gestures.move(79f, 50f, 80)
         gestures.move(79f, 71f, 100)
         assertEquals(listOf(Direction.UP, Direction.LEFT, Direction.DOWN), turns)
-        assertNull(gestures.holdDeadline)
+        assertNull(gestures.acceleration?.at)
 
         gestures.up(79f, 71f, 110)
-        assertNull(gestures.holdDeadline)
+        assertNull(gestures.acceleration?.at)
         assertTrue(taps.isEmpty())
     }
 
     @Test fun laterTurnsDoNotRestartConsumedHold() {
         gestures.down(0f, 0f, 0)
         gestures.move(0f, -21f, 20)
-        gestures.consumeHold()
+        gestures.consumeAcceleration()
         gestures.move(21f, -21f, 350)
 
         assertEquals(listOf(Direction.UP, Direction.RIGHT), turns)
-        assertNull(gestures.holdDeadline)
+        assertNull(gestures.acceleration?.at)
     }
 
     @Test fun acceptedBendAfterRejectedSwipeCanStartHold() {
         gestures.down(0f, 0f, 0)
         gestures.move(-21f, 0f, 20)
-        assertNull(gestures.holdDeadline)
+        assertNull(gestures.acceleration?.at)
         gestures.move(-21f, -21f, 60)
 
         assertEquals(listOf(Direction.LEFT, Direction.UP), turns)
-        assertEquals(360L, gestures.holdDeadline)
+        assertEquals(360L, gestures.acceleration?.at)
     }
 
     @Test fun longPressAndRejectedSwipeNeverScheduleBoost() {
         gestures.down(0f, 0f, 0)
         gestures.up(0f, 0f, 350)
         assertTrue(taps.isEmpty())
-        assertNull(gestures.holdDeadline)
+        assertNull(gestures.acceleration?.at)
         gestures.down(0f, 0f, 500)
         gestures.move(-30f, 0f, 520)
         gestures.move(-60f, 0f, 540)
         assertEquals(listOf(Direction.LEFT), turns)
-        assertNull(gestures.holdDeadline)
+        assertNull(gestures.acceleration?.at)
     }
 
     @Test fun cancellationRemovesDeadlineAndSuppressesUp() {
         gestures.down(0f, 0f, 10)
         gestures.move(0f, 24f, 20)
-        assertEquals(320L, gestures.holdDeadline)
+        assertEquals(320L, gestures.acceleration?.at)
         gestures.cancel()
         gestures.up(0f, 24f, 50)
         assertEquals(listOf(Direction.DOWN), turns)
         assertTrue(taps.isEmpty())
-        assertNull(gestures.holdDeadline)
+        assertNull(gestures.acceleration?.at)
+    }
+
+    @Test fun continuedSwipeUsesOneThirdOfThePreviousHeldInterval() {
+        val base = GameRules.stepMillis(1, 1)
+        val timeline = GameTimeline(base, 0)
+        gestures.down(0f, 0f, 0)
+        gestures.move(0f, -26f, 20)
+        gestures.move(0f, -52f, 60)
+
+        val activation = requireNotNull(gestures.acceleration)
+        timeline.setTempo(activation.tempo, activation.at, base)
+        val firstStep = timeline.deadline
+        timeline.nextStep(firstStep, base)
+
+        assertEquals(115L, timeline.deadline - firstStep)
+        assertEquals(161L, firstStep)
+
+        timeline.setTempo(MovementTempo.BASE, 218L, base)
+        assertEquals(461L, timeline.deadline)
+    }
+
+    @Test fun continuingAfterTheHoldCanIncreaseTempoOnlyOnce() {
+        gestures.down(0f, 0f, 0)
+        gestures.move(0f, -26f, 20)
+        assertEquals(SwipeAcceleration(320L, MovementTempo.HELD), gestures.acceleration)
+        gestures.consumeAcceleration()
+
+        gestures.move(0f, -52f, 350)
+        assertEquals(SwipeAcceleration(350L, MovementTempo.CONTINUED), gestures.acceleration)
+        gestures.consumeAcceleration()
+        gestures.move(0f, -78f, 370)
+        assertNull(gestures.acceleration)
+        assertEquals(listOf(Direction.UP), turns)
     }
 
     @Test fun heldTempoConvertsOnlyTheRemainderAndRestoresBaseTempo() {
         val timeline = GameTimeline(480, 0)
         assertEquals(480L, timeline.deadline)
-        timeline.setHeld(true, 300, 480)
-        assertTrue(timeline.held)
+        timeline.setTempo(MovementTempo.HELD, 300, 480)
+        assertEquals(MovementTempo.HELD, timeline.tempo)
         assertEquals(430L, timeline.deadline)
         timeline.nextStep(430, 480)
         assertEquals(776L, timeline.deadline)
-        timeline.setHeld(false, 430, 480)
+        timeline.setTempo(MovementTempo.BASE, 430, 480)
         assertEquals(910L, timeline.deadline)
         assertEquals(480L, timeline.baseRemaining(430, 480))
     }

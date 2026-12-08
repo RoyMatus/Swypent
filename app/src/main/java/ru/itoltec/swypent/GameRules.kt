@@ -25,6 +25,7 @@ object GameRules {
     private const val MIN_BASE_MILLIS = 235L
     const val HOLD_INTERVAL_FACTOR = .72
     const val MIN_HELD_MILLIS = 175L
+    private const val CONTINUED_SWIPE_SPEEDUP = 3.0
 
     private fun entryThreshold(level: Int): Long =
         thresholds.getOrNull(level - 1)?.toLong()
@@ -56,6 +57,9 @@ object GameRules {
 
     fun heldMillis(baseMillis: Long): Long =
         (baseMillis * HOLD_INTERVAL_FACTOR).roundToLong().coerceAtLeast(MIN_HELD_MILLIS)
+
+    internal fun continuedSwipeMillis(baseMillis: Long): Long =
+        (heldMillis(baseMillis) / CONTINUED_SWIPE_SPEEDUP).roundToLong()
 
     fun addScore(score: Long, points: Int): Long = score + points.toLong().coerceAtMost(Long.MAX_VALUE - score)
 }
