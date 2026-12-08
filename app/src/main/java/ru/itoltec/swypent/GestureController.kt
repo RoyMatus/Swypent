@@ -11,7 +11,7 @@ internal data class GestureConfig(
 
 internal data class SwipeAcceleration(val at: Long, val tempo: MovementTempo)
 
-/** Recognizes threshold-length swipe segments and schedules acceleration for the current contact. */
+/** Recognizes taps, stationary holds and threshold-length swipe segments for the current contact. */
 internal class GestureController(
     private val config: GestureConfig,
     private val turn: (Direction, Long) -> Boolean,
@@ -28,13 +28,18 @@ internal class GestureController(
     fun down(x: Float, y: Float, now: Long) {
         cancel()
         segmentStart = Touch(x, y, now)
+        // The stationary hold claims its tempo only when the scheduled event fires.
+        acceleration = SwipeAcceleration(now + GameRules.HOLD_DELAY_MILLIS, MovementTempo.CONTINUED)
     }
 
     fun move(x: Float, y: Float, now: Long) {
         val anchor = segmentStart ?: return
         val dx = x - anchor.x
         val dy = y - anchor.y
-        moved = moved || hypot(dx, dy) > config.tapSlop
+        if (!moved && hypot(dx, dy) > config.tapSlop) {
+            moved = true
+            if (requestedTempo == MovementTempo.BASE) acceleration = null
+        }
         if (maxOf(abs(dx), abs(dy)) < config.swipeDistance) return
         segmentStart = anchor.copy(x = x, y = y)
         val direction = if (abs(dx) >= abs(dy)) {
@@ -63,7 +68,10 @@ internal class GestureController(
         if (isTap) tap(now)
     }
 
-    fun consumeAcceleration() { acceleration = null }
+    fun consumeAcceleration() {
+        acceleration?.let { requestedTempo = it.tempo }
+        acceleration = null
+    }
 
     private fun requestTempo(tempo: MovementTempo, at: Long) {
         requestedTempo = tempo

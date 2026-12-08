@@ -34,6 +34,29 @@ class SnakeLifecycleTest {
     private fun model(state: GameState? = lane) = GameViewModel(app, state, { time }, false)
     private fun onMain(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
 
+    private inner class ControlledGameTimer : GameTimer {
+        var deadline: Long? = null
+            private set
+        private var pending: (() -> Unit)? = null
+
+        override fun schedule(delayMillis: Long, action: () -> Unit) {
+            deadline = time + delayMillis
+            pending = action
+        }
+
+        override fun cancel() {
+            deadline = null
+            pending = null
+        }
+
+        fun runNext() {
+            time = checkNotNull(deadline)
+            val action = checkNotNull(pending)
+            cancel()
+            action()
+        }
+    }
+
     @Test fun heldGameAreaSwipeQueuesThirdBendAfterMovementTick() {
         compose.mainClock.autoAdvance = false
         val model = compose.runOnIdle {
@@ -122,6 +145,77 @@ class SnakeLifecycleTest {
         model.simulation.advanceFrame(time)
         assertEquals(Cell(5, 5), model.game!!.body.first())
         assertEquals(0L, model.game!!.score)
+    }
+
+    @Test fun stationaryHoldSchedulesTheFirstBoostAndKeepsSingleStepsThroughALevelChange() = onMain {
+        val timer = ControlledGameTimer()
+        val before = GameState(
+            body = listOf(Cell(3, 1), Cell(2, 1), Cell(1, 1)),
+            food = Food(Cell(4, 1), Fruit.CHERRY),
+            score = 1600,
+            eaten = 4
+        )
+        val model = GameViewModel(app, before, { time }, false, timer = timer)
+
+        model.input.pointerDown(0f, 0f, time)
+        assertEquals(300L, timer.deadline)
+        timer.runNext()
+        assertEquals(before, model.game)
+        assertEquals(344L, timer.deadline)
+        timer.runNext()
+        assertEquals(Cell(4, 1), model.game!!.body.first())
+        assertEquals(Direction.RIGHT, model.game!!.direction)
+        assertEquals(2000L, model.game!!.score)
+        assertEquals(2, model.game!!.level)
+        assertEquals(447L, timer.deadline)
+
+        time += 5
+        model.input.pointerMove(0f, -26f, time)
+        time += 5
+        model.input.pointerMove(0f, -52f, time)
+        assertEquals(listOf(Direction.UP), model.game!!.turns)
+        assertEquals(447L, timer.deadline)
+        timer.runNext()
+        assertEquals(Cell(4, 0), model.game!!.body.first())
+        assertEquals(Direction.UP, model.game!!.direction)
+        assertEquals(550L, timer.deadline)
+
+        model.input.pointerUp(0f, -52f, time)
+        assertEquals(877L, timer.deadline)
+        val beforeCollision = checkNotNull(model.game)
+        timer.runNext()
+        assertTrue(model.game!!.gameOver)
+        assertEquals(beforeCollision.body, model.game!!.body)
+        assertEquals(Direction.UP, model.game!!.direction)
+        assertEquals(beforeCollision.score, model.game!!.score)
+    }
+
+    @Test fun releasingBeforeActivationAndCancelingActiveStationaryHoldRestoreTheNormalSchedule() = onMain {
+        val timer = ControlledGameTimer()
+        val model = GameViewModel(app, lane, { time }, false, timer = timer)
+
+        model.input.pointerDown(0f, 0f, time)
+        assertEquals(300L, timer.deadline)
+        time = 299
+        model.input.pointerUp(0f, 0f, time)
+        assertEquals(lane, model.game)
+        assertEquals(480L, timer.deadline)
+        timer.runNext()
+
+        model.input.pointerDown(0f, 0f, time)
+        assertEquals(780L, timer.deadline)
+        timer.runNext()
+        timer.runNext()
+        val beforeCancel = checkNotNull(model.game)
+        assertEquals(Cell(5, 5), beforeCancel.body.first())
+        assertEquals(time + 115L, timer.deadline)
+
+        model.input.cancelGesture()
+        assertEquals(beforeCancel, model.game)
+        assertEquals(time + lane.stepMillis, timer.deadline)
+        timer.runNext()
+        assertEquals(Cell(6, 5), model.game!!.body.first())
+        assertEquals(Direction.RIGHT, model.game!!.direction)
     }
 
     @Test fun swipeContinuationBoostSurvivesSecondTurnAndReleaseUsesNewLevelTempo() = onMain {

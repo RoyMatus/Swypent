@@ -309,7 +309,9 @@ class GameViewModel internal constructor(
         }
 
         fun pointerDown(x: Float, y: Float, time: Long) {
-            if (simulation.playing) gestures.down(x, y, time)
+            if (!simulation.playing) return
+            gestures.down(x, y, time)
+            simulation.scheduleNextEvent()
         }
 
         fun pointerMove(x: Float, y: Float, time: Long) {
