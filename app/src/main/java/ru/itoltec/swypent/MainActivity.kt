@@ -54,6 +54,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import ru.itoltec.swypent.ui.theme.SwypentTheme
 
 private const val SCORE_PULSE_LEG_MILLIS = 110
+private const val SCORE_PULSE_PIVOT_X = .5f
 
 
 /** Current score scale exposed for testing a single pulse with a controlled Compose clock. */
@@ -212,7 +213,7 @@ internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
         val scoreHeight = minOf(27.dp, maxWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
         DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
             modifier = Modifier.graphicsLayer {
-                transformOrigin = TransformOrigin(.5f, 0f)
+                transformOrigin = TransformOrigin(SCORE_PULSE_PIVOT_X, 0f)
                 scaleX = scale.value
                 scaleY = scale.value
             }.semantics {
