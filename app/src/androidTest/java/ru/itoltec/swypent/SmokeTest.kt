@@ -2,7 +2,6 @@ package ru.itoltec.swypent
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
@@ -21,12 +20,15 @@ class SmokeTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun launchGamePauseAndContinue() {
-        compose.runOnIdle {
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread {
             ViewModelProvider(compose.activity)[GameViewModel::class.java].navigation.finishLaunchIntro()
         }
+        compose.mainClock.advanceTimeByFrame()
         activateMenuAction("newGame")
         awaitBoard()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithTag("mainMenu").assertIsDisplayed()
         activateMenuAction("resumeGame")
         awaitBoard()
@@ -34,7 +36,7 @@ class SmokeTest {
 
     private fun activateMenuAction(tag: String) {
         // Wait for the active window and invoke the same menu action without a synthetic tap.
-        compose.waitUntil(5_000) { compose.runOnIdle { compose.activity.hasWindowFocus() } }
+        compose.waitUntil(5_000) { compose.runOnUiThread { compose.activity.hasWindowFocus() } }
         compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) { click ->
             assertTrue("The $tag action was rejected", click())
             val model = ViewModelProvider(compose.activity)[GameViewModel::class.java]
@@ -43,8 +45,7 @@ class SmokeTest {
     }
 
     private fun awaitBoard() {
-        val board = compose.onNodeWithTag("snakeBoard")
-        compose.waitUntil(5_000) { board.isDisplayed() }
-        board.assertIsDisplayed()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("snakeBoard").assertIsDisplayed()
     }
 }
