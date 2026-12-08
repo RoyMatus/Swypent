@@ -19,6 +19,7 @@ class GestureControllerTest {
         gestures.up(2f, 3f, 81)
         assertEquals(listOf(80L), taps)
         assertTrue(turns.isEmpty())
+        assertNull(gestures.acceleration)
     }
 
     @Test fun immediateSwipeStartsTheDelayFromRecognitionAndReleasingAt299Cancels() {
@@ -79,7 +80,7 @@ class GestureControllerTest {
         assertEquals(360L, gestures.acceleration?.at)
     }
 
-    @Test fun longPressAndRejectedSwipeNeverScheduleBoost() {
+    @Test fun longPressDoesNotTapAndRejectedSwipeDoesNotScheduleBoost() {
         gestures.down(0f, 0f, 0)
         gestures.up(0f, 0f, 350)
         assertTrue(taps.isEmpty())
@@ -119,6 +120,78 @@ class GestureControllerTest {
 
         timeline.setTempo(MovementTempo.BASE, 218L, base)
         assertEquals(461L, timeline.deadline)
+    }
+
+    @Test fun stationaryHoldMatchesContinuedSwipeBeforeAndAfterALevelChange() {
+        val swipe = GestureController(GestureConfig(), { _, _ -> true }, {})
+        gestures.down(0f, 0f, 0)
+        gestures.move(4f, 6f, 290)
+        swipe.down(0f, 0f, 260)
+        swipe.move(0f, -21f, 280)
+        swipe.move(0f, -42f, 300)
+
+        assertEquals(SwipeAcceleration(300L, MovementTempo.CONTINUED), gestures.acceleration)
+        assertTrue(turns.isEmpty())
+        assertTrue(taps.isEmpty())
+
+        val base = GameRules.stepMillis(1, 1)
+        val nextBase = GameRules.stepMillis(2, 1)
+        val timelines = listOf(gestures, swipe).map { controller ->
+            val activation = requireNotNull(controller.acceleration)
+            GameTimeline(base, 0).apply {
+                setTempo(activation.tempo, activation.at, base)
+            }
+        }
+        assertEquals(timelines[0].deadline, timelines[1].deadline)
+
+        timelines.forEach { timeline ->
+            val firstStep = timeline.deadline
+            timeline.nextStep(firstStep, base)
+            assertEquals(115L, timeline.deadline - firstStep)
+
+            val levelUpStep = timeline.deadline
+            timeline.nextStep(levelUpStep, nextBase)
+            assertEquals(103L, timeline.deadline - levelUpStep)
+        }
+    }
+
+    @Test fun movingOutsideHoldSlopDoesNotRearmTheStationaryDeadline() {
+        gestures.down(0f, 0f, 10)
+        gestures.move(0f, 8f, 100)
+        assertEquals(310L, gestures.acceleration?.at)
+
+        gestures.move(6f, 6f, 200)
+        gestures.move(0f, 0f, 300)
+        assertNull(gestures.acceleration)
+        gestures.up(0f, 0f, 400)
+        assertTrue(turns.isEmpty())
+        assertTrue(taps.isEmpty())
+    }
+
+    @Test fun swipeAfterStationaryHoldDoesNotScheduleAnotherBoost() {
+        gestures.down(0f, 0f, 0)
+        assertEquals(SwipeAcceleration(300L, MovementTempo.CONTINUED), gestures.acceleration)
+        gestures.consumeAcceleration()
+
+        gestures.move(21f, 0f, 350)
+        assertNull(gestures.acceleration)
+        gestures.move(42f, 0f, 380)
+        assertNull(gestures.acceleration)
+        gestures.up(42f, 0f, 400)
+
+        assertEquals(listOf(Direction.RIGHT), turns)
+        assertTrue(taps.isEmpty())
+    }
+
+    @Test fun cancellationClearsPendingStationaryHold() {
+        gestures.down(0f, 0f, 10)
+        assertEquals(310L, gestures.acceleration?.at)
+
+        gestures.cancel()
+        gestures.up(0f, 0f, 350)
+        assertNull(gestures.acceleration)
+        assertTrue(turns.isEmpty())
+        assertTrue(taps.isEmpty())
     }
 
     @Test fun continuingAfterTheHoldCanIncreaseTempoOnlyOnce() {
