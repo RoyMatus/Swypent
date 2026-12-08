@@ -134,8 +134,9 @@
         },
         {
           "title": "RuStore In-app updates SDK 10.5.1",
-          "credit": "RuStore / ВК. Обновления для установок из RuStore; SDK включает технические модули analytics и metrics.",
-          "source": "https://www.rustore.ru/help/sdk/updates/kotlin-java/10-5-1"
+          "credit": "RuStore · MIT. Обновления для установок из RuStore; SDK включает технические модули analytics и metrics.",
+          "source": "https://www.rustore.ru/help/sdk/updates/kotlin-java/10-5-1",
+          "licenseAsset": "rustore-sdk.txt"
         }
       ]
     }
