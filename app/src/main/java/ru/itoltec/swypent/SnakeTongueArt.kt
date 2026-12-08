@@ -27,6 +27,10 @@ private const val VISIBLE_TIP_ALPHA = 128
 
 internal data class SnakeBiteCue(val food: Food, val progress: Float)
 
+/** Limit extension to the authored fork length even when the target is farther away. */
+internal fun approachTongueScale(distance: Float, tipDepth: Float, forwardCellLocal: Float, progress: Float): Float =
+    minOf(distance / tipDepth, forwardCellLocal / FLICK_NATIVE_PITCH) * (progress / BITE_PEAK).coerceIn(0f, 1f)
+
 /** Map the fruit target back through the same transform as the head bitmap. */
 internal fun biteAim(
     fruit: Offset,
@@ -87,16 +91,17 @@ internal class SnakeTongueArt(resources: Resources, paletteId: String) {
         canvas.drawBitmap(sheet, source, destination, paint)
     }
 
-    /** The fruit layer covers the fork once its tip reaches the opaque part of the cutout. */
-    fun drawBite(canvas: Canvas, paint: Paint, aim: Offset, progress: Float, crossCellLocal: Float) {
+    /** Aim the short fork toward the fruit using the rendered head pose. */
+    fun drawBite(
+        canvas: Canvas, paint: Paint, aim: Offset, progress: Float, crossCellLocal: Float, forwardCellLocal: Float,
+    ) {
         val noseY = descriptor.second.toFloat()
         val dx = aim.x - HEAD_NATIVE_CENTER_X
         val dy = aim.y - noseY
         if (dy >= 0f || progress <= 0f) return
 
         val (frame, tipDepth) = contact
-        val extension = (progress / BITE_PEAK).coerceAtMost(1f)
-        val lengthScale = hypot(dx, dy) * extension / tipDepth
+        val lengthScale = approachTongueScale(hypot(dx, dy), tipDepth, forwardCellLocal, progress)
         val widthScale = minOf(crossCellLocal / FLICK_NATIVE_PITCH, lengthScale)
         val angle = Math.toDegrees(atan2(dx, -dy).toDouble()).toFloat()
         val saved = canvas.save()

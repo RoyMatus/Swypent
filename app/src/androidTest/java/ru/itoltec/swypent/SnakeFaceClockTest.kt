@@ -55,26 +55,83 @@ class SnakeFaceClockTest {
         assertNull(restored.snakeFaceTimeMs)
     }
 
-    @Test fun biteTracksTheAcceptedTurnWithoutChangingPickupTime() {
+    @Test fun approachStartsAfterTheTurnCommitsAndEndsBeforePickup() {
         var time = 0L
-        val food = Food(Cell(5, 4), Fruit.PEAR)
+        val food = Food(Cell(5, 2), Fruit.PEAR)
         val start = GameState(listOf(Cell(5, 5), Cell(4, 5), Cell(3, 5)), food = food)
         val model = GameViewModel(app, start, { time }, false, animationsEnabled = { true })
 
         time = start.stepMillis - 40L
-        assertNull(model.snakeBiteCue)
         assertFalse(model.input.turn(Direction.LEFT))
-        assertNull(model.snakeBiteCue)
         assertTrue(model.input.turn(Direction.UP))
-        assertEquals(food, model.snakeBiteCue?.food)
-        assertEquals(food, model.game?.food)
-        assertEquals(0, model.game?.eaten)
+        assertNull(model.snakeBiteCue)
 
         time = start.stepMillis
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(5, 4), model.game?.body?.first())
+        assertEquals(food, model.snakeBiteCue?.food)
+        assertEquals(0, model.game?.eaten)
+
+        time += 16L
+        assertTrue(checkNotNull(model.snakeBiteCue).progress > 0f)
+        time = 2 * start.stepMillis
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(5, 3), model.game?.body?.first())
         assertNull(model.snakeBiteCue)
+        assertEquals(0, model.game?.eaten)
+
+        time = 3 * start.stepMillis
         model.simulation.advanceFrame(time)
         assertEquals(1, model.game?.eaten)
         assertEquals(food.cell, model.game?.body?.first())
         assertNull(model.snakeBiteCue)
+    }
+
+    @Test fun approachIsVisibleWithinAHighLevelBoostedStepWithoutChangingItsDeadline() {
+        var time = 0L
+        val food = Food(Cell(5, 2), Fruit.PEAR)
+        val start = GameState(listOf(Cell(5, 5), Cell(4, 5), Cell(3, 5)), food = food, startingLevel = 8)
+        val model = GameViewModel(app, start, { time }, false, animationsEnabled = { true })
+
+        model.input.pointerDown(0f, 0f, time)
+        time = 10L
+        model.input.pointerMove(0f, -30f, time)
+        time = 20L
+        model.input.pointerMove(0f, -60f, time)
+        assertNull(model.snakeBiteCue)
+
+        time = 74L
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(5, 4), model.game?.body?.first())
+        time += 16L
+        val cue = checkNotNull(model.snakeBiteCue)
+        assertEquals(food, cue.food)
+        assertTrue(cue.progress > 0f)
+        assertEquals(0, model.game?.eaten)
+
+        time = 132L
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(5, 3), model.game?.body?.first())
+        assertNull(model.snakeBiteCue)
+        assertEquals(0, model.game?.eaten)
+
+        time = 190L
+        model.simulation.advanceFrame(time)
+        assertEquals(food.cell, model.game?.body?.first())
+        assertEquals(1, model.game?.eaten)
+        assertEquals(3_200L, model.game?.score)
+    }
+
+    @Test fun aTurnAwayCancelsTheCueBeforeTheNextGridStep() {
+        var time = 0L
+        val food = Food(Cell(7, 5), Fruit.PEAR)
+        val start = GameState(listOf(Cell(5, 5), Cell(4, 5), Cell(3, 5)), food = food)
+        val model = GameViewModel(app, start, { time }, false, animationsEnabled = { true })
+
+        time = 32L
+        assertEquals(food, model.snakeBiteCue?.food)
+        assertTrue(model.input.turn(Direction.UP))
+        assertNull(model.snakeBiteCue)
+        assertEquals(Cell(5, 5), model.game?.body?.first())
     }
 }

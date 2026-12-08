@@ -8,24 +8,48 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GameEngineTest {
-    @Test fun upcomingFoodUsesOnlyTheNextLegalStep() {
-        val engine = GameEngine()
-        val start = GameState(listOf(Cell(5, 5), Cell(4, 5), Cell(3, 5)))
-        val straight = Food(Cell(6, 5), Fruit.APPLE)
-        val above = Food(Cell(5, 4), Fruit.PEAR)
-        assertEquals(straight, engine.upcomingFood(start.copy(food = straight)))
-        assertNull(engine.upcomingFood(start.copy(food = above)))
-        val turningUp = start.copy(food = above, turns = listOf(Direction.UP, Direction.LEFT))
-        val turningDown = turningUp.copy(turns = listOf(Direction.DOWN, Direction.RIGHT))
-        assertEquals(above, engine.upcomingFood(turningUp))
-        assertNull(engine.upcomingFood(turningDown))
-        assertNull(engine.upcomingFood(start.copy(food = straight, gameOver = true)))
-        val occupied = Food(start.body.last(), Fruit.PEAR)
-        val loop = start.copy(body = listOf(Cell(3, 4), Cell(4, 4), Cell(4, 5), start.body.last()),
-            direction = Direction.LEFT, turns = listOf(Direction.DOWN), food = occupied)
-        assertNull(engine.upcomingFood(loop))
-    }
     private val engine = GameEngine(Random(4))
+
+    @Test fun fruitApproachStartsTwoCellsAheadInEachDirection() {
+        val head = Cell(5, 5)
+        for (facing in Direction.entries) {
+            val rear = Direction.entries.single { it.opposes(facing) }
+            val between = head.move(facing)
+            val state = GameState(listOf(head, head.move(rear), head.move(rear).move(rear)), facing)
+            val food = Food(between.move(facing), Fruit.APPLE)
+            assertEquals(facing.name, food, engine.approachingFood(state.copy(food = food)))
+            assertNull(engine.approachingFood(state.copy(food = food.copy(cell = between))))
+            assertNull(engine.approachingFood(state.copy(food = food, gameOver = true)))
+        }
+    }
+
+    @Test fun blockedIntermediateCellPreventsApproachEvenWhenTheTailWillLeave() {
+        val state = GameState(listOf(Cell(5, 5), Cell(4, 5), Cell(4, 6), Cell(5, 6), Cell(6, 6), Cell(6, 5)),
+            food = Food(Cell(7, 5), Fruit.PEAR))
+        assertTrue(engine.canEnter(state, Cell(6, 5)))
+        assertNull(engine.approachingFood(state))
+        assertNull(engine.approachingFood(state.copy(body = state.body + Cell(6, 4))))
+    }
+
+    @Test fun fruitApproachFollowsACommittedTurnAndCancelsForAQueuedTurnAway() {
+        val start = GameState(listOf(Cell(5, 5), Cell(4, 5), Cell(3, 5)))
+        val aside = Food(Cell(5, 3), Fruit.PEAR)
+        val diagonal = Food(Cell(6, 4), Fruit.PEAR)
+        val behind = Food(Cell(3, 5), Fruit.PEAR)
+        assertNull(engine.approachingFood(start.copy(food = aside)))
+        assertNull(engine.approachingFood(start.copy(food = diagonal)))
+        assertNull(engine.approachingFood(start.copy(food = behind)))
+        assertNull(engine.turn(start.copy(food = behind), Direction.LEFT))
+
+        val distant = Food(Cell(5, 2), Fruit.PEAR)
+        val turningUp = requireNotNull(engine.turn(start.copy(food = distant), Direction.UP))
+        assertNull(engine.approachingFood(turningUp))
+        val turned = engine.step(turningUp)
+        assertEquals(distant, engine.approachingFood(turned))
+        assertNull(engine.approachingFood(requireNotNull(engine.turn(turned, Direction.LEFT))))
+        assertNull(engine.approachingFood(engine.step(turned)))
+        assertNull(engine.approachingFood(turned.copy(food = null)))
+    }
 
     @Test fun rapidTurnsCommitInOrderEvenWhenEndingOppositeTheOriginalDirection() {
         val starting = engine.newGame(1).copy(food = Food(Cell(0, 0), Fruit.APPLE))
