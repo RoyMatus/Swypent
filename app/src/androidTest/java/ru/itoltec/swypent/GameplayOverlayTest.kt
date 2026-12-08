@@ -94,8 +94,8 @@ class GameplayOverlayTest {
         compose.runOnIdle { assertEquals(Cell(6, 0), model.game?.body?.first()) }
     }
 
-    @Test @SdkSuppress(minSdkVersion = 26)
-    fun lightAndDarkScoreDigitsDrawOverFruitAndSnakeOnCompactBoard() {
+    @SdkSuppress(minSdkVersion = 26)
+    @Test fun lightAndDarkScoreDigitsDrawOverFruitAndSnakeOnCompactBoard() {
         val model = createModel()
         var palette by mutableStateOf(GamePalettes.find("classic"))
         var state by mutableStateOf(start)
