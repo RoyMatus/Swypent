@@ -6,11 +6,14 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -21,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -32,17 +36,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun GameGridBackground(geometry: GameplayGeometry? = null) {
+internal fun playfieldInsets(): WindowInsets = WindowInsets.statusBars.union(WindowInsets.displayCutout)
+    .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+
+internal fun Size.boardCellSize(): Size = Size(width / BoardGeometry.WIDTH, height / BoardGeometry.HEIGHT)
+
+@Composable
+internal fun GameGridBackground(modifier: Modifier = Modifier) {
     val palette = LocalGamePalette.current
-    Canvas(Modifier.fillMaxSize().testTag("gridBackground")) {
+    Canvas(modifier.fillMaxSize().testTag("gridBackground")) {
+        val cell = size.boardCellSize()
         for (column in 0..BoardGeometry.WIDTH) {
-            val x = column * size.width / BoardGeometry.WIDTH
+            val x = column * cell.width
             drawLine(palette.grid, Offset(x, 0f), Offset(x, size.height))
         }
-        val stepY = geometry?.cellHeight ?: size.height / BoardGeometry.HEIGHT
-        val top = geometry?.safeTop ?: 0f
         for (row in 0..BoardGeometry.HEIGHT) {
-            val y = top + row * stepY
+            val y = row * cell.height
             drawLine(palette.grid, Offset(0f, y), Offset(size.width, y))
         }
     }
@@ -52,7 +61,7 @@ internal fun GameGridBackground(geometry: GameplayGeometry? = null) {
 internal fun GameContent(model: GameViewModel, state: GameState) {
     val palette = LocalGamePalette.current
     val playing = model.screen == GameScreen.PLAYING
-    val density = LocalDensity.current.density
+    val density = LocalDensity.current
     val impact = model.collisionImpact
     val faceClock = rememberSnakeFaceTime(model, playing && impact == null)
     val visualFrame = rememberMovementFrame(model, playing)
@@ -66,38 +75,37 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
     Box(Modifier.fillMaxSize().background(palette.glass)) {
         if (model.background.enabled) BackgroundImageLayer(model.background.image, model.background.crop)
         else ThemedFieldBackground(palette)
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 2.dp)) {
-            GameHud(state, Modifier.padding(vertical = 5.dp))
-            BoxWithConstraints(Modifier.weight(1f).fillMaxSize().testTag("gameArea")
-                .gamePointerInput(model, playing, density)
-                .semantics {
-                    val head = state.body.first()
-                    val food = state.food
-                    contentDescription = "Игровое поле. Голова: ${head.x + 1}, ${head.y + 1}." +
-                        if (food == null) "" else " ${food.fruit.title}: ${food.cell.x + 1}, ${food.cell.y + 1}."
-                    if (playing) customActions = listOf(
-                        CustomAccessibilityAction("Вверх") { model.input.turn(Direction.UP) },
-                        CustomAccessibilityAction("Вниз") { model.input.turn(Direction.DOWN) },
-                        CustomAccessibilityAction("Влево") { model.input.turn(Direction.LEFT) },
-                        CustomAccessibilityAction("Вправо") { model.input.turn(Direction.RIGHT) },
-                        CustomAccessibilityAction("Шаг") { model.input.tap(); true },
-                        CustomAccessibilityAction("Пауза") { model.pause(); true }
-                    )
-                }) {
-                GameGridBackground()
-                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
-                    faceTime = { faceClock.value },
-                    biteCue = { model.snakeBiteCue },
-                    lightingTime = { model.snakeFaceTimeMs ?: -1L },
-                    sampleMovement = {
-                        // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
-                        visualFrame.longValue
-                        model.sampledMovement
-                    }, armorSeed = model.armorTextureSeed)
-                val cellWidth = maxWidth / BoardGeometry.WIDTH
-                val cellHeight = maxHeight / BoardGeometry.HEIGHT
-                state.food?.let { food -> BoardFruitArt(food, cellWidth, cellHeight) }
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(playfieldInsets()).testTag("gameArea")
+            .gamePointerInput(model, playing, density.density)
+            .semantics {
+                val head = state.body.first()
+                val food = state.food
+                contentDescription = "Игровое поле. Голова: ${head.x + 1}, ${head.y + 1}." +
+                    if (food == null) "" else " ${food.fruit.title}: ${food.cell.x + 1}, ${food.cell.y + 1}."
+                if (playing) customActions = listOf(
+                    CustomAccessibilityAction("Вверх") { model.input.turn(Direction.UP) },
+                    CustomAccessibilityAction("Вниз") { model.input.turn(Direction.DOWN) },
+                    CustomAccessibilityAction("Влево") { model.input.turn(Direction.LEFT) },
+                    CustomAccessibilityAction("Вправо") { model.input.turn(Direction.RIGHT) },
+                    CustomAccessibilityAction("Шаг") { model.input.tap(); true },
+                    CustomAccessibilityAction("Пауза") { model.pause(); true }
+                )
+            }) {
+            GameGridBackground()
+            SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
+                faceTime = { faceClock.value },
+                biteCue = { model.snakeBiteCue },
+                lightingTime = { model.snakeFaceTimeMs ?: -1L },
+                sampleMovement = {
+                    // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
+                    visualFrame.longValue
+                    model.sampledMovement
+                }, armorSeed = model.armorTextureSeed)
+            state.food?.let { food ->
+                val cell = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()).boardCellSize()
+                with(density) { BoardFruitArt(food, cell.width.toDp(), cell.height.toDp()) }
             }
+            GameHud(state, Modifier.padding(top = 5.dp))
         }
     }
 }

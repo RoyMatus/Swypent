@@ -10,17 +10,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
@@ -44,11 +40,6 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
 private const val BACKGROUND_VEIL_ALPHA = .72f
-
-internal data class GameplayGeometry(val safeTop: Float, val cellHeight: Float)
-
-internal fun gameplayGeometry(height: Float, safeTop: Float): GameplayGeometry =
-    GameplayGeometry(safeTop, (height - safeTop).coerceAtLeast(0f) / BoardGeometry.HEIGHT)
 
 @Composable
 internal fun BackgroundPicker(background: CustomBackground) {
@@ -96,14 +87,14 @@ internal fun BackgroundImageLayer(image: BackgroundImage?, crop: BackgroundCrop)
 internal fun BackgroundCropPreview(background: CustomBackground) {
     val palette = LocalGamePalette.current
     val density = LocalDensity.current
-    val safeTop = WindowInsets.statusBars.union(WindowInsets.displayCutout).getTop(density).toFloat()
+    val gridInsets = playfieldInsets()
     BoxWithConstraints(Modifier.fillMaxSize().background(palette.background)
-        .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+        .windowInsetsPadding(gridInsets.only(WindowInsetsSides.Horizontal))
         .testTag("backgroundCropPreview")) {
         val width = with(density) { maxWidth.toPx() }
         val height = with(density) { maxHeight.toPx() }
         BackgroundImageLayer(background.draft, background.draftCrop)
-        GameGridBackground(gameplayGeometry(height, safeTop))
+        GameGridBackground(Modifier.windowInsetsPadding(gridInsets.only(WindowInsetsSides.Top)))
         Box(Modifier.fillMaxSize().testTag("backgroundCropGestures")
             .pointerInput(background, width, height) {
                 detectTransformGestures { focus, pan, zoom, _ ->
