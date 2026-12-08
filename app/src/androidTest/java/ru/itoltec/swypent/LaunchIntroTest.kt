@@ -115,7 +115,10 @@ class LaunchIntroTest {
         val primary = compose.onNodeWithTag("newGame").fetchSemanticsNode().boundsInRoot
         assertEquals(primary.left, assembledBounds.left, 1f)
         assertEquals(primary.right, assembledBounds.right, 1f)
-        assertEquals(primary.width * 204f / 1258f, assembledBounds.height, 1f)
+        val resources = ApplicationProvider.getApplicationContext<Application>().resources
+        val dimensions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeResource(resources, R.drawable.menu_wordmark_github_light, dimensions)
+        assertEquals(primary.width * dimensions.outHeight / dimensions.outWidth, assembledBounds.height, 1f)
         var changed = 0
         var pixels = 0
         for (y in 0 until menu.height) {

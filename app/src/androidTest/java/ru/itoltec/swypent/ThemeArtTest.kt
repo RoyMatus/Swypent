@@ -2,6 +2,7 @@ package ru.itoltec.swypent
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color as AndroidColor
 import android.graphics.Rect
 import android.util.Log
@@ -93,12 +94,12 @@ class ThemeArtTest {
         for (palette in GamePalettes.all) {
             val id = palette.id
             compose.runOnIdle { current = fresh; fresh.options.setPalette(id) }
-            assertTitleSpansActions("$id fresh menu")
+            assertTitleSpansActions("$id fresh menu", themeId = id)
             val menu = capture(evidence, "menu-$id")
             assertTrue("$id menu pixels duplicate a preceding theme", menuSamples.add(menu.sampleSignature()))
 
             compose.runOnIdle { current = board; board.options.setPalette(id); board.pause() }
-            assertTitleSpansActions("$id resumable menu", resumable = true)
+            assertTitleSpansActions("$id resumable menu", themeId = id, resumable = true)
             compose.onNodeWithTag("resumeGame").performClick()
             compose.onNodeWithTag("snakeBoard").assertIsDisplayed()
             compose.onNodeWithTag("food").assertIsDisplayed()
@@ -351,13 +352,15 @@ class ThemeArtTest {
 
     private fun model(state: GameState?) = GameViewModel(app, state, { 1000L }, false)
 
-    private fun assertTitleSpansActions(label: String, resumable: Boolean = false) {
+    private fun assertTitleSpansActions(label: String, themeId: String = "classic", resumable: Boolean = false) {
         val logo = compose.onNodeWithTag("gameLogo").fetchSemanticsNode().boundsInRoot
         val newGame = compose.onNodeWithTag("newGame").fetchSemanticsNode().boundsInRoot
         val last = if (resumable) compose.onNodeWithTag("resumeGame").fetchSemanticsNode().boundsInRoot else newGame
         assertNear("$label wordmark left edge", newGame.left, logo.left)
         assertNear("$label wordmark right edge", last.right, logo.right)
-        assertNear("$label wordmark proportions", logo.width * 204 / 1258, logo.height)
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeResource(app.resources, menuArtworkResources(themeId).wordmark, options)
+        assertNear("$label wordmark proportions", logo.width * options.outHeight / options.outWidth, logo.height)
         assertTrue("$label wordmark overlaps the action row", logo.bottom < newGame.top)
     }
 
