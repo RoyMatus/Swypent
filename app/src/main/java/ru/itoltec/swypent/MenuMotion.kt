@@ -12,7 +12,7 @@ internal data class MenuMotionTrack(val name: String, val kind: String, val colo
 /** Continuous authored geometry with discrete atlas poses and ordered timed overrides. */
 internal fun sampleMenuMotion(track: MenuMotionTrack, time: Double): MenuMotionFrame {
     val u = positiveMenuModulo(time + track.phase, track.period) / track.period
-    val next = track.frames.indexOfFirst { it.u > u }.coerceAtLeast(1)
+    val next = track.frames.nextKeyframe(u)
     val a = track.frames[next - 1]
     val b = track.frames[next]
     val fraction = ((u - a.u) / (b.u - a.u)).toFloat()
@@ -26,6 +26,17 @@ internal fun sampleMenuMotion(track: MenuMotionTrack, time: Double): MenuMotionF
     }
     return MenuMotionFrame(u, lerp(a.x, b.x), lerp(a.y, b.y), lerp(a.scaleX, b.scaleX),
         lerp(a.scaleY, b.scaleY), lerp(a.rotation, b.rotation), lerp(a.alpha, b.alpha).coerceIn(0f, 1f), index)
+}
+
+/** First keyframe strictly after the sampled phase in the authored, ordered timeline. */
+private fun List<MenuMotionFrame>.nextKeyframe(phase: Double): Int {
+    var low = 1
+    var high = lastIndex
+    while (low < high) {
+        val middle = (low + high) / 2
+        if (this[middle].u <= phase) low = middle + 1 else high = middle
+    }
+    return low
 }
 
 private fun positiveMenuModulo(value: Double, period: Double): Double = ((value % period) + period) % period

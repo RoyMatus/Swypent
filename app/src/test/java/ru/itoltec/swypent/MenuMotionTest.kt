@@ -28,6 +28,14 @@ class MenuMotionTest {
         assertEquals(sampleMenuMotion(track(), 0.0), sampleMenuMotion(track(), 10.0))
     }
 
+    @Test fun discretePoseSwitchesAtTheExactAuthoredKeyframe() {
+        val motion = track()
+        assertEquals(1, sampleMenuMotion(motion, 4.999).index)
+        assertEquals(2, sampleMenuMotion(motion, 5.0).index)
+        assertEquals(2, sampleMenuMotion(motion, 9.999).index)
+        assertEquals(1, sampleMenuMotion(motion, 10.0).index)
+    }
+
     @Test fun atlasCycleAndOrderedEventsOverrideOnlyThePoseIndex() {
         val motion = track(framePeriod = .36, events = listOf(
             MenuFrameEvent(23.0, 3.0, .35, 2), MenuFrameEvent(29.0, 14.0, .55, 3)))

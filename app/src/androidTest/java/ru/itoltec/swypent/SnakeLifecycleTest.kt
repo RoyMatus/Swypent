@@ -290,6 +290,30 @@ class SnakeLifecycleTest {
         assertEquals(Cell(5, 5), restored.game!!.body.first())
     }
 
+    @Test fun inactiveLifecycleCallbacksDoNotTraverseTheFrozenBoardAgain() = onMain {
+        var cellReads = 0
+        val body = object : AbstractList<Cell>() {
+            override val size get() = lane.body.size
+            override fun get(index: Int): Cell {
+                cellReads++
+                return lane.body[index]
+            }
+        }
+        val model = model(lane.copy(body = body))
+        time = 123
+        model.onWindowFocusChanged(false)
+        val saved = checkNotNull(SessionStore(GameStorage.sessionPreferences(app)).read())
+        assertEquals(lane, saved.state)
+        assertEquals(time, saved.playedMillis)
+        assertEquals(lane.stepMillis - time, saved.remainingMillis)
+
+        cellReads = 0
+        model.onBackground()
+        model.onBackground()
+        model.navigation.menu()
+        assertEquals(0, cellReads)
+    }
+
     @Test fun thresholdStepKeepsQueuedTurnAndContinueUsesNewDeadline() {
         val before = lane.copy(score = 1600, eaten = 4, food = Food(Cell(3, 4), Fruit.CHERRY),
             turns = listOf(Direction.UP, Direction.LEFT))
