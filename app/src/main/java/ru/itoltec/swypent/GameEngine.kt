@@ -73,11 +73,13 @@ class GameEngine(private val random: Random = Random.Default) {
         }
     }
 
-    /** Predict a pickup without consuming the turn queue or drawing a new fruit. */
-    internal fun upcomingFood(state: GameState): Food? {
-        if (state.gameOver) return null
-        val head = state.body.first().move(nextDirection(state))
-        return state.food?.takeIf { it.cell == head && canEnter(state, head) }
+    /** The head must already face the fruit across one empty cell. */
+    internal fun approachingFood(state: GameState): Food? {
+        if (state.gameOver || nextDirection(state) != state.direction) return null
+        val between = state.body.first().move(state.direction)
+        return state.food?.takeIf {
+            it.cell == between.move(state.direction) && between !in state.body && canEnter(state, it.cell)
+        }
     }
 
     private fun nextDirection(state: GameState): Direction = state.turns.firstOrNull() ?: state.direction

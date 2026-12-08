@@ -230,14 +230,15 @@ internal class SnakeBoardArtwork(
             val forward = 1.0 / kotlin.math.hypot(s / cellSize.width, c / cellSize.height)
             val cross = 1.0 / kotlin.math.hypot(c / cellSize.width, s / cellSize.height)
             val crossCellLocal = cross.toFloat() / scale
+            val forwardCellLocal = forward.toFloat() / scale
             if (bite == null) {
-                tongueArt.draw(canvas, paint, flickFrame, crossCellLocal, forward.toFloat() / scale)
+                tongueArt.draw(canvas, paint, flickFrame, crossCellLocal, forwardCellLocal)
             } else {
                 val headCenter = Offset((motion?.centerX(0) ?: (cell.x + CELL_CENTER)) * cellSize.width,
                     (motion?.centerY(0) ?: (cell.y + CELL_CENTER)) * cellSize.height)
                 val fruitPoint = fruitBitePoint(bite.food, cellSize)
                 val aim = biteAim(fruitPoint, headCenter, faceAngle, scale, art.headBounds)
-                tongueArt.drawBite(canvas, paint, aim, bite.progress, crossCellLocal)
+                tongueArt.drawBite(canvas, paint, aim, bite.progress, crossCellLocal, forwardCellLocal)
             }
         }
         canvas.drawBitmap(head, null, headDestination, paint)

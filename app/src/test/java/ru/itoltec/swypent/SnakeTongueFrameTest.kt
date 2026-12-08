@@ -6,19 +6,30 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SnakeTongueFrameTest {
-    @Test fun preBiteWindowFollowsTheRetimedStepAndEndsAtPickup() {
-        val base = 480L
+    @Test fun approachProgressStartsAtIntervalBeginningAndSurvivesRetiming() {
+        val base = 235L
         val timeline = GameTimeline(base, 0)
-        assertEquals(null, timeline.biteProgress(389L))
-        assertEquals(0f, timeline.biteProgress(390L))
-        assertEquals(0.5f, timeline.biteProgress(435L))
-        timeline.setTempo(MovementTempo.HELD, 435L, base)
+        assertEquals(0f, timeline.approachProgress(0L))
+        assertEquals(32f / base, timeline.approachProgress(32L), .001f)
+
+        timeline.setTempo(MovementTempo.CONTINUED, 32L, base)
+        assertEquals(32f / base, timeline.approachProgress(32L), .02f)
         val boostedDeadline = timeline.deadline
-        assertEquals(true, boostedDeadline < 480L)
-        assertEquals(true, checkNotNull(timeline.biteProgress(435L)) > 0.5f)
-        assertEquals(null, timeline.biteProgress(boostedDeadline))
         timeline.nextStep(boostedDeadline, base)
-        assertEquals(null, timeline.biteProgress(boostedDeadline))
+        assertEquals(58L, timeline.deadline - boostedDeadline)
+        assertEquals(0f, timeline.approachProgress(boostedDeadline))
+        assertEquals(16f / 58f, timeline.approachProgress(boostedDeadline + 16L), .001f)
+        assertEquals(1f, timeline.approachProgress(timeline.deadline))
+    }
+
+    @Test fun approachUsesTheExistingForkLengthForDistantFruit() {
+        val tipDepth = 90f
+        val localPitch = 192f
+        assertEquals(0f, approachTongueScale(2 * localPitch, tipDepth, localPitch, progress = 0f))
+        val firstBoostedFrame = approachTongueScale(2 * localPitch, tipDepth, localPitch, progress = 16f / 58f)
+        assertEquals(16f / 58f / .78f, firstBoostedFrame, .001f)
+        assertEquals(1f, approachTongueScale(2 * localPitch, tipDepth, localPitch, progress = 1f))
+        assertEquals(.5f, approachTongueScale(45f, tipDepth, localPitch, progress = 1f))
     }
 
     @Test fun fruitTargetUsesTheRenderedHeadTransformAndRectangularCellPitch() {

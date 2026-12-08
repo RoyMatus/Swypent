@@ -347,14 +347,12 @@ class GameViewModel internal constructor(
             playedMillis + (clock() - lastAccountedAt).coerceAtLeast(0L)
         } else null
 
-    internal val nextBiteFood: Food?
-        get() = game?.takeIf { simulation.playing }?.let(engine::upcomingFood)
+    internal val approachingFood: Food?
+        get() = game?.takeIf { simulation.playing }?.let(engine::approachingFood)
 
     internal val snakeBiteCue: SnakeBiteCue?
-        get() {
-            val progress = timeline.biteProgress(clock()) ?: return null
-            return nextBiteFood?.takeIf { animationsEnabled() }?.let { SnakeBiteCue(it, progress) }
-        }
+        get() = approachingFood?.takeIf { animationsEnabled() }
+            ?.let { SnakeBiteCue(it, timeline.approachProgress(clock())) }
 
     internal inner class Simulation {
         val playing: Boolean get() = screen == GameScreen.PLAYING && activeForeground
