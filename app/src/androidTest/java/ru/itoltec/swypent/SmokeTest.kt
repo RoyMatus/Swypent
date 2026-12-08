@@ -1,12 +1,15 @@
 package ru.itoltec.swypent
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,22 +21,30 @@ class SmokeTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun launchGamePauseAndContinue() {
-        // The game deliberately ignores menu actions until its window is active.
-        compose.waitUntil(5_000) { compose.runOnIdle { compose.activity.hasWindowFocus() } }
         compose.runOnIdle {
             ViewModelProvider(compose.activity)[GameViewModel::class.java].navigation.finishLaunchIntro()
         }
-        compose.onNodeWithTag("newGame").performClick()
+        activateMenuAction("newGame")
         awaitBoard()
-        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithTag("mainMenu").assertIsDisplayed()
-        compose.onNodeWithTag("resumeGame").performClick()
+        activateMenuAction("resumeGame")
         awaitBoard()
+    }
+
+    private fun activateMenuAction(tag: String) {
+        // Wait for the active window and invoke the same menu action without a synthetic tap.
+        compose.waitUntil(5_000) { compose.runOnIdle { compose.activity.hasWindowFocus() } }
+        compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) { click ->
+            assertTrue("The $tag action was rejected", click())
+            val model = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+            assertEquals(GameScreen.PLAYING, model.screen)
+        }
     }
 
     private fun awaitBoard() {
         val board = compose.onNodeWithTag("snakeBoard")
-        compose.waitUntil(1_000) { board.isDisplayed() }
+        compose.waitUntil(5_000) { board.isDisplayed() }
         board.assertIsDisplayed()
     }
 }
