@@ -180,7 +180,12 @@ internal class SnakeBoardArtwork(
         return gainPaint
     }
 
-    private fun drawBentArmor(canvas: NativeCanvas, cellSize: Size) {
+    private fun drawBentArmor(canvas: NativeCanvas, cellSize: Size, index: Int, slot: Int, batch: Boolean) {
+        lighting?.prepareBent(armorMesh, index, slot)
+        if (batch && lighting != null) {
+            lighting.appendBent(armorSource, armorMesh, cellSize)
+            return
+        }
         val saved = canvas.save()
         canvas.scale(cellSize.width, cellSize.height)
         if (lighting == null) drawOriginalBentArmor(canvas)
