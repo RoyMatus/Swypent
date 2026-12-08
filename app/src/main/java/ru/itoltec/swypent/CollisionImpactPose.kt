@@ -36,15 +36,12 @@ internal class CollisionImpactPose private constructor(
         headCell.y + .5f + heading.dy * contactForward,
     )
 
-    /** Actual v2 nose reach after uniform visible-ink fitting in a rectangular grid. */
+    /** V2 nose reach using the renderer's fixed head scale on a rectangular grid. */
     fun noseReach(themeId: String, cellWidth: Float, cellHeight: Float): Float {
         require(cellWidth > 0f && cellHeight > 0f)
-        val (inkWidth, inkHeight) = headInkSizes[themeId] ?: headInkSizes.getValue("classic")
-        val vertical = heading.dx == 0
-        val forwardPitch = if (vertical) cellHeight else cellWidth
-        val acrossPitch = if (vertical) cellWidth else cellHeight
-        val scale = minOf(1.5f * forwardPitch / inkHeight, 1.5f * acrossPitch / inkWidth)
-        return inkHeight * scale / (2f * forwardPitch)
+        val head = snakeArtworkFor(themeId).headBounds
+        val forwardPitch = if (heading.dx == 0) cellHeight else cellWidth
+        return (head.bottom - head.top) * head.scaleFor(cellWidth, cellHeight) / (2f * forwardPitch)
     }
 
     /** Center offset relative to the committed head. The failed move is never added. */
@@ -99,15 +96,6 @@ internal class CollisionImpactPose private constructor(
             val near = armorNearEdge(before.body, index, heading)
             return CollisionImpactPose(CollisionImpactKind.SELF, heading, index, head, 1f + near + .025f)
         }
-
-        // Tight alpha >= 8 bounds from the #5 canonical UP heads, in source pixels (width, height).
-        private val headInkSizes = mapOf(
-            "classic" to (217 to 256), "monokai" to (232 to 256), "gruvbox" to (226 to 256),
-            "vscode" to (217 to 256), "dracula" to (256 to 253), "nord" to (232 to 256),
-            "solarized_light" to (245 to 256), "solarized_dark" to (237 to 256),
-            "github_light" to (225 to 256), "tokyo_night" to (245 to 256),
-            "catppuccin" to (233 to 255), "synthwave_84" to (252 to 256),
-        )
 
         // Tight alpha >= 128 bounds shared by all 84 #5 theme/column combinations per row.
         // Order is left, top, right-exclusive, bottom-exclusive on a 192 px tile.
