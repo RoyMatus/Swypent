@@ -18,8 +18,9 @@ internal fun AppScreen(model: GameViewModel, updates: AppUpdates?, onExit: () ->
     else if (model.screen == GameScreen.LEGAL) LegalScreen()
     else if (model.screen == GameScreen.HELP) HelpScreen(model)
     else if (model.screen == GameScreen.SETTINGS) SettingsScreen(model)
-    else if (model.screen == GameScreen.RECORD) RecordScreen(model)
-    else if (model.screen in listOf(GameScreen.GAME_OVER, GameScreen.RESULTS)) ResultsScreen(model)
+    else if (model.screen == GameScreen.RECORD) NewRecordScreen(model, model.previousRecordScore)
+    else if (model.screen == GameScreen.RESULTS) AllRecordsScreen(model)
+    else if (model.screen == GameScreen.GAME_OVER) ResultsScreen(model)
     else model.game?.let { GameContent(model, it) }
 }
 

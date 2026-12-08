@@ -82,6 +82,7 @@ class GameViewModel internal constructor(
     val launchIntroPending by derivedStateOf { launchIntroMillis < LaunchIntroMotion.DURATION }
     val launchLogoAssembled by derivedStateOf { launchIntroMillis >= 2650L }
     private var recordAtStart = restored?.recordAtStart ?: statistics.bestFor(initialState)
+    internal val previousRecordScore: Long get() = recordAtStart
     private var playedMillis = restored?.playedMillis ?: 0L
     private val feedback = feedback ?: if (autoTick) AndroidGameFeedback(application) else SilentFeedback
     var soundEnabled by mutableStateOf(preferences.getBoolean("sound", true))

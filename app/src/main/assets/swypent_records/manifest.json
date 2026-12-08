@@ -1,0 +1,911 @@
+{
+  "version": 1,
+  "classicId": "classic",
+  "screenOrder": [
+    "newRecord",
+    "allRecords"
+  ],
+  "coordinateSystem": "Top/bottom/sideInset are normalized hints inside uncropped artwork; allow scrolling/reflow for large text and keyboard.",
+  "themes": {
+    "classic": {
+      "name": "Classic",
+      "art": {
+        "newRecord": "record_classic_new_record.webp",
+        "allRecords": "record_classic_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_classic_title.xml",
+        "score": "record_classic_score.xml",
+        "field": "record_classic_field.xml",
+        "primary": "record_classic_primary.xml",
+        "secondary": "record_classic_secondary.xml",
+        "row": "record_classic_row.xml",
+        "rowBest": "record_classic_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#102333",
+          "ink": "#F0FBFF",
+          "stroke": "#16DDF8",
+          "minContrast": 15.22
+        },
+        "score": {
+          "fill": "#102333",
+          "ink": "#F0FBFF",
+          "stroke": "#16DDF8",
+          "minContrast": 15.22
+        },
+        "field": {
+          "fill": "#102333",
+          "ink": "#F0FBFF",
+          "stroke": "#16DDF8",
+          "minContrast": 15.22
+        },
+        "primary": {
+          "fill": "#B8F938",
+          "ink": "#061221",
+          "stroke": "#B8F938",
+          "minContrast": 14.91
+        },
+        "secondary": {
+          "fill": "#102333",
+          "ink": "#F0FBFF",
+          "stroke": "#16DDF8",
+          "minContrast": 15.22
+        },
+        "row": {
+          "fill": "#102333",
+          "ink": "#F0FBFF",
+          "stroke": "#16DDF8",
+          "minContrast": 15.22
+        },
+        "rowBest": {
+          "fill": "#324E34",
+          "ink": "#F0FBFF",
+          "stroke": "#B8F938",
+          "minContrast": 8.77
+        }
+      },
+      "outerBackground": "#101927",
+      "visibleInk": "#F0FBFF",
+      "font": {
+        "heading": "record_mono_bold",
+        "score": "record_mono_bold",
+        "button": "record_mono_bold",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.31,
+        "artBottom": 0.86,
+        "sideInset": 0.097,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-01-Classic.png"
+    },
+    "monokai": {
+      "name": "Monokai",
+      "art": {
+        "newRecord": "record_monokai_new_record.webp",
+        "allRecords": "record_monokai_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_monokai_title.xml",
+        "score": "record_monokai_score.xml",
+        "field": "record_monokai_field.xml",
+        "primary": "record_monokai_primary.xml",
+        "secondary": "record_monokai_secondary.xml",
+        "row": "record_monokai_row.xml",
+        "rowBest": "record_monokai_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#F1E8CE",
+          "ink": "#151813",
+          "stroke": "#667A20",
+          "minContrast": 14.65
+        },
+        "score": {
+          "fill": "#F1E8CE",
+          "ink": "#151813",
+          "stroke": "#667A20",
+          "minContrast": 14.65
+        },
+        "field": {
+          "fill": "#F1E8CE",
+          "ink": "#151813",
+          "stroke": "#667A20",
+          "minContrast": 14.65
+        },
+        "primary": {
+          "fill": "#C9F538",
+          "ink": "#171B11",
+          "stroke": "#C9F538",
+          "minContrast": 13.82
+        },
+        "secondary": {
+          "fill": "#F1E8CE",
+          "ink": "#151813",
+          "stroke": "#667A20",
+          "minContrast": 14.65
+        },
+        "row": {
+          "fill": "#F1E8CE",
+          "ink": "#151813",
+          "stroke": "#667A20",
+          "minContrast": 14.65
+        },
+        "rowBest": {
+          "fill": "#E1ED92",
+          "ink": "#151813",
+          "stroke": "#C9F538",
+          "minContrast": 14.28
+        }
+      },
+      "outerBackground": "#24261A",
+      "visibleInk": "#FFFFFF",
+      "font": {
+        "heading": "record_sans_heavy_italic",
+        "score": "record_sans_heavy_italic",
+        "button": "record_sans_heavy_italic",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.29,
+        "artBottom": 0.87,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-02-Monokai.png"
+    },
+    "gruvbox": {
+      "name": "Gruvbox Dark",
+      "art": {
+        "newRecord": "record_gruvbox_new_record.webp",
+        "allRecords": "record_gruvbox_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_gruvbox_title.xml",
+        "score": "record_gruvbox_score.xml",
+        "field": "record_gruvbox_field.xml",
+        "primary": "record_gruvbox_primary.xml",
+        "secondary": "record_gruvbox_secondary.xml",
+        "row": "record_gruvbox_row.xml",
+        "rowBest": "record_gruvbox_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#332018",
+          "ink": "#FFE9C7",
+          "stroke": "#AA6B32",
+          "minContrast": 13.03
+        },
+        "score": {
+          "fill": "#332018",
+          "ink": "#FFE9C7",
+          "stroke": "#AA6B32",
+          "minContrast": 13.03
+        },
+        "field": {
+          "fill": "#332018",
+          "ink": "#FFE9C7",
+          "stroke": "#AA6B32",
+          "minContrast": 13.03
+        },
+        "primary": {
+          "fill": "#FAB844",
+          "ink": "#2B1807",
+          "stroke": "#FAB844",
+          "minContrast": 9.71
+        },
+        "secondary": {
+          "fill": "#332018",
+          "ink": "#FFE9C7",
+          "stroke": "#AA6B32",
+          "minContrast": 13.03
+        },
+        "row": {
+          "fill": "#332018",
+          "ink": "#FFE9C7",
+          "stroke": "#AA6B32",
+          "minContrast": 13.03
+        },
+        "rowBest": {
+          "fill": "#5B3E21",
+          "ink": "#FFE9C7",
+          "stroke": "#FAB844",
+          "minContrast": 8.23
+        }
+      },
+      "outerBackground": "#2C1C16",
+      "visibleInk": "#FFE9C7",
+      "font": {
+        "heading": "record_serif_display",
+        "score": "record_serif_display",
+        "button": "record_serif_display",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.28,
+        "artBottom": 0.84,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-03-Gruvbox-Dark.png"
+    },
+    "vscode": {
+      "name": "VS Code Dark+",
+      "art": {
+        "newRecord": "record_vscode_new_record.webp",
+        "allRecords": "record_vscode_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_vscode_title.xml",
+        "score": "record_vscode_score.xml",
+        "field": "record_vscode_field.xml",
+        "primary": "record_vscode_primary.xml",
+        "secondary": "record_vscode_secondary.xml",
+        "row": "record_vscode_row.xml",
+        "rowBest": "record_vscode_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#102530",
+          "ink": "#E5FFF8",
+          "stroke": "#31888A",
+          "minContrast": 15.04
+        },
+        "score": {
+          "fill": "#102530",
+          "ink": "#E5FFF8",
+          "stroke": "#31888A",
+          "minContrast": 15.04
+        },
+        "field": {
+          "fill": "#102530",
+          "ink": "#E5FFF8",
+          "stroke": "#31888A",
+          "minContrast": 15.04
+        },
+        "primary": {
+          "fill": "#64F5BC",
+          "ink": "#061B14",
+          "stroke": "#64F5BC",
+          "minContrast": 13.05
+        },
+        "secondary": {
+          "fill": "#102530",
+          "ink": "#E5FFF8",
+          "stroke": "#31888A",
+          "minContrast": 15.04
+        },
+        "row": {
+          "fill": "#102530",
+          "ink": "#E5FFF8",
+          "stroke": "#31888A",
+          "minContrast": 15.04
+        },
+        "rowBest": {
+          "fill": "#214F4C",
+          "ink": "#E5FFF8",
+          "stroke": "#64F5BC",
+          "minContrast": 8.74
+        }
+      },
+      "outerBackground": "#101B20",
+      "visibleInk": "#E5FFF8",
+      "font": {
+        "heading": "record_mono_bold",
+        "score": "record_mono_bold",
+        "button": "record_mono_bold",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.29,
+        "artBottom": 0.83,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-04-VS-Code-Dark-Plus.png"
+    },
+    "dracula": {
+      "name": "Dracula",
+      "art": {
+        "newRecord": "record_dracula_new_record.webp",
+        "allRecords": "record_dracula_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_dracula_title.xml",
+        "score": "record_dracula_score.xml",
+        "field": "record_dracula_field.xml",
+        "primary": "record_dracula_primary.xml",
+        "secondary": "record_dracula_secondary.xml",
+        "row": "record_dracula_row.xml",
+        "rowBest": "record_dracula_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#291935",
+          "ink": "#F4E0FF",
+          "stroke": "#9B59CC",
+          "minContrast": 13.2
+        },
+        "score": {
+          "fill": "#291935",
+          "ink": "#F4E0FF",
+          "stroke": "#9B59CC",
+          "minContrast": 13.2
+        },
+        "field": {
+          "fill": "#291935",
+          "ink": "#F4E0FF",
+          "stroke": "#9B59CC",
+          "minContrast": 13.2
+        },
+        "primary": {
+          "fill": "#C77EF9",
+          "ink": "#230A31",
+          "stroke": "#C77EF9",
+          "minContrast": 6.71
+        },
+        "secondary": {
+          "fill": "#291935",
+          "ink": "#F4E0FF",
+          "stroke": "#9B59CC",
+          "minContrast": 13.2
+        },
+        "row": {
+          "fill": "#291935",
+          "ink": "#F4E0FF",
+          "stroke": "#9B59CC",
+          "minContrast": 13.2
+        },
+        "rowBest": {
+          "fill": "#492D5C",
+          "ink": "#F4E0FF",
+          "stroke": "#C77EF9",
+          "minContrast": 9.35
+        }
+      },
+      "outerBackground": "#21142E",
+      "visibleInk": "#F4E0FF",
+      "font": {
+        "heading": "record_serif_italic",
+        "score": "record_serif_display",
+        "button": "record_serif_italic",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.31,
+        "artBottom": 0.81,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-05-Dracula.png"
+    },
+    "nord": {
+      "name": "Nord",
+      "art": {
+        "newRecord": "record_nord_new_record.webp",
+        "allRecords": "record_nord_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_nord_title.xml",
+        "score": "record_nord_score.xml",
+        "field": "record_nord_field.xml",
+        "primary": "record_nord_primary.xml",
+        "secondary": "record_nord_secondary.xml",
+        "row": "record_nord_row.xml",
+        "rowBest": "record_nord_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#183247",
+          "ink": "#E5F8FF",
+          "stroke": "#548CA7",
+          "minContrast": 12.11
+        },
+        "score": {
+          "fill": "#183247",
+          "ink": "#E5F8FF",
+          "stroke": "#548CA7",
+          "minContrast": 12.11
+        },
+        "field": {
+          "fill": "#183247",
+          "ink": "#E5F8FF",
+          "stroke": "#548CA7",
+          "minContrast": 12.11
+        },
+        "primary": {
+          "fill": "#8CDCF9",
+          "ink": "#0D2835",
+          "stroke": "#8CDCF9",
+          "minContrast": 10.0
+        },
+        "secondary": {
+          "fill": "#183247",
+          "ink": "#E5F8FF",
+          "stroke": "#548CA7",
+          "minContrast": 12.11
+        },
+        "row": {
+          "fill": "#183247",
+          "ink": "#E5F8FF",
+          "stroke": "#548CA7",
+          "minContrast": 12.11
+        },
+        "rowBest": {
+          "fill": "#2F546B",
+          "ink": "#E5F8FF",
+          "stroke": "#8CDCF9",
+          "minContrast": 7.38
+        }
+      },
+      "outerBackground": "#172D40",
+      "visibleInk": "#E5F8FF",
+      "font": {
+        "heading": "record_sans_condensed",
+        "score": "record_sans_condensed",
+        "button": "record_sans_condensed",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.4,
+        "artBottom": 0.89,
+        "sideInset": 0.097,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-06-Nord.png"
+    },
+    "solarized_light": {
+      "name": "Solarized Light",
+      "art": {
+        "newRecord": "record_solarized_light_new_record.webp",
+        "allRecords": "record_solarized_light_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_solarized_light_title.xml",
+        "score": "record_solarized_light_score.xml",
+        "field": "record_solarized_light_field.xml",
+        "primary": "record_solarized_light_primary.xml",
+        "secondary": "record_solarized_light_secondary.xml",
+        "row": "record_solarized_light_row.xml",
+        "rowBest": "record_solarized_light_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#F5E9CE",
+          "ink": "#123C36",
+          "stroke": "#9C7440",
+          "minContrast": 10.1
+        },
+        "score": {
+          "fill": "#F5E9CE",
+          "ink": "#123C36",
+          "stroke": "#9C7440",
+          "minContrast": 10.1
+        },
+        "field": {
+          "fill": "#F5E9CE",
+          "ink": "#123C36",
+          "stroke": "#9C7440",
+          "minContrast": 10.1
+        },
+        "primary": {
+          "fill": "#E3B95D",
+          "ink": "#1D2F22",
+          "stroke": "#E3B95D",
+          "minContrast": 7.67
+        },
+        "secondary": {
+          "fill": "#F5E9CE",
+          "ink": "#123C36",
+          "stroke": "#9C7440",
+          "minContrast": 10.1
+        },
+        "row": {
+          "fill": "#F5E9CE",
+          "ink": "#123C36",
+          "stroke": "#9C7440",
+          "minContrast": 10.1
+        },
+        "rowBest": {
+          "fill": "#EED6A1",
+          "ink": "#123C36",
+          "stroke": "#E3B95D",
+          "minContrast": 8.56
+        }
+      },
+      "outerBackground": "#ECDFBF",
+      "visibleInk": "#123C36",
+      "font": {
+        "heading": "record_serif_display",
+        "score": "record_serif_display",
+        "button": "record_serif_display",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.29,
+        "artBottom": 0.84,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-07-Solarized-Light.png"
+    },
+    "solarized_dark": {
+      "name": "Solarized Dark",
+      "art": {
+        "newRecord": "record_solarized_dark_new_record.webp",
+        "allRecords": "record_solarized_dark_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_solarized_dark_title.xml",
+        "score": "record_solarized_dark_score.xml",
+        "field": "record_solarized_dark_field.xml",
+        "primary": "record_solarized_dark_primary.xml",
+        "secondary": "record_solarized_dark_secondary.xml",
+        "row": "record_solarized_dark_row.xml",
+        "rowBest": "record_solarized_dark_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#092A30",
+          "ink": "#F3ECD3",
+          "stroke": "#956540",
+          "minContrast": 12.81
+        },
+        "score": {
+          "fill": "#092A30",
+          "ink": "#F3ECD3",
+          "stroke": "#956540",
+          "minContrast": 12.81
+        },
+        "field": {
+          "fill": "#092A30",
+          "ink": "#F3ECD3",
+          "stroke": "#956540",
+          "minContrast": 12.81
+        },
+        "primary": {
+          "fill": "#EEAD65",
+          "ink": "#142524",
+          "stroke": "#EEAD65",
+          "minContrast": 8.18
+        },
+        "secondary": {
+          "fill": "#092A30",
+          "ink": "#F3ECD3",
+          "stroke": "#956540",
+          "minContrast": 12.81
+        },
+        "row": {
+          "fill": "#092A30",
+          "ink": "#F3ECD3",
+          "stroke": "#956540",
+          "minContrast": 12.81
+        },
+        "rowBest": {
+          "fill": "#37443B",
+          "ink": "#F3ECD3",
+          "stroke": "#EEAD65",
+          "minContrast": 8.65
+        }
+      },
+      "outerBackground": "#082B31",
+      "visibleInk": "#F3ECD3",
+      "font": {
+        "heading": "record_sans_bold",
+        "score": "record_sans_bold",
+        "button": "record_sans_bold",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.39,
+        "artBottom": 0.88,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-08-Solarized-Dark.png"
+    },
+    "github_light": {
+      "name": "GitHub Light",
+      "art": {
+        "newRecord": "record_github_light_new_record.webp",
+        "allRecords": "record_github_light_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_github_light_title.xml",
+        "score": "record_github_light_score.xml",
+        "field": "record_github_light_field.xml",
+        "primary": "record_github_light_primary.xml",
+        "secondary": "record_github_light_secondary.xml",
+        "row": "record_github_light_row.xml",
+        "rowBest": "record_github_light_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#F7FAFF",
+          "ink": "#0D295F",
+          "stroke": "#7993AB",
+          "minContrast": 13.39
+        },
+        "score": {
+          "fill": "#F7FAFF",
+          "ink": "#0D295F",
+          "stroke": "#7993AB",
+          "minContrast": 13.39
+        },
+        "field": {
+          "fill": "#F7FAFF",
+          "ink": "#0D295F",
+          "stroke": "#7993AB",
+          "minContrast": 13.39
+        },
+        "primary": {
+          "fill": "#0D6B5A",
+          "ink": "#FFFFFF",
+          "stroke": "#0D6B5A",
+          "minContrast": 6.43
+        },
+        "secondary": {
+          "fill": "#F7FAFF",
+          "ink": "#0D295F",
+          "stroke": "#7993AB",
+          "minContrast": 13.39
+        },
+        "row": {
+          "fill": "#F7FAFF",
+          "ink": "#0D295F",
+          "stroke": "#7993AB",
+          "minContrast": 13.39
+        },
+        "rowBest": {
+          "fill": "#99C1BD",
+          "ink": "#0D295F",
+          "stroke": "#0D6B5A",
+          "minContrast": 7.15
+        }
+      },
+      "outerBackground": "#F4F8FA",
+      "visibleInk": "#0D295F",
+      "font": {
+        "heading": "record_sans_bold",
+        "score": "record_sans_bold",
+        "button": "record_sans_bold",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.32,
+        "artBottom": 0.9,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-09-GitHub-Light.png"
+    },
+    "tokyo_night": {
+      "name": "Tokyo Night",
+      "art": {
+        "newRecord": "record_tokyo_night_new_record.webp",
+        "allRecords": "record_tokyo_night_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_tokyo_night_title.xml",
+        "score": "record_tokyo_night_score.xml",
+        "field": "record_tokyo_night_field.xml",
+        "primary": "record_tokyo_night_primary.xml",
+        "secondary": "record_tokyo_night_secondary.xml",
+        "row": "record_tokyo_night_row.xml",
+        "rowBest": "record_tokyo_night_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#15162D",
+          "ink": "#F6EAFE",
+          "stroke": "#5150B1",
+          "minContrast": 15.3
+        },
+        "score": {
+          "fill": "#15162D",
+          "ink": "#F6EAFE",
+          "stroke": "#5150B1",
+          "minContrast": 15.3
+        },
+        "field": {
+          "fill": "#15162D",
+          "ink": "#F6EAFE",
+          "stroke": "#5150B1",
+          "minContrast": 15.3
+        },
+        "primary": {
+          "fill": "#39D9F3",
+          "ink": "#111425",
+          "stroke": "#39D9F3",
+          "minContrast": 10.77
+        },
+        "secondary": {
+          "fill": "#15162D",
+          "ink": "#F6EAFE",
+          "stroke": "#5150B1",
+          "minContrast": 15.3
+        },
+        "row": {
+          "fill": "#15162D",
+          "ink": "#F6EAFE",
+          "stroke": "#5150B1",
+          "minContrast": 15.3
+        },
+        "rowBest": {
+          "fill": "#1C3D55",
+          "ink": "#F6EAFE",
+          "stroke": "#39D9F3",
+          "minContrast": 9.8
+        }
+      },
+      "outerBackground": "#141627",
+      "visibleInk": "#F6EAFE",
+      "font": {
+        "heading": "record_sans_bold",
+        "score": "record_sans_italic",
+        "button": "record_sans_bold",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.26,
+        "artBottom": 0.84,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-10-Tokyo-Night.png"
+    },
+    "catppuccin": {
+      "name": "Catppuccin Mocha",
+      "art": {
+        "newRecord": "record_catppuccin_new_record.webp",
+        "allRecords": "record_catppuccin_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_catppuccin_title.xml",
+        "score": "record_catppuccin_score.xml",
+        "field": "record_catppuccin_field.xml",
+        "primary": "record_catppuccin_primary.xml",
+        "secondary": "record_catppuccin_secondary.xml",
+        "row": "record_catppuccin_row.xml",
+        "rowBest": "record_catppuccin_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#DCC5E7",
+          "ink": "#381A40",
+          "stroke": "#916E9D",
+          "minContrast": 9.48
+        },
+        "score": {
+          "fill": "#DCC5E7",
+          "ink": "#381A40",
+          "stroke": "#916E9D",
+          "minContrast": 9.48
+        },
+        "field": {
+          "fill": "#DCC5E7",
+          "ink": "#381A40",
+          "stroke": "#916E9D",
+          "minContrast": 9.48
+        },
+        "primary": {
+          "fill": "#F3B696",
+          "ink": "#39182F",
+          "stroke": "#F3B696",
+          "minContrast": 8.87
+        },
+        "secondary": {
+          "fill": "#DCC5E7",
+          "ink": "#381A40",
+          "stroke": "#916E9D",
+          "minContrast": 9.48
+        },
+        "row": {
+          "fill": "#DCC5E7",
+          "ink": "#381A40",
+          "stroke": "#916E9D",
+          "minContrast": 9.48
+        },
+        "rowBest": {
+          "fill": "#E5BFC7",
+          "ink": "#381A40",
+          "stroke": "#F3B696",
+          "minContrast": 9.07
+        }
+      },
+      "outerBackground": "#35213F",
+      "visibleInk": "#FFFFFF",
+      "font": {
+        "heading": "record_sans_bold",
+        "score": "record_sans_bold",
+        "button": "record_sans_bold",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.27,
+        "artBottom": 0.85,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-11-Catppuccin-Mocha.png"
+    },
+    "synthwave_84": {
+      "name": "SynthWave '84",
+      "art": {
+        "newRecord": "record_synthwave_84_new_record.webp",
+        "allRecords": "record_synthwave_84_all_records.webp"
+      },
+      "chrome": {
+        "title": "record_synthwave_84_title.xml",
+        "score": "record_synthwave_84_score.xml",
+        "field": "record_synthwave_84_field.xml",
+        "primary": "record_synthwave_84_primary.xml",
+        "secondary": "record_synthwave_84_secondary.xml",
+        "row": "record_synthwave_84_row.xml",
+        "rowBest": "record_synthwave_84_row_best.xml"
+      },
+      "colors": {
+        "title": {
+          "fill": "#231231",
+          "ink": "#F8E9FC",
+          "stroke": "#EF5AC7",
+          "minContrast": 15.01
+        },
+        "score": {
+          "fill": "#231231",
+          "ink": "#F8E9FC",
+          "stroke": "#EF5AC7",
+          "minContrast": 15.01
+        },
+        "field": {
+          "fill": "#231231",
+          "ink": "#F8E9FC",
+          "stroke": "#EF5AC7",
+          "minContrast": 15.01
+        },
+        "primary": {
+          "fill": "#FC94E3",
+          "ink": "#2B0924",
+          "stroke": "#FC94E3",
+          "minContrast": 8.98
+        },
+        "secondary": {
+          "fill": "#231231",
+          "ink": "#F8E9FC",
+          "stroke": "#EF5AC7",
+          "minContrast": 15.01
+        },
+        "row": {
+          "fill": "#231231",
+          "ink": "#F8E9FC",
+          "stroke": "#EF5AC7",
+          "minContrast": 15.01
+        },
+        "rowBest": {
+          "fill": "#4E2C55",
+          "ink": "#F8E9FC",
+          "stroke": "#FC94E3",
+          "minContrast": 9.94
+        }
+      },
+      "outerBackground": "#240F2D",
+      "visibleInk": "#F8E9FC",
+      "font": {
+        "heading": "record_sans_heavy_italic",
+        "score": "record_sans_heavy_italic",
+        "button": "record_sans_heavy_italic",
+        "body": "record_sans_regular"
+      },
+      "layout": {
+        "contentTop": 0.29,
+        "artBottom": 0.83,
+        "sideInset": 0.08,
+        "alignment": "center"
+      },
+      "approvedReference": "Swypent-12-SynthWave-84.png"
+    }
+  }
+}

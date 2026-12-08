@@ -1,0 +1,12 @@
+<resources>
+    <string name="record_screen_new">НОВЫЙ РЕКОРД</string>
+    <string name="record_screen_all">ВСЕ РЕКОРДЫ</string>
+    <string name="record_screen_previous">Было %1$s</string>
+    <string name="record_screen_name">Имя игрока</string>
+    <string name="record_screen_save">Сохранить</string>
+    <string name="record_screen_play_again">Сыграть снова</string>
+    <string name="record_screen_back">Назад</string>
+    <string name="record_screen_empty">Здесь появятся ваши новые рекорды.</string>
+    <string name="record_screen_other_games">Другие партии</string>
+    <string name="record_screen_legacy">Архивный рекорд: %1$s очков</string>
+</resources>
