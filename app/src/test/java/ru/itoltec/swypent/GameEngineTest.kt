@@ -60,7 +60,7 @@ class GameEngineTest {
         val ate = engine.step(state.copy(food = Food(head, Fruit.APPLE)))
         assertEquals(4, ate.body.size)
         assertEquals(400L, ate.score)
-        assertEquals(0, ate.roundFruits)
+        assertEquals(0L, fruitCount(ate.score))
         assertFalse(requireNotNull(ate.food).cell in ate.body)
         val away = state.copy(food = Food(Cell(0, 0), Fruit.APPLE))
         assertEquals(0L, engine.step(away).score)
@@ -79,7 +79,7 @@ class GameEngineTest {
         assertEquals(7600L, full.score)
     }
 
-    @Test fun playableRouteReachesFirstAwardAndFullRoundAtLevelOne() {
+    @Test fun playableRouteGrowsContinuouslyAcrossFormerRoundBoundary() {
         val path = serpentine()
         var game = GameState(path.take(3).reversed())
         for ((index, cell) in path.drop(3).withIndex()) {
@@ -98,36 +98,32 @@ class GameEngineTest {
                     assertEquals(7L, game.fruitsUntilNextLevel)
                 }
                 6 -> assertEquals(2800L, game.score)
-                13 -> assertEquals(0, game.roundFruits)
-                14 -> assertEquals(1, game.roundFruits)
-                51 -> assertFalse(game.victoryPending)
+                13 -> assertEquals(0L, fruitCount(game.score))
+                14 -> assertEquals(1L, fruitCount(game.score))
                 52 -> break
             }
         }
+        val firstCellAfterBoundary = path[55]
+        val onwardDirection = Direction.entries.single { game.body.first().move(it) == firstCellAfterBoundary }
+        val onward = engine.step(requireNotNull(engine.turn(game, onwardDirection))
+            .copy(food = Food(firstCellAfterBoundary, Fruit.CHERRY)))
+        assertEquals(listOf(firstCellAfterBoundary) + game.body, onward.body)
         assertEquals(81_200L, game.score)
         assertEquals(52, game.eaten)
-        assertEquals(8, game.roundFruits)
-        assertTrue(game.victoryPending)
-        val next = engine.nextRound(game)
-        assertEquals(1L, next.completedRounds)
-        assertEquals(3, next.body.size)
-        assertEquals(0, next.roundFruits)
-        assertEquals(game.stepMillis, next.stepMillis)
-        assertEquals(game.eaten, next.eaten)
-        assertEquals(game.fruitsUntilNextLevel, next.fruitsUntilNextLevel)
-        assertEquals(game.score, next.score)
-        assertEquals(game.fruitCounts, next.fruitCounts)
+        assertEquals(8L, fruitCount(game.score))
+        assertEquals(53, onward.eaten)
+        assertEquals(83_600L, onward.score)
+        assertFalse(onward.gameOver)
     }
 
     @Test fun oneAwardCanCrossSeveralThresholdsAndCarryTheExcess() {
         val base = engine.newGame(1)
         val atHead = Food(base.body.first().move(base.direction), Fruit.PEAR)
         val state = base.copy(food = atHead, score = 79_999, eaten = 990)
-        val won = engine.step(state)
-        assertEquals(107_599L, won.score)
-        assertEquals(10L, fruitCount(won.score))
-        val next = engine.nextRound(won)
-        assertEquals(2, next.roundFruits)
+        val next = engine.step(state)
+        assertEquals(107_599L, next.score)
+        assertEquals(10L, fruitCount(next.score))
+        assertEquals(state.body.size + 1, next.body.size)
         assertEquals(1L, fruitQuantity(next.score, Fruit.GRAPES))
         assertEquals(1L, fruitQuantity(next.score, Fruit.APPLE))
     }

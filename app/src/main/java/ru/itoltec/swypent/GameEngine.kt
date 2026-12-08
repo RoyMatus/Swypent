@@ -39,9 +39,6 @@ data class GameState(
     val stepMillis: Long get() = GameRules.stepMillis(level, startingLevel, rulesVersion)
     val fruitsUntilNextLevel: Long get() = GameRules.fruitsUntilNextLevel(eaten, startingLevel, rulesVersion)
     val boardFull: Boolean get() = body.size == BoardGeometry.CAPACITY
-    val roundFruits: Int get() = (fruitCount(score) - completedRounds * Fruit.entries.size)
-        .coerceIn(0, Fruit.entries.size.toLong()).toInt()
-    val victoryPending: Boolean get() = !gameOver && roundFruits == Fruit.entries.size
     val fruitCounts: List<Long> get() = Fruit.entries.map { fruitQuantity(score, it) }
 }
 
@@ -52,17 +49,11 @@ class GameEngine(private val random: Random = Random.Default) {
         return GameState(body, food = spawnFood(body), startingLevel = startingLevel)
     }
 
-    fun nextRound(state: GameState): GameState {
-        require(state.victoryPending)
-        return newGame(state.startingLevel).copy(score = state.score, eaten = state.eaten,
-            completedRounds = state.completedRounds + 1, rulesVersion = state.rulesVersion)
-    }
-
     /** Null denotes a rejected swipe. Each successful step consumes at most one buffered turn. */
     fun turn(state: GameState, direction: Direction): GameState? {
         val previous = state.turns.lastOrNull() ?: state.direction
         return when {
-            state.gameOver || state.victoryPending || direction.opposes(previous) -> null
+            state.gameOver || direction.opposes(previous) -> null
             direction == previous -> state
             state.turns.size == MAX_BUFFERED_TURNS -> null
             else -> state.copy(turns = state.turns + direction)
@@ -70,7 +61,7 @@ class GameEngine(private val random: Random = Random.Default) {
     }
 
     fun step(state: GameState, manual: Boolean = false): GameState {
-        if (state.gameOver || state.victoryPending) return state
+        if (state.gameOver) return state
         val direction = nextDirection(state)
         val head = state.body.first().move(direction)
         val growing = head == state.food?.cell
@@ -84,7 +75,7 @@ class GameEngine(private val random: Random = Random.Default) {
 
     /** Predict a pickup without consuming the turn queue or drawing a new fruit. */
     internal fun upcomingFood(state: GameState): Food? {
-        if (state.gameOver || state.victoryPending) return null
+        if (state.gameOver) return null
         val head = state.body.first().move(nextDirection(state))
         return state.food?.takeIf { it.cell == head && canEnter(state, head) }
     }

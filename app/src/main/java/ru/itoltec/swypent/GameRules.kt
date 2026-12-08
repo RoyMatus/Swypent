@@ -11,7 +11,6 @@ object GameRules {
     const val PREVIOUS_VERSION = 8
     const val NANOS_PER_MILLI = 1_000_000L
     const val FRUIT_STEP = 10_000
-    const val ROUND_SCORE = FRUIT_STEP * 8
     const val MIN_STARTING_LEVEL = 1
     const val MAX_STARTING_LEVEL = 15
     private const val FRUITS_PER_LEVEL = 10

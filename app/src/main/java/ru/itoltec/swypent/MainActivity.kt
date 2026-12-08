@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
                     val controller = WindowCompat.getInsetsController(window, window.decorView)
                     val palette = GamePalettes.find(gameModel.paletteId)
                     val lightBars = if (menuStyled) menuSkin.light else
-                        palette.light && gameModel.screen != GameScreen.VICTORY
+                        palette.light
                     controller.isAppearanceLightStatusBars = lightBars
                     controller.isAppearanceLightNavigationBars = lightBars
                     @Suppress("DEPRECATION")
@@ -190,7 +190,7 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
                 val safeInsets = WindowInsets.safeDrawing
                 val gameplay = model.screen == GameScreen.PLAYING || model.screen == GameScreen.COLLISION
                 val fullBleed = model.screen == GameScreen.MENU || gameplay ||
-                    model.screen == GameScreen.VICTORY || model.background.draft != null
+                    model.background.draft != null
                 Box(Modifier.fillMaxSize().then(
                     if (fullBleed) Modifier else Modifier.windowInsetsPadding(safeInsets))) {
                     if (model.background.draft != null) BackgroundCropPreview(model.background) else {

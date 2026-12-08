@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -248,27 +249,71 @@ class SnakeLifecycleTest {
         assertEquals(2800L, frame.value.score)
     }
 
-    @Test fun victoryAndTerminalHistoryAreIdempotentAcrossRestoration() = onMain {
-        val model = model(lane.copy(score = 79_999, food = Food(Cell(4, 5), Fruit.CHERRY)))
-        time = 480
-        model.simulation.advanceFrame(time)
-        assertEquals(GameScreen.VICTORY, model.screen)
-        assertEquals(80_399L, model.game!!.score)
-        model.pause()
+    @Test fun continueRestoresLegacySaveAtTheOldRoundBoundary() = onMain {
+        val store = SessionStore(GameStorage.sessionPreferences(app))
+        val saved = lane.copy(score = 160_399L, eaten = 55, completedRounds = 1, turns = listOf(Direction.UP))
+        val previous = GameSession("legacy-round-boundary", saved, 4_800L, 175L, 180_000L)
+        store.write(previous)
+
         val restored = model(null)
         restored.resume()
-        assertEquals(GameScreen.VICTORY, restored.screen)
-        assertTrue(restored.game!!.fruitCounts.all { it == 1L })
-        restored.nextRound()
-        assertEquals(1L, restored.game!!.completedRounds)
-        repeat(8) {
-            time += restored.game!!.stepMillis
-            restored.simulation.advanceFrame(time)
+
+        assertEquals(GameScreen.PLAYING, restored.screen)
+        assertEquals(previous, store.read())
+        time = 174L
+        restored.simulation.advanceFrame(time)
+        assertEquals(saved, restored.game)
+
+        time = 175L
+        restored.simulation.advanceFrame(time)
+        assertEquals(Cell(3, 4), restored.game!!.body.first())
+        assertEquals(saved.score, restored.game!!.score)
+        assertEquals(saved.eaten, restored.game!!.eaten)
+        assertEquals(previous.id, store.read()?.id)
+        assertEquals(previous.recordAtStart, store.read()?.recordAtStart)
+    }
+
+    @Test fun onlyLossStrictlyAboveThePreRunBestShowsTheRecordScreen() = onMain {
+        val resultStore = ResultStore(GameStorage.preferences(app))
+        val wall = lane.copy(body = listOf(Cell(11, 5), Cell(10, 5), Cell(9, 5)))
+        val best = GameResult("previous-best", 1L, "Игрок", 1_000L, 5, 1, 200L)
+
+        for (score in listOf(999L, 1_000L, 1_001L)) {
+            resultStore.write(listOf(best))
+            time = 0L
+            val run = GameViewModel(app, wall.copy(score = score), { time }, false, animationsEnabled = { false })
+            assertEquals(GameScreen.PLAYING, run.screen)
+            assertEquals(best.score, run.record)
+
+            time = wall.stepMillis
+            run.simulation.advanceFrame(time)
+            val beaten = score > best.score
+            assertEquals(if (beaten) GameScreen.RECORD else GameScreen.GAME_OVER, run.screen)
+            assertEquals(beaten, run.requestRecordName)
+            assertEquals(maxOf(best.score, score), run.record)
+
+            val reopened = model(null)
+            assertEquals(GameScreen.MENU, reopened.screen)
+            assertEquals(run.results, reopened.results)
+            assertEquals(2, reopened.results.size)
+            assertEquals(score, reopened.results.first().score)
         }
-        assertTrue(restored.game!!.gameOver)
-        val reopened = model(null)
-        assertEquals(1, reopened.results.size)
-        assertEquals(restored.results, reopened.results)
-        assertEquals(restored.game!!.score, reopened.results.single().score)
+    }
+
+    @Test fun fillingTheBoardEndsTheRunWithoutCollisionOrLossRecordPrompt() = onMain {
+        val path = (0 until BoardGeometry.HEIGHT).flatMap { row ->
+            val columns = (0 until BoardGeometry.WIDTH).toList()
+            (if (row % 2 == 0) columns else columns.reversed()).map { Cell(it, row) }
+        }
+        val before = GameState(path.dropLast(1).reversed(), Direction.LEFT,
+            food = Food(path.last(), Fruit.CHERRY), score = 80_000L, eaten = 236)
+        val run = model(before)
+        time = before.stepMillis
+        run.simulation.advanceFrame(time)
+
+        assertTrue(run.game!!.boardFull)
+        assertNull(run.collisionImpact)
+        assertEquals(GameScreen.GAME_OVER, run.screen)
+        assertEquals(before.score + GameRules.fruitPoints(before.level), run.results.single().score)
     }
 }

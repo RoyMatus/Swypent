@@ -225,20 +225,10 @@ internal fun formatDuration(millis: Long): String {
     return "%d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
 }
 
-/** Shows the current round's fruit collection without multipliers, preserving legacy results. */
+/** Shows the fruit awards using the rules under which the result was saved. */
 @Composable
 private fun FruitCollection(result: GameResult) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (result.rulesVersion >= ROUND_COLLECTION_RULES_VERSION) {
-            Text("Пройдено кругов: ${result.completedRounds}", color = Muted)
-            val current = (fruitCount(result.score) - result.completedRounds * Fruit.entries.size)
-                .coerceIn(0, Fruit.entries.size.toLong()).toInt()
-            RoundFruitCollection(List(Fruit.entries.size) { index -> if (index < current) 1 else 0 })
-        } else {
-            val current = fruitCount(result.score).coerceAtMost(Fruit.entries.size.toLong()).toInt()
-            RoundFruitCollection(List(Fruit.entries.size) { index -> if (index < current) 1 else 0 })
-        }
-    }
+    recordFruitQuantities(result)?.let { RoundFruitCollection(it) }
 }
 
 @Composable

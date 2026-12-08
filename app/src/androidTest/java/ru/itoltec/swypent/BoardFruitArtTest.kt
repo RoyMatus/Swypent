@@ -93,7 +93,7 @@ class BoardFruitArtTest {
         assertBoardStableAcrossFruitAwards()
     }
 
-    @Test fun fruitCounterKeepsCompactBoardFixedThroughQuickStartAndRoundTransition() {
+    @Test fun fruitCounterKeepsCompactBoardFixedThroughQuickStartAndDigitChange() {
         val engine = GameEngine(kotlin.random.Random(47))
         val quickStart = engine.newGame(5)
         showBoard(compact = true)
@@ -107,7 +107,7 @@ class BoardFruitArtTest {
 
         val headNext = quickStart.body.first().move(quickStart.direction)
         compose.runOnIdle {
-            state = quickStart.copy(eaten = 99, score = GameRules.ROUND_SCORE - 1L, food = Food(headNext, Fruit.CHERRY))
+            state = quickStart.copy(eaten = 99, score = 79_999L, food = Food(headNext, Fruit.CHERRY))
         }
         counter.assertContentDescriptionEquals("Съедено фруктов: 99")
         assertEquals(counterBounds, counter.fetchSemanticsNode().boundsInRoot)
@@ -118,10 +118,6 @@ class BoardFruitArtTest {
         assertEquals(counterBounds, counter.fetchSemanticsNode().boundsInRoot)
         assertEquals(boardBounds, board.fetchSemanticsNode().boundsInRoot)
 
-        compose.runOnIdle { state = engine.nextRound(state) }
-        counter.assertContentDescriptionEquals("Съедено фруктов: 100")
-        assertEquals(counterBounds, counter.fetchSemanticsNode().boundsInRoot)
-        assertEquals(boardBounds, board.fetchSemanticsNode().boundsInRoot)
     }
 
     private fun assertBoardStableAcrossFruitAwards() {
