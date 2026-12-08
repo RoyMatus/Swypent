@@ -12,7 +12,7 @@ class SnakeTongueFrameTest {
         assertEquals(null, timeline.biteProgress(389L))
         assertEquals(0f, timeline.biteProgress(390L))
         assertEquals(0.5f, timeline.biteProgress(435L))
-        timeline.setHeld(true, 435L, base)
+        timeline.setTempo(MovementTempo.HELD, 435L, base)
         val boostedDeadline = timeline.deadline
         assertEquals(true, boostedDeadline < 480L)
         assertEquals(true, checkNotNull(timeline.biteProgress(435L)) > 0.5f)

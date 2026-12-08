@@ -187,7 +187,7 @@ class GameViewModel internal constructor(
         if (screen == GameScreen.PLAYING) {
             val now = clock()
             simulation.account(now)
-            game?.let { timeline.setHeld(false, now, it.stepMillis) }
+            game?.let { timeline.setTempo(MovementTempo.BASE, now, it.stepMillis) }
             screen = GameScreen.MENU
         }
         gestures.cancel()
@@ -312,9 +312,10 @@ class GameViewModel internal constructor(
         }
 
         fun pointerMove(x: Float, y: Float, time: Long) {
+            // Apply any due hold before a later drag segment can replace its event.
+            if (gestures.acceleration?.at?.let { it <= time } == true) simulation.advanceFrame(time)
             if (simulation.playing) gestures.move(x, y, time)
-            val holdAt = gestures.holdDeadline
-            if (holdAt != null && holdAt <= time) simulation.advanceFrame(time)
+            if (gestures.acceleration?.at == time) simulation.advanceFrame(time)
             else simulation.scheduleNextEvent()
         }
 
@@ -332,8 +333,8 @@ class GameViewModel internal constructor(
         }
 
         private fun releaseAcceleration(now: Long) {
-            if (simulation.playing && timeline.held) game?.let {
-                timeline.setHeld(false, now, it.stepMillis)
+            if (simulation.playing && timeline.tempo != MovementTempo.BASE) game?.let {
+                timeline.setTempo(MovementTempo.BASE, now, it.stepMillis)
                 movement.retime(now, timeline.deadline)
             }
         }
@@ -371,7 +372,7 @@ class GameViewModel internal constructor(
         fun scheduleNextEvent() {
             val timer = timer ?: return
             val deadline = when {
-                playing -> minOf(timeline.deadline, gestures.holdDeadline ?: Long.MAX_VALUE)
+                playing -> minOf(timeline.deadline, gestures.acceleration?.at ?: Long.MAX_VALUE)
                 collisionImpact != null -> collisionStartedAt + COLLISION_DURATION_MS
                 else -> null
             }
@@ -387,14 +388,15 @@ class GameViewModel internal constructor(
         fun advanceFrame(now: Long = clock()) {
             advanceCollision(now)
             while (playing) {
-                val holdAt = gestures.holdDeadline ?: Long.MAX_VALUE
-                val at = minOf(holdAt, timeline.deadline)
+                val acceleration = gestures.acceleration
+                val accelerationAt = acceleration?.at ?: Long.MAX_VALUE
+                val at = minOf(accelerationAt, timeline.deadline)
                 if (at > now) break
                 account(at)
-                if (timeline.deadline <= holdAt) step(at, manual = false)
+                if (timeline.deadline <= accelerationAt) step(at, manual = false)
                 else {
-                    gestures.consumeHold()
-                    timeline.setHeld(true, at, checkNotNull(game).stepMillis)
+                    gestures.consumeAcceleration()
+                    timeline.setTempo(checkNotNull(acceleration).tempo, at, checkNotNull(game).stepMillis)
                     movement.retime(at, timeline.deadline)
                 }
             }

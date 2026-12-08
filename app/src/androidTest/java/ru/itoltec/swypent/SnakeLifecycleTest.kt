@@ -43,11 +43,13 @@ class SnakeLifecycleTest {
         compose.setContent { SwypentApp(model) {} }
         val field = compose.onNodeWithTag("gameArea")
         val stepMillis = lane.stepMillis
+        // Each bend crosses the swipe threshold once. This test exercises the turn queue.
+        val dragDistance = (GestureConfig().swipeDistance + 5f) * app.resources.displayMetrics.density
         // Start the drag late enough for the first movement tick to precede the hold deadline.
         compose.mainClock.advanceTimeBy(320)
         field.performTouchInput {
-            val upPoint = Offset(center.x, center.y - height * .2f)
-            val leftPoint = Offset(center.x - width * .2f, upPoint.y)
+            val upPoint = Offset(center.x, center.y - dragDistance)
+            val leftPoint = Offset(center.x - dragDistance, upPoint.y)
             down(center)
             moveTo(upPoint, 40)
             moveTo(leftPoint, 40)
@@ -63,7 +65,7 @@ class SnakeLifecycleTest {
         }
         // Keep the same pointer down; once one buffered turn is consumed, the third bend fits.
         compose.mainClock.advanceTimeBy(time - compose.mainClock.currentTime)
-        field.performTouchInput { moveTo(Offset(center.x - width * .2f, center.y), 40) }
+        field.performTouchInput { moveTo(Offset(center.x - dragDistance, center.y), 40) }
         compose.runOnIdle {
             assertEquals(listOf(Direction.LEFT, Direction.DOWN), model.game!!.turns)
         }
@@ -133,23 +135,30 @@ class SnakeLifecycleTest {
         model.input.pointerMove(-26f, -52f, time)
         assertEquals(listOf(Direction.UP, Direction.LEFT), model.game!!.turns)
 
-        time = 362
+        time = 160
         model.simulation.advanceFrame(time)
         assertEquals(lane.body, model.game!!.body)
-        time = 363
+        time = 161
         model.simulation.advanceFrame(time)
         assertEquals(Cell(3, 4), model.game!!.body.first())
         assertEquals(2, model.game!!.level)
         assertEquals(listOf(Direction.LEFT), model.game!!.turns)
 
-        model.input.pointerUp(-26f, -52f, time)
-        time = 792
+        time = 263
         model.simulation.advanceFrame(time)
         assertEquals(Cell(3, 4), model.game!!.body.first())
-        time = 793
+        time = 264
         model.simulation.advanceFrame(time)
         assertEquals(Cell(2, 4), model.game!!.body.first())
         assertTrue(model.game!!.turns.isEmpty())
+
+        model.input.pointerUp(-26f, -52f, time)
+        time = 693
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(2, 4), model.game!!.body.first())
+        time = 694
+        model.simulation.advanceFrame(time)
+        assertEquals(Cell(1, 4), model.game!!.body.first())
     }
 
     @Test fun bendOnReleaseEndsBoostEvenIfTheHoldDeadlineWasPending() = onMain {

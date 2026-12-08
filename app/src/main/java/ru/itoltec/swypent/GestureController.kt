@@ -9,7 +9,9 @@ internal data class GestureConfig(
     val tapMillis: Long = 240L
 )
 
-/** Recognizes threshold-length swipe segments and schedules one boost per contact. */
+internal data class SwipeAcceleration(val at: Long, val tempo: MovementTempo)
+
+/** Recognizes threshold-length swipe segments and schedules acceleration for the current contact. */
 internal class GestureController(
     private val config: GestureConfig,
     private val turn: (Direction, Long) -> Boolean,
@@ -19,8 +21,8 @@ internal class GestureController(
     private var moved = false
     private var lastSwipe: Direction? = null
     private var lastSwipeAccepted = false
-    private var holdScheduled = false
-    var holdDeadline: Long? = null
+    private var requestedTempo = MovementTempo.BASE
+    var acceleration: SwipeAcceleration? = null
         private set
 
     fun down(x: Float, y: Float, now: Long) {
@@ -41,13 +43,14 @@ internal class GestureController(
             if (dy > 0) Direction.DOWN else Direction.UP
         }
         if (direction == lastSwipe) {
-            if (lastSwipeAccepted) holdDeadline = holdDeadline?.coerceAtMost(now)
+            if (lastSwipeAccepted && requestedTempo != MovementTempo.CONTINUED) {
+                requestTempo(MovementTempo.CONTINUED, now)
+            }
         } else {
             lastSwipe = direction
             lastSwipeAccepted = turn(direction, now) && segmentStart != null
-            if (lastSwipeAccepted && !holdScheduled) {
-                holdScheduled = true
-                holdDeadline = now + GameRules.HOLD_DELAY_MILLIS
+            if (lastSwipeAccepted && requestedTempo == MovementTempo.BASE) {
+                requestTempo(MovementTempo.HELD, now + GameRules.HOLD_DELAY_MILLIS)
             }
         }
     }
@@ -60,15 +63,20 @@ internal class GestureController(
         if (isTap) tap(now)
     }
 
-    fun consumeHold() { holdDeadline = null }
+    fun consumeAcceleration() { acceleration = null }
+
+    private fun requestTempo(tempo: MovementTempo, at: Long) {
+        requestedTempo = tempo
+        acceleration = SwipeAcceleration(at, tempo)
+    }
 
     fun cancel() {
         segmentStart = null
         moved = false
         lastSwipe = null
         lastSwipeAccepted = false
-        holdScheduled = false
-        holdDeadline = null
+        requestedTempo = MovementTempo.BASE
+        acceleration = null
     }
 
     private data class Touch(val x: Float, val y: Float, val downAt: Long)
