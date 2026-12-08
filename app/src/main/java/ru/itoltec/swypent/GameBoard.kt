@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 
-private const val ARMOR_TILE_SIZE = 192
+internal const val ARMOR_TILE_SIZE = 192
 private const val ARMOR_MESH_COLUMNS = 1
 private const val CELL_CENTER = .5f
 
@@ -64,6 +64,7 @@ internal class SnakeBoardArtwork(
     private val art: SnakeArtworkResources,
     paletteId: String,
     lightingEnabled: Boolean = true,
+    private val batchLighting: Boolean = true,
 ) {
     var facePlayedMs = -1L
     var biteCue: SnakeBiteCue? = null
@@ -100,12 +101,15 @@ internal class SnakeBoardArtwork(
         canvas.clipRect(0f, 0f, size.width, size.height)
         val visible = motion?.after ?: state
         val armorPath = if (effect == null) motion?.armorPath() ?: ArmorScalePath(visible.body) else null
+        val batch = batchLighting && effect == null && lighting?.begin(canvas) == true
         val lastIndex = visible.body.lastIndex
         for (index in lastIndex downTo 1) {
             if (effect == null || elapsedMs < SegmentFireworkTiming.start(index, lastIndex)) {
-                drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs), motion, armorPath)
+                drawArmor(canvas, visible.body, index, cellSize, impact?.armor(index, elapsedMs),
+                    motion, armorPath, batch)
             }
         }
+        if (batch) lighting?.drawBatch(canvas)
         if (effect == null || elapsedMs < SegmentFireworkTiming.start(0, lastIndex)) {
             val direction = impact?.heading ?: visible.direction
             val headScale = art.headBounds.scaleFor(direction, cellSize.width, cellSize.height)
@@ -125,28 +129,28 @@ internal class SnakeBoardArtwork(
         pose: ImpactScalePose?,
         motion: MovementSlice?,
         path: ArmorScalePath?,
+        batch: Boolean,
     ) {
         val cell = body[index]
         val forward = directionFrom(cell, body[index - 1])
         val rear = body.getOrNull(index + 1)?.let { directionFrom(cell, it) }
         val slot = materialOrder.slot(index)
         val sourceLeft = slot * ARMOR_TILE_SIZE
-        val shape = when {
-            rear == null -> ArmorShape.TAIL
-            pose != null -> armorShape(forward, rear)
-            else -> ArmorShape.STRAIGHT
-        }
-        val sourceTop = shape.row * ARMOR_TILE_SIZE
+        val sourceTop = armorTileShape(forward, rear, pose != null).row * ARMOR_TILE_SIZE
         armorSource.set(sourceLeft, sourceTop, sourceLeft + ARMOR_TILE_SIZE, sourceTop + ARMOR_TILE_SIZE)
         if (path?.fillMesh(motion?.armorStation(index) ?: index.toFloat(), armorMesh) == true) {
-            lighting?.prepareBent(armorMesh, index, slot)
-            drawBentArmor(canvas, cellSize)
+            drawBentArmor(canvas, cellSize, index, slot, batch)
             return
         }
 
         val x = motion?.centerX(index) ?: cell.x + CELL_CENTER
         val y = motion?.centerY(index) ?: cell.y + CELL_CENTER
         val angle = motion?.armorAngle(index, forward) ?: forward.snakeRotation
+        if (batch && lighting != null) {
+            lighting.prepare(x, y, angle, index, slot)
+            lighting.appendStraight(armorSource, x, y, angle, cellSize)
+            return
+        }
         val saved = canvas.save()
         canvas.translate((x + (pose?.offset?.x ?: 0f)) * cellSize.width,
             (y + (pose?.offset?.y ?: 0f)) * cellSize.height)
@@ -160,6 +164,12 @@ internal class SnakeBoardArtwork(
             canvas.drawBitmap(armor, armorSource, armorDestination, originalArmorPaint(pose))
         }
         canvas.restoreToCount(saved)
+    }
+
+    private fun armorTileShape(forward: Direction, rear: Direction?, impact: Boolean): ArmorShape = when {
+        rear == null -> ArmorShape.TAIL
+        impact -> armorShape(forward, rear)
+        else -> ArmorShape.STRAIGHT
     }
 
     private fun originalArmorPaint(pose: ImpactScalePose?): Paint {
