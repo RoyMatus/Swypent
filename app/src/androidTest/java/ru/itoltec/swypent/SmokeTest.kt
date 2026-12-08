@@ -1,7 +1,7 @@
 package ru.itoltec.swypent
 
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
@@ -24,14 +24,18 @@ class SmokeTest {
         compose.runOnUiThread {
             ViewModelProvider(compose.activity)[GameViewModel::class.java].navigation.finishLaunchIntro()
         }
-        compose.mainClock.advanceTimeByFrame()
+        awaitDisplay("newGame")
         activateMenuAction("newGame")
-        awaitBoard()
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.mainClock.advanceTimeByFrame()
-        compose.onNodeWithTag("mainMenu").assertIsDisplayed()
+        awaitDisplay("snakeBoard")
+        compose.runOnUiThread {
+            compose.activity.onBackPressedDispatcher.onBackPressed()
+            val model = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+            assertEquals(GameScreen.MENU, model.screen)
+        }
+        awaitDisplay("mainMenu")
+        awaitDisplay("resumeGame")
         activateMenuAction("resumeGame")
-        awaitBoard()
+        awaitDisplay("snakeBoard")
     }
 
     private fun activateMenuAction(tag: String) {
@@ -44,8 +48,11 @@ class SmokeTest {
         }
     }
 
-    private fun awaitBoard() {
-        compose.mainClock.advanceTimeByFrame()
-        compose.onNodeWithTag("snakeBoard").assertIsDisplayed()
+    private fun awaitDisplay(tag: String) {
+        val node = compose.onNodeWithTag(tag)
+        compose.waitUntil(5_000) {
+            compose.mainClock.advanceTimeByFrame()
+            node.isDisplayed()
+        }
     }
 }
