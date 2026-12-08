@@ -1,5 +1,6 @@
 package ru.itoltec.swypent
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -21,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
@@ -37,6 +39,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -62,25 +65,92 @@ class BoardFruitArtTest {
 
     @Test fun approvedCutoutsRenderOnEveryTheme() {
         showBoard()
-        val sources = Fruit.entries.associateWith(::approvedSource)
+        for (theme in GamePalettes.all) {
+            compose.runOnIdle {
+                palette = theme
+                state = fixture
+            }
+            val empty = captureEmptyBoard()
+            try {
+                for (fruit in Fruit.entries) {
+                    val source = approvedSource(theme.id, fruit)
+                    try {
+                        assertPickup("${theme.id}-${fruit.name.lowercase()}", fruit, source, empty)
+                    } finally {
+                        source.recycle()
+                    }
+                }
+            } finally {
+                empty.recycle()
+            }
+        }
+    }
+
+    @Test fun theSameFruitChangesArtWhenSwitchingBetweenLightAndDarkThemes() {
+        showBoard()
+        val themes = listOf("solarized_light", "github_light", "classic").map(GamePalettes::find)
+        val emptyBoards = themes.associate { theme ->
+            compose.runOnIdle { palette = theme }
+            theme.id to captureEmptyBoard()
+        }
         try {
-            for (theme in GamePalettes.all) {
+            val fruit = Fruit.BANANA
+            compose.runOnIdle { state = fixture.copy(food = Food(target, fruit)) }
+            for (theme in themes) {
                 compose.runOnIdle {
                     palette = theme
-                    state = fixture
+                    assertEquals(Food(target, fruit), state.food)
                 }
-                val empty = captureEmptyBoard()
+                val source = approvedSource(theme.id, fruit)
                 try {
-                    for ((fruit, source) in sources) {
-                        assertPickup("${theme.id}-${fruit.name.lowercase()}", fruit, source, empty)
-                    }
+                    assertRenderedPickup("switch-${theme.id}", fruit, source, emptyBoards.getValue(theme.id))
                 } finally {
-                    empty.recycle()
+                    source.recycle()
                 }
             }
         } finally {
-            sources.values.forEach(Bitmap::recycle)
+            emptyBoards.values.forEach(Bitmap::recycle)
         }
+    }
+
+    @Test fun allBiteTargetsProjectOpaquePointsFromTheSelectedSprite() {
+        val sprites = BoardFruitSprites.load(app.resources)
+        val approved = app.assets.open("swypent_fruits/manifest.json").bufferedReader().use {
+            JSONObject(it.readText()).getJSONObject("themes")
+        }
+        val pitch = Size(32f, 48f)
+        for (theme in GamePalettes.all) for (fruit in Fruit.entries) {
+            val key = fruit.name.lowercase()
+            val entry = approved.getJSONObject(theme.id).getJSONObject("sprites").getJSONObject(key)
+            val sprite = sprites[theme.id, fruit]
+            assertEquals(entry.getString("drawable"), app.resources.getResourceEntryName(sprite.drawable))
+            val source = approvedSource(theme.id, fruit)
+            try {
+                assertOpaqueBite("${theme.id}/$key", entry, sprite, source, pitch)
+            } finally {
+                source.recycle()
+            }
+        }
+        assertEquals(sprites["classic", Fruit.BANANA], sprites["legacy", Fruit.BANANA])
+    }
+
+    private fun assertOpaqueBite(
+        label: String, entry: JSONObject, sprite: BoardFruitSprite, source: Bitmap, pitch: Size,
+    ) {
+        val coordinates = entry.getJSONArray("bitePoint")
+        val x = coordinates.getInt(0)
+        val y = coordinates.getInt(1)
+        val bounds = alphaBounds(source)
+        val ink = entry.getJSONArray("visibleBounds")
+        assertEquals("$label PNG alpha bounds",
+            Rect(ink.getInt(0), ink.getInt(1), ink.getInt(2), ink.getInt(3)), bounds)
+        assertTrue("$label bite must touch an opaque pixel", Color.alpha(source.getPixel(x, y)) >= 230)
+        val scale = 1.16f * minOf(pitch.width / bounds.width(), pitch.height / bounds.height())
+        val bite = sprite.bitePoint(target, pitch)
+        val expectedX = pitch.width * (target.x + .5f) + (x - bounds.exactCenterX()) * scale
+        val expectedY = pitch.height * (target.y + .5f) + (y - bounds.exactCenterY()) * scale
+        assertEquals("$label bite x", expectedX, bite.x, .001f)
+        assertEquals("$label bite y", expectedY, bite.y, .001f)
     }
 
     @Test fun fruitCollectionDoesNotMoveTheBoard() {
@@ -159,7 +229,7 @@ class BoardFruitArtTest {
             compose.waitUntil(5_000) { !model.background.busy && model.background.image != null }
             compose.runOnIdle { assertTrue("The saved custom photo is enabled", model.background.enabled) }
             val empty = captureEmptyBoard()
-            val cherry = approvedSource(Fruit.CHERRY)
+            val cherry = approvedSource("classic", Fruit.CHERRY)
             try {
                 assertPickup("user-photo-cherry", Fruit.CHERRY, cherry, empty)
             } finally {
@@ -196,6 +266,10 @@ class BoardFruitArtTest {
 
     private fun assertPickup(label: String, fruit: Fruit, source: Bitmap, empty: Bitmap) {
         compose.runOnIdle { state = fixture.copy(food = Food(target, fruit)) }
+        assertRenderedPickup(label, fruit, source, empty)
+    }
+
+    private fun assertRenderedPickup(label: String, fruit: Fruit, source: Bitmap, empty: Bitmap) {
         compose.onAllNodesWithTag("food", useUnmergedTree = true).assertCountEquals(1)
         val board = captureBoard()
         val expectedDraw = spriteRect(empty, source)
@@ -207,7 +281,9 @@ class BoardFruitArtTest {
             // Compare artwork at the measured raster rectangle after independently verifying placement.
             measuredDraw.offset(-crop.left, -crop.top)
             saveCapture(actual, label)
-            if (fruit == Fruit.CHERRY) assertCherryGap(label, actual, empty, measuredDraw, crop)
+            if (fruit == Fruit.CHERRY && palette.id == "classic") {
+                assertCherryGap(label, actual, empty, measuredDraw, crop)
+            }
             val expected = captureReference(ReferenceRaster(empty, source, crop, measuredDraw))
             try {
                 assertPixels(label, actual, expected)
@@ -271,19 +347,24 @@ class BoardFruitArtTest {
     }
 
     private fun assertCherryGap(label: String, actual: Bitmap, empty: Bitmap, draw: Rect, crop: Rect) {
-        // This source point is inside the fully transparent opening between the cherry stems.
-        val x = draw.left + 119 * draw.width() / 256
-        val y = draw.top + 100 * draw.height() / 256
-        assertEquals("$label: the cherry stem gap at crop pixel ($x, $y)",
+        // The approved Classic cutout is transparent in the gap between the berries.
+        val x = draw.left + 134 * draw.width() / 256
+        val y = draw.top + 226 * draw.height() / 256
+        assertEquals("$label: the cherry gap at crop pixel ($x, $y)",
             empty.getPixel(x + crop.left, y + crop.top), actual.getPixel(x, y))
     }
 
-    private fun spriteRect(board: Bitmap, source: Bitmap): Rect {
+    private fun alphaBounds(source: Bitmap): Rect {
         val bounds = Rect()
         val pixels = source.pixels()
         for (y in 0 until source.height) for (x in 0 until source.width) {
             if (Color.alpha(pixels[y * source.width + x]) >= 8) bounds.union(x, y, x + 1, y + 1)
         }
+        return bounds
+    }
+
+    private fun spriteRect(board: Bitmap, source: Bitmap): Rect {
+        val bounds = alphaBounds(source)
         val pitchX = board.width.toFloat() / BoardGeometry.WIDTH
         val pitchY = board.height.toFloat() / BoardGeometry.HEIGHT
         val scale = 1.16f * minOf(pitchX / bounds.width(), pitchY / bounds.height())
@@ -349,17 +430,13 @@ class BoardFruitArtTest {
         }
     }
 
-    private fun approvedSource(fruit: Fruit): Bitmap {
-        val id = when (fruit) {
-            Fruit.CHERRY -> R.drawable.board_fruit_cherry
-            Fruit.BANANA -> R.drawable.board_fruit_banana
-            Fruit.GRAPES -> R.drawable.board_fruit_grapes
-            Fruit.STRAWBERRY -> R.drawable.board_fruit_strawberry
-            Fruit.APPLE -> R.drawable.board_fruit_apple
-            Fruit.PEAR -> R.drawable.board_fruit_pear
-            Fruit.PINEAPPLE -> R.drawable.board_fruit_pineapple
-            Fruit.WATERMELON -> R.drawable.board_fruit_watermelon
+    @SuppressLint("DiscouragedApi")
+    private fun approvedSource(themeId: String, fruit: Fruit): Bitmap {
+        val name = "board_fruit_${themeId}_${fruit.name.lowercase()}"
+        val id = app.resources.getIdentifier(name, "drawable", app.packageName)
+        check(id != 0) { "Missing approved fruit resource: $name" }
+        return requireNotNull(BitmapFactory.decodeResource(app.resources, id)) {
+            "Cannot decode approved fruit resource: $name"
         }
-        return requireNotNull(BitmapFactory.decodeResource(app.resources, id))
     }
 }

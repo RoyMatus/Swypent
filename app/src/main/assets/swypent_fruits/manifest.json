@@ -1,0 +1,2517 @@
+{
+  "version": 1,
+  "canvas": [
+    256,
+    256
+  ],
+  "alphaBoundsThreshold": 8,
+  "coordinateConvention": "Origin upper left. Bounds half-open [left,top,right,bottom]. Bite point uses integer pixel coordinates. Reference cells are 0-based row/column.",
+  "fruitOrder": [
+    "cherry",
+    "banana",
+    "grapes",
+    "strawberry",
+    "apple",
+    "pear",
+    "pineapple",
+    "watermelon"
+  ],
+  "themes": {
+    "classic": {
+      "name": "Классическая",
+      "referenceSheet": "reference-01-classic.png",
+      "referenceSha256": "b4d0898ecdd60475da52b5c103f68d92beb630ff6fdb119b54e87ee08a252d17",
+      "boardColor": "#0B1020",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_classic_cherry",
+          "file": "board_fruit_classic_cherry.png",
+          "visibleBounds": [
+            12,
+            15,
+            244,
+            241
+          ],
+          "bitePoint": [
+            140,
+            136
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "43b3cb1a287d6ef0c2713275a7a392cc079d7bc7b95f58962de7c044dcc279c0"
+        },
+        "banana": {
+          "drawable": "board_fruit_classic_banana",
+          "file": "board_fruit_classic_banana.png",
+          "visibleBounds": [
+            12,
+            15,
+            244,
+            240
+          ],
+          "bitePoint": [
+            135,
+            189
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "3c9572870d6950f85f031d51b49be8adae6f1bd1f414d06a870d4e2fb5c59bfd"
+        },
+        "grapes": {
+          "drawable": "board_fruit_classic_grapes",
+          "file": "board_fruit_classic_grapes.png",
+          "visibleBounds": [
+            28,
+            12,
+            227,
+            244
+          ],
+          "bitePoint": [
+            117,
+            120
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "0f0b9cda626d0bd787bd0382eef874ec9bc059c4d426544f2762678c2f57f7cf"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_classic_strawberry",
+          "file": "board_fruit_classic_strawberry.png",
+          "visibleBounds": [
+            38,
+            12,
+            217,
+            244
+          ],
+          "bitePoint": [
+            127,
+            128
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "d36c97d4c1819e29a38d1093fffd9896bc9182f9fe27395e11e81917d73e8af9"
+        },
+        "apple": {
+          "drawable": "board_fruit_classic_apple",
+          "file": "board_fruit_classic_apple.png",
+          "visibleBounds": [
+            22,
+            12,
+            233,
+            244
+          ],
+          "bitePoint": [
+            131,
+            144
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "1a1b2f09b764ee9e6da4a6302a25d44bcf9f7675b7703011413d63ed0bf8cbd8"
+        },
+        "pear": {
+          "drawable": "board_fruit_classic_pear",
+          "file": "board_fruit_classic_pear.png",
+          "visibleBounds": [
+            42,
+            12,
+            213,
+            244
+          ],
+          "bitePoint": [
+            124,
+            168
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "0e81018dbbcdd3ed0fd81950932442ce5705bf8f0604ac55aac7aabf4327bfa3"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_classic_pineapple",
+          "file": "board_fruit_classic_pineapple.png",
+          "visibleBounds": [
+            43,
+            12,
+            213,
+            244
+          ],
+          "bitePoint": [
+            128,
+            163
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "7f1f0d85a8baa7389b3d0c10cd2678afcfcdb6bcce1d36a37fa3c24f753d32cd"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_classic_watermelon",
+          "file": "board_fruit_classic_watermelon.png",
+          "visibleBounds": [
+            12,
+            31,
+            244,
+            224
+          ],
+          "bitePoint": [
+            137,
+            140
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "e2db897c9342a8a9e5af13ed36255a541232ecddfcc7ed700b614ab940e13866"
+        }
+      }
+    },
+    "monokai": {
+      "name": "Monokai",
+      "referenceSheet": "reference-02-monokai.png",
+      "referenceSha256": "33cd79a1341936f4a30c412b4970533ac44b676da5375c2e0a9042a47158b86d",
+      "boardColor": "#272822",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_monokai_cherry",
+          "file": "board_fruit_monokai_cherry.png",
+          "visibleBounds": [
+            20,
+            12,
+            236,
+            244
+          ],
+          "bitePoint": [
+            137,
+            154
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "b081e523344a992c5ef0d1e6517d19d2ff18c8060252eacf9626756c6095733a"
+        },
+        "banana": {
+          "drawable": "board_fruit_monokai_banana",
+          "file": "board_fruit_monokai_banana.png",
+          "visibleBounds": [
+            12,
+            27,
+            244,
+            228
+          ],
+          "bitePoint": [
+            137,
+            183
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "685dfc68e4f0a28a5b9ff2343e5d834dea85ab912a04ed820424448fde9fd4ce"
+        },
+        "grapes": {
+          "drawable": "board_fruit_monokai_grapes",
+          "file": "board_fruit_monokai_grapes.png",
+          "visibleBounds": [
+            50,
+            12,
+            205,
+            244
+          ],
+          "bitePoint": [
+            127,
+            127
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "8f766c93b04daad08c6ee0cd9e9d663bdc9ecdfbe4e58a47541ff8170f418fb1"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_monokai_strawberry",
+          "file": "board_fruit_monokai_strawberry.png",
+          "visibleBounds": [
+            29,
+            12,
+            227,
+            244
+          ],
+          "bitePoint": [
+            127,
+            133
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "a105f0f80b85c140b30af0f765ac3acc5bb23fc333e7f586cf4c54e0438dc8e7"
+        },
+        "apple": {
+          "drawable": "board_fruit_monokai_apple",
+          "file": "board_fruit_monokai_apple.png",
+          "visibleBounds": [
+            19,
+            12,
+            237,
+            244
+          ],
+          "bitePoint": [
+            128,
+            146
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "ff4f3d68246ebc8f6653454dd0309107f5fbe5b8416ab5736ba7825c078fe34f"
+        },
+        "pear": {
+          "drawable": "board_fruit_monokai_pear",
+          "file": "board_fruit_monokai_pear.png",
+          "visibleBounds": [
+            43,
+            12,
+            212,
+            244
+          ],
+          "bitePoint": [
+            127,
+            165
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "bac0e5a85def597f09d572c39fee47b4cbcb591165c90e6a7668c702263f1a88"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_monokai_pineapple",
+          "file": "board_fruit_monokai_pineapple.png",
+          "visibleBounds": [
+            52,
+            12,
+            203,
+            244
+          ],
+          "bitePoint": [
+            130,
+            162
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "80e19018403bef41bd73d0b5a81d0314fa6ad431c0e41bce5db13a90e4c34ebb"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_monokai_watermelon",
+          "file": "board_fruit_monokai_watermelon.png",
+          "visibleBounds": [
+            12,
+            28,
+            244,
+            228
+          ],
+          "bitePoint": [
+            132,
+            145
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "9f84e4bcdb35335aa0e9cf5f448e3013fafa9148314f8eea324e7ee29c5c43f3"
+        }
+      }
+    },
+    "gruvbox": {
+      "name": "Gruvbox Dark",
+      "referenceSheet": "reference-03-gruvbox.png",
+      "referenceSha256": "8d324c33405ae8b3c5b7904d0257d43293f64952a1f15cad1b2d2cca934ba6cc",
+      "boardColor": "#282828",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_gruvbox_cherry",
+          "file": "board_fruit_gruvbox_cherry.png",
+          "visibleBounds": [
+            12,
+            13,
+            244,
+            242
+          ],
+          "bitePoint": [
+            138,
+            156
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "8d1d62abde6befc632c485cd096ad7493430de7827129f7adeb8609739e127d4"
+        },
+        "banana": {
+          "drawable": "board_fruit_gruvbox_banana",
+          "file": "board_fruit_gruvbox_banana.png",
+          "visibleBounds": [
+            12,
+            12,
+            243,
+            244
+          ],
+          "bitePoint": [
+            144,
+            195
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "78fd3f405be024ae91ed13f80321f6ab4c42df6ce71ba162061d7b3e51cf400b"
+        },
+        "grapes": {
+          "drawable": "board_fruit_gruvbox_grapes",
+          "file": "board_fruit_gruvbox_grapes.png",
+          "visibleBounds": [
+            28,
+            12,
+            228,
+            244
+          ],
+          "bitePoint": [
+            109,
+            112
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "dea047f3bb7a4118b34871636e71a7f0b58954176dcb1649bd5f1d79b10e129b"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_gruvbox_strawberry",
+          "file": "board_fruit_gruvbox_strawberry.png",
+          "visibleBounds": [
+            36,
+            12,
+            220,
+            244
+          ],
+          "bitePoint": [
+            128,
+            130
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "758b3e635cccc370d1e85a45c82d61bffb8d994b2eba60caac02dce07032b316"
+        },
+        "apple": {
+          "drawable": "board_fruit_gruvbox_apple",
+          "file": "board_fruit_gruvbox_apple.png",
+          "visibleBounds": [
+            22,
+            12,
+            233,
+            244
+          ],
+          "bitePoint": [
+            133,
+            145
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "c71e312209d833ce8d27728bfa83820f5cc0273e5b67f4d205d8bfc2321ee1b2"
+        },
+        "pear": {
+          "drawable": "board_fruit_gruvbox_pear",
+          "file": "board_fruit_gruvbox_pear.png",
+          "visibleBounds": [
+            38,
+            12,
+            218,
+            244
+          ],
+          "bitePoint": [
+            120,
+            165
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "3d224e9d89ccb419efd6f41f30a54092fde7819124605e240ba6536ac4b12c3b"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_gruvbox_pineapple",
+          "file": "board_fruit_gruvbox_pineapple.png",
+          "visibleBounds": [
+            47,
+            12,
+            208,
+            244
+          ],
+          "bitePoint": [
+            126,
+            156
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "038de515afd41b22d09420d646a7fbfc5643fa960ac50ee452a3374b0b6e00a9"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_gruvbox_watermelon",
+          "file": "board_fruit_gruvbox_watermelon.png",
+          "visibleBounds": [
+            12,
+            20,
+            244,
+            235
+          ],
+          "bitePoint": [
+            129,
+            150
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "f38393b82313b06f17dad58d6be4ffd02138882ef0f0f4e5a784cd03d29d0813"
+        }
+      }
+    },
+    "vscode": {
+      "name": "VS Code Dark+",
+      "referenceSheet": "reference-04-vscode.png",
+      "referenceSha256": "443b5e534f20fa129113e700fde6852a690558442c80c386ecc2f8e6fcb5672f",
+      "boardColor": "#1E1E1E",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_vscode_cherry",
+          "file": "board_fruit_vscode_cherry.png",
+          "visibleBounds": [
+            12,
+            13,
+            244,
+            242
+          ],
+          "bitePoint": [
+            133,
+            146
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "322e819ddd095b2d65f264caa5e51bfa1a020b5cd668aa52316d9ee7e8c1a3c2"
+        },
+        "banana": {
+          "drawable": "board_fruit_vscode_banana",
+          "file": "board_fruit_vscode_banana.png",
+          "visibleBounds": [
+            12,
+            16,
+            244,
+            239
+          ],
+          "bitePoint": [
+            143,
+            189
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "cf60bd752efdaa60d7cc9328f7c26b3912ea3f9b45776113300f8767b9de9dae"
+        },
+        "grapes": {
+          "drawable": "board_fruit_vscode_grapes",
+          "file": "board_fruit_vscode_grapes.png",
+          "visibleBounds": [
+            37,
+            12,
+            218,
+            244
+          ],
+          "bitePoint": [
+            117,
+            120
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "dd226235f1e13bd054145580ac25e8058e89b9cf47c368f1541a04703329297b"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_vscode_strawberry",
+          "file": "board_fruit_vscode_strawberry.png",
+          "visibleBounds": [
+            35,
+            12,
+            220,
+            244
+          ],
+          "bitePoint": [
+            126,
+            130
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "056746ad6e044cc0044ec616ff22bbcd0141b9d2ec53d0b202bdb680e030c2e2"
+        },
+        "apple": {
+          "drawable": "board_fruit_vscode_apple",
+          "file": "board_fruit_vscode_apple.png",
+          "visibleBounds": [
+            28,
+            12,
+            227,
+            244
+          ],
+          "bitePoint": [
+            127,
+            153
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "d3cfecb56973647630c9fadbdf013d32fee5b872e5166072422dc0fc23c48eed"
+        },
+        "pear": {
+          "drawable": "board_fruit_vscode_pear",
+          "file": "board_fruit_vscode_pear.png",
+          "visibleBounds": [
+            46,
+            12,
+            210,
+            244
+          ],
+          "bitePoint": [
+            127,
+            166
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "6ecc68bb6f12e3ffafa3009b8f3b36bff489377f59984dcccc2f3e578dcc2126"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_vscode_pineapple",
+          "file": "board_fruit_vscode_pineapple.png",
+          "visibleBounds": [
+            49,
+            12,
+            206,
+            244
+          ],
+          "bitePoint": [
+            129,
+            160
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "cf4a1ae0b5cce25813632fb6f08d79a8de7d8c709183f94665d693cd29bf1e2f"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_vscode_watermelon",
+          "file": "board_fruit_vscode_watermelon.png",
+          "visibleBounds": [
+            12,
+            26,
+            244,
+            230
+          ],
+          "bitePoint": [
+            146,
+            147
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "6208a74ada2015bf7632763124795105a8b7fdb96d1c4d2fdd291358ab9d4aab"
+        }
+      }
+    },
+    "dracula": {
+      "name": "Dracula",
+      "referenceSheet": "reference-05-dracula.png",
+      "referenceSha256": "17ac23751a25bbd2f3a765ff396942989f3320bd9dcdfdaac50b433a27aadc68",
+      "boardColor": "#282A36",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_dracula_cherry",
+          "file": "board_fruit_dracula_cherry.png",
+          "visibleBounds": [
+            12,
+            12,
+            243,
+            244
+          ],
+          "bitePoint": [
+            128,
+            147
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "99d4049654f2e0540d32080ab09ba7bb56208968058a9b727f70ee33b1d2fdde"
+        },
+        "banana": {
+          "drawable": "board_fruit_dracula_banana",
+          "file": "board_fruit_dracula_banana.png",
+          "visibleBounds": [
+            12,
+            37,
+            244,
+            218
+          ],
+          "bitePoint": [
+            133,
+            177
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "1bb1b11b71dd8613ddf98ea16536b306d5eafe07313d44c2ee7fb5bf7d02fe07"
+        },
+        "grapes": {
+          "drawable": "board_fruit_dracula_grapes",
+          "file": "board_fruit_dracula_grapes.png",
+          "visibleBounds": [
+            44,
+            12,
+            212,
+            244
+          ],
+          "bitePoint": [
+            123,
+            112
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "c95c32d62acad0e0432688a9e9697f970af0ad080e19d4a2cb30b88cce1dfef8"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_dracula_strawberry",
+          "file": "board_fruit_dracula_strawberry.png",
+          "visibleBounds": [
+            36,
+            12,
+            220,
+            244
+          ],
+          "bitePoint": [
+            127,
+            128
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "f0d80a37dd78f3d8cbcf44f96c0ca2821e1154c59edc1215c57373bca6da3ce6"
+        },
+        "apple": {
+          "drawable": "board_fruit_dracula_apple",
+          "file": "board_fruit_dracula_apple.png",
+          "visibleBounds": [
+            26,
+            12,
+            229,
+            244
+          ],
+          "bitePoint": [
+            127,
+            147
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "92401303cc5baefff402e8a9aa6b1194373e0768cb15b81b6ae266f1e6896777"
+        },
+        "pear": {
+          "drawable": "board_fruit_dracula_pear",
+          "file": "board_fruit_dracula_pear.png",
+          "visibleBounds": [
+            50,
+            12,
+            206,
+            244
+          ],
+          "bitePoint": [
+            129,
+            166
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "5e72c464e4956a536cb2b9b74301abab6f33b85b0bc5c0133da5c7c594881c58"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_dracula_pineapple",
+          "file": "board_fruit_dracula_pineapple.png",
+          "visibleBounds": [
+            50,
+            12,
+            205,
+            244
+          ],
+          "bitePoint": [
+            127,
+            154
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "ebe070777e67905f0b910bc3a033af8e0083ca29f09ca6188a06ad13d198f623"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_dracula_watermelon",
+          "file": "board_fruit_dracula_watermelon.png",
+          "visibleBounds": [
+            12,
+            33,
+            244,
+            223
+          ],
+          "bitePoint": [
+            135,
+            148
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "6cffaa7fab0fbd934fc1c9ade7c9237e17bc1ba41762a3d996a9a160a0b5d677"
+        }
+      }
+    },
+    "nord": {
+      "name": "Nord",
+      "referenceSheet": "reference-06-nord.png",
+      "referenceSha256": "45ef76b06261559281bcbe6970ba3de4d976743086c826169abfa726efa8d513",
+      "boardColor": "#2E3440",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_nord_cherry",
+          "file": "board_fruit_nord_cherry.png",
+          "visibleBounds": [
+            15,
+            12,
+            240,
+            244
+          ],
+          "bitePoint": [
+            127,
+            132
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "3630e26c312738109d6d96f8ef58715a42c418b88b92900148df0948a47aca71"
+        },
+        "banana": {
+          "drawable": "board_fruit_nord_banana",
+          "file": "board_fruit_nord_banana.png",
+          "visibleBounds": [
+            12,
+            26,
+            244,
+            229
+          ],
+          "bitePoint": [
+            132,
+            184
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "ad184326343e6d987b0edcaebcf645eda75731b5ce5c70109aab9864adbbf895"
+        },
+        "grapes": {
+          "drawable": "board_fruit_nord_grapes",
+          "file": "board_fruit_nord_grapes.png",
+          "visibleBounds": [
+            34,
+            12,
+            221,
+            244
+          ],
+          "bitePoint": [
+            111,
+            118
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "0ca58f48c350f1d375d6b45a33c79701314f9b6bda7f4eaf12a6d0de8d6fa3cb"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_nord_strawberry",
+          "file": "board_fruit_nord_strawberry.png",
+          "visibleBounds": [
+            34,
+            12,
+            221,
+            244
+          ],
+          "bitePoint": [
+            126,
+            134
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "56af7718ca02cb437ff0040ef821bf28e27105560047621d97470263bb571148"
+        },
+        "apple": {
+          "drawable": "board_fruit_nord_apple",
+          "file": "board_fruit_nord_apple.png",
+          "visibleBounds": [
+            23,
+            12,
+            233,
+            244
+          ],
+          "bitePoint": [
+            135,
+            145
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "f6bb1b6c101394f58a0161d8c5afae73e92bbbeca17d6f4aa7df0a4108f63fe7"
+        },
+        "pear": {
+          "drawable": "board_fruit_nord_pear",
+          "file": "board_fruit_nord_pear.png",
+          "visibleBounds": [
+            44,
+            12,
+            211,
+            244
+          ],
+          "bitePoint": [
+            125,
+            167
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "50f46b2c1647986b50a7ecf3e62e51380fd1d5fad28539ac12294d7ed6648146"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_nord_pineapple",
+          "file": "board_fruit_nord_pineapple.png",
+          "visibleBounds": [
+            53,
+            12,
+            203,
+            244
+          ],
+          "bitePoint": [
+            129,
+            149
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "8e22bedea006578cdd30cac40b1ac801ca6bb304c8250c82f78884710cfe8d5a"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_nord_watermelon",
+          "file": "board_fruit_nord_watermelon.png",
+          "visibleBounds": [
+            13,
+            29,
+            244,
+            226
+          ],
+          "bitePoint": [
+            139,
+            149
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "9a0800e33b76c594fc4ba98de5faa23055a33ff1fb693f81d4ad90b52623728c"
+        }
+      }
+    },
+    "solarized_light": {
+      "name": "Solarized Light",
+      "referenceSheet": "reference-07-solarized_light.png",
+      "referenceSha256": "6e3ced56af0ca3aa11fd950d73d7c4886105834a951542e5ebce2f2c7ce079a0",
+      "boardColor": "#FDF6E3",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_solarized_light_cherry",
+          "file": "board_fruit_solarized_light_cherry.png",
+          "visibleBounds": [
+            25,
+            12,
+            231,
+            244
+          ],
+          "bitePoint": [
+            135,
+            147
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "d979a4db8cefede8e8c293206f8401177188dad3a82fc66d4b5397823e226d5e"
+        },
+        "banana": {
+          "drawable": "board_fruit_solarized_light_banana",
+          "file": "board_fruit_solarized_light_banana.png",
+          "visibleBounds": [
+            12,
+            15,
+            244,
+            240
+          ],
+          "bitePoint": [
+            138,
+            193
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "e7d22bf30b7c75f57a0f6bb1d9217b4a611b56fef3949f6f810f6fd236c7f299"
+        },
+        "grapes": {
+          "drawable": "board_fruit_solarized_light_grapes",
+          "file": "board_fruit_solarized_light_grapes.png",
+          "visibleBounds": [
+            36,
+            12,
+            219,
+            244
+          ],
+          "bitePoint": [
+            137,
+            119
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "8d39fa896b1d622cf1a7ef151be7d46dd42067b94a1473a0d6edb94d43c8cd42"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_solarized_light_strawberry",
+          "file": "board_fruit_solarized_light_strawberry.png",
+          "visibleBounds": [
+            36,
+            12,
+            220,
+            244
+          ],
+          "bitePoint": [
+            127,
+            129
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "dbf2fbe9e07dda19028807a3ebe39d44ce3860c721298a3eca4097b92dea39a2"
+        },
+        "apple": {
+          "drawable": "board_fruit_solarized_light_apple",
+          "file": "board_fruit_solarized_light_apple.png",
+          "visibleBounds": [
+            23,
+            12,
+            232,
+            244
+          ],
+          "bitePoint": [
+            132,
+            145
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "f49820c5ffe92a66fc9c643de82a4021ec96326e7a521e4578ac1d1317c99df7"
+        },
+        "pear": {
+          "drawable": "board_fruit_solarized_light_pear",
+          "file": "board_fruit_solarized_light_pear.png",
+          "visibleBounds": [
+            40,
+            12,
+            215,
+            244
+          ],
+          "bitePoint": [
+            118,
+            168
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "b5bf0d812349a9abba3c02e238ffc571df064f777e55ca53b33dfdc26f10acd4"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_solarized_light_pineapple",
+          "file": "board_fruit_solarized_light_pineapple.png",
+          "visibleBounds": [
+            46,
+            12,
+            209,
+            244
+          ],
+          "bitePoint": [
+            127,
+            159
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "13020bf1736007249943f192e3a8296d3bce8edfd21e09880568bb919a20343d"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_solarized_light_watermelon",
+          "file": "board_fruit_solarized_light_watermelon.png",
+          "visibleBounds": [
+            12,
+            31,
+            244,
+            224
+          ],
+          "bitePoint": [
+            129,
+            145
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "1a2e5907058073629f1f18d7d96c518365a69b7eaea1aac856c955aa00fea4f3"
+        }
+      }
+    },
+    "solarized_dark": {
+      "name": "Solarized Dark",
+      "referenceSheet": "reference-08-solarized_dark.png",
+      "referenceSha256": "62904b973610c931ff549a89e8bf6e55abc9629b40bc8b069ab2ff9f7192b174",
+      "boardColor": "#002B36",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_solarized_dark_cherry",
+          "file": "board_fruit_solarized_dark_cherry.png",
+          "visibleBounds": [
+            12,
+            14,
+            244,
+            241
+          ],
+          "bitePoint": [
+            134,
+            153
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "f1075be35be38fd9f9c57a1aeb1c80ef06facbc511dc04d3430f77aca53b2073"
+        },
+        "banana": {
+          "drawable": "board_fruit_solarized_dark_banana",
+          "file": "board_fruit_solarized_dark_banana.png",
+          "visibleBounds": [
+            12,
+            17,
+            244,
+            237
+          ],
+          "bitePoint": [
+            138,
+            189
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "e924bdb78e93a6174e749354b731a05176fcebf24920087cab406b3e9494b4ff"
+        },
+        "grapes": {
+          "drawable": "board_fruit_solarized_dark_grapes",
+          "file": "board_fruit_solarized_dark_grapes.png",
+          "visibleBounds": [
+            37,
+            12,
+            219,
+            244
+          ],
+          "bitePoint": [
+            121,
+            125
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "c05163a3dea9bb61b7418d887b9fa720cca442afe8a53946d0ef6cd84942f33d"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_solarized_dark_strawberry",
+          "file": "board_fruit_solarized_dark_strawberry.png",
+          "visibleBounds": [
+            36,
+            12,
+            218,
+            244
+          ],
+          "bitePoint": [
+            125,
+            128
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "c3d2446ae2193998b9c05f516e50bee729a20f97e50f00687b06c92f581bbfc8"
+        },
+        "apple": {
+          "drawable": "board_fruit_solarized_dark_apple",
+          "file": "board_fruit_solarized_dark_apple.png",
+          "visibleBounds": [
+            22,
+            12,
+            233,
+            244
+          ],
+          "bitePoint": [
+            134,
+            145
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "c172a2e3fd84c141d499e2247864cc3ecdcbe487ff782577d22c456fa08e457b"
+        },
+        "pear": {
+          "drawable": "board_fruit_solarized_dark_pear",
+          "file": "board_fruit_solarized_dark_pear.png",
+          "visibleBounds": [
+            46,
+            12,
+            210,
+            244
+          ],
+          "bitePoint": [
+            128,
+            168
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "3987422571e265afb0c9667323568bebc16f05e0e9e5147fcdf11f373c8b99d3"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_solarized_dark_pineapple",
+          "file": "board_fruit_solarized_dark_pineapple.png",
+          "visibleBounds": [
+            53,
+            12,
+            202,
+            244
+          ],
+          "bitePoint": [
+            127,
+            157
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "eb3f5ea3521f08778133019972914b862f4cf4859800f66a00df757c4f2d42cc"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_solarized_dark_watermelon",
+          "file": "board_fruit_solarized_dark_watermelon.png",
+          "visibleBounds": [
+            12,
+            22,
+            244,
+            233
+          ],
+          "bitePoint": [
+            141,
+            148
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "8f6d3c147a7c4077d44313a33f49f41c37388b6d1ee3707406c34ec3065c2a65"
+        }
+      }
+    },
+    "github_light": {
+      "name": "GitHub Light",
+      "referenceSheet": "reference-09-github_light.png",
+      "referenceSha256": "d3db4bab25ba5e2f5e73c2261ded54aa9db24af9f13b25dceef9658d0fc78e2e",
+      "boardColor": "#FFFFFF",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_github_light_cherry",
+          "file": "board_fruit_github_light_cherry.png",
+          "visibleBounds": [
+            12,
+            12,
+            244,
+            243
+          ],
+          "bitePoint": [
+            127,
+            129
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "1b29c931d958dafa0a94b1143a5b9e95b193bbd421048c06ec87972d36a986b2"
+        },
+        "banana": {
+          "drawable": "board_fruit_github_light_banana",
+          "file": "board_fruit_github_light_banana.png",
+          "visibleBounds": [
+            12,
+            15,
+            244,
+            241
+          ],
+          "bitePoint": [
+            143,
+            188
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "65c53a8f0689c6d5737312eda10f33a51cf43cfb8862ceba06882bda95d98d5d"
+        },
+        "grapes": {
+          "drawable": "board_fruit_github_light_grapes",
+          "file": "board_fruit_github_light_grapes.png",
+          "visibleBounds": [
+            32,
+            12,
+            224,
+            244
+          ],
+          "bitePoint": [
+            129,
+            124
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "0e60455666bd8aadace7ebb514c9c722587100c77cf6b6850c181b608a88e5c3"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_github_light_strawberry",
+          "file": "board_fruit_github_light_strawberry.png",
+          "visibleBounds": [
+            39,
+            12,
+            216,
+            244
+          ],
+          "bitePoint": [
+            126,
+            126
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "c47a3dd60001374aea9e646cfe740e65df786aa411b99826ef98c18a461be741"
+        },
+        "apple": {
+          "drawable": "board_fruit_github_light_apple",
+          "file": "board_fruit_github_light_apple.png",
+          "visibleBounds": [
+            29,
+            12,
+            226,
+            244
+          ],
+          "bitePoint": [
+            128,
+            149
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "8cc8cc7d530acb967b3dd3073c676f0a7edb5e45eb7f2abcd837a2b6862b2554"
+        },
+        "pear": {
+          "drawable": "board_fruit_github_light_pear",
+          "file": "board_fruit_github_light_pear.png",
+          "visibleBounds": [
+            43,
+            12,
+            213,
+            244
+          ],
+          "bitePoint": [
+            126,
+            167
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "805d205da5e866024432109f7bfbcd8954ffaf822e444c1db94193b2d3e39bb1"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_github_light_pineapple",
+          "file": "board_fruit_github_light_pineapple.png",
+          "visibleBounds": [
+            58,
+            12,
+            198,
+            244
+          ],
+          "bitePoint": [
+            127,
+            151
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "06708fd8108fd0287c7963ee2488b112827ba7e6e966dd8fa35c33833a485d0a"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_github_light_watermelon",
+          "file": "board_fruit_github_light_watermelon.png",
+          "visibleBounds": [
+            12,
+            26,
+            244,
+            229
+          ],
+          "bitePoint": [
+            128,
+            149
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "b31722a028c334a307889d3b513b0f6800c08671146905cb0c5e82be2f7756cc"
+        }
+      }
+    },
+    "tokyo_night": {
+      "name": "Tokyo Night",
+      "referenceSheet": "reference-10-tokyo_night.png",
+      "referenceSha256": "ae393cb067000b0278b8ec86a2130e467fab1e6d08f8fb4244cf936129c8510d",
+      "boardColor": "#1A1B26",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_tokyo_night_cherry",
+          "file": "board_fruit_tokyo_night_cherry.png",
+          "visibleBounds": [
+            12,
+            12,
+            244,
+            243
+          ],
+          "bitePoint": [
+            133,
+            138
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "23f090191155ad9daf753270d9f090abd7aca9f48450dc5a44b9074a203de79a"
+        },
+        "banana": {
+          "drawable": "board_fruit_tokyo_night_banana",
+          "file": "board_fruit_tokyo_night_banana.png",
+          "visibleBounds": [
+            12,
+            24,
+            244,
+            232
+          ],
+          "bitePoint": [
+            138,
+            189
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "258153892d984f5a88cac94789e526d5482d1c3f6d6b077ba16f4662fc8984bb"
+        },
+        "grapes": {
+          "drawable": "board_fruit_tokyo_night_grapes",
+          "file": "board_fruit_tokyo_night_grapes.png",
+          "visibleBounds": [
+            32,
+            12,
+            223,
+            244
+          ],
+          "bitePoint": [
+            119,
+            117
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "f14db8c360ae01eeeeefac451753764c694ce9e1b34e2e319a11fefc9d672d17"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_tokyo_night_strawberry",
+          "file": "board_fruit_tokyo_night_strawberry.png",
+          "visibleBounds": [
+            31,
+            12,
+            225,
+            244
+          ],
+          "bitePoint": [
+            126,
+            130
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "dfe8044b85549c66ad9be25fda11e26645919221b885ccf5289428d167f98224"
+        },
+        "apple": {
+          "drawable": "board_fruit_tokyo_night_apple",
+          "file": "board_fruit_tokyo_night_apple.png",
+          "visibleBounds": [
+            24,
+            12,
+            231,
+            244
+          ],
+          "bitePoint": [
+            135,
+            149
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "d0aaeb5b5c063871ebe219464a2ea03e22a8f00d3e860475d0357697c92aed36"
+        },
+        "pear": {
+          "drawable": "board_fruit_tokyo_night_pear",
+          "file": "board_fruit_tokyo_night_pear.png",
+          "visibleBounds": [
+            41,
+            12,
+            214,
+            244
+          ],
+          "bitePoint": [
+            124,
+            165
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "99a2906e6e5cf235469c89f8579b882d1fc9731499a27a0fd6d66badb1ad14c1"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_tokyo_night_pineapple",
+          "file": "board_fruit_tokyo_night_pineapple.png",
+          "visibleBounds": [
+            50,
+            12,
+            206,
+            244
+          ],
+          "bitePoint": [
+            130,
+            161
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "8aec3337c13b75f5041ffe53035207e965957156918059f9670070f1a6cae04f"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_tokyo_night_watermelon",
+          "file": "board_fruit_tokyo_night_watermelon.png",
+          "visibleBounds": [
+            12,
+            30,
+            244,
+            226
+          ],
+          "bitePoint": [
+            128,
+            145
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "bb70ef28a9908631f6289f28e60837acf43c9c3a90c4f249a9befb17d9c48746"
+        }
+      }
+    },
+    "catppuccin": {
+      "name": "Catppuccin Mocha",
+      "referenceSheet": "reference-11-catppuccin.png",
+      "referenceSha256": "720bf326f1dd2db57e3d3b62dafcdf728e3175ea2c4c48f8fa0598242bb552fe",
+      "boardColor": "#1E1E2E",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_catppuccin_cherry",
+          "file": "board_fruit_catppuccin_cherry.png",
+          "visibleBounds": [
+            12,
+            14,
+            244,
+            242
+          ],
+          "bitePoint": [
+            132,
+            149
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "410fae8c10321c916bb9a0bf974aecfee81c22634528e0c347a038b590ea7635"
+        },
+        "banana": {
+          "drawable": "board_fruit_catppuccin_banana",
+          "file": "board_fruit_catppuccin_banana.png",
+          "visibleBounds": [
+            12,
+            21,
+            244,
+            235
+          ],
+          "bitePoint": [
+            136,
+            185
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "7ceda786e774d743894caf1f90486732402eeaeda7a32eac8c33e1dae2dd9d05"
+        },
+        "grapes": {
+          "drawable": "board_fruit_catppuccin_grapes",
+          "file": "board_fruit_catppuccin_grapes.png",
+          "visibleBounds": [
+            32,
+            12,
+            224,
+            244
+          ],
+          "bitePoint": [
+            118,
+            122
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "fa59a5326e5347f90c9a434ee70418e5cd6408055ae8acbe6efe603b52cbb041"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_catppuccin_strawberry",
+          "file": "board_fruit_catppuccin_strawberry.png",
+          "visibleBounds": [
+            38,
+            12,
+            218,
+            244
+          ],
+          "bitePoint": [
+            128,
+            135
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "180e1479a7940cdc9377c142db21741fb85d5946008528302b06c8fb06c02d96"
+        },
+        "apple": {
+          "drawable": "board_fruit_catppuccin_apple",
+          "file": "board_fruit_catppuccin_apple.png",
+          "visibleBounds": [
+            22,
+            12,
+            234,
+            244
+          ],
+          "bitePoint": [
+            127,
+            153
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "7ce5983aedc889f194747ad186cde62514785edd6b82371a198b993c8d12ff05"
+        },
+        "pear": {
+          "drawable": "board_fruit_catppuccin_pear",
+          "file": "board_fruit_catppuccin_pear.png",
+          "visibleBounds": [
+            44,
+            12,
+            211,
+            244
+          ],
+          "bitePoint": [
+            127,
+            166
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "d1974cae788530f00ade817b215ddd4d5305a89ebe1092e013d9ad40a41bdd25"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_catppuccin_pineapple",
+          "file": "board_fruit_catppuccin_pineapple.png",
+          "visibleBounds": [
+            53,
+            12,
+            202,
+            244
+          ],
+          "bitePoint": [
+            125,
+            154
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "24fdda80ce257a58275a17524b3e4834267954cccb3f04879e6a2f897221a4ee"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_catppuccin_watermelon",
+          "file": "board_fruit_catppuccin_watermelon.png",
+          "visibleBounds": [
+            12,
+            34,
+            244,
+            222
+          ],
+          "bitePoint": [
+            127,
+            142
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "4b587572d47d1bd83185cf9eb0a2e991915a6f13a8c3215fab3b508765854f4f"
+        }
+      }
+    },
+    "synthwave_84": {
+      "name": "SynthWave ’84",
+      "referenceSheet": "reference-12-synthwave_84.png",
+      "referenceSha256": "6efe5aeade8780af34b8cec937953d2ecb9df7776e472a80d2cf4ba97fed29ff",
+      "boardColor": "#262335",
+      "sprites": {
+        "cherry": {
+          "drawable": "board_fruit_synthwave_84_cherry",
+          "file": "board_fruit_synthwave_84_cherry.png",
+          "visibleBounds": [
+            12,
+            17,
+            244,
+            238
+          ],
+          "bitePoint": [
+            123,
+            144
+          ],
+          "referenceCell": [
+            0,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            0,
+            462,
+            462
+          ],
+          "sha256": "6fe285706dc9cd21b3e493cfb4d6c9c04fe1f1965fa38e9d35a5ca87efc6918d"
+        },
+        "banana": {
+          "drawable": "board_fruit_synthwave_84_banana",
+          "file": "board_fruit_synthwave_84_banana.png",
+          "visibleBounds": [
+            12,
+            12,
+            244,
+            244
+          ],
+          "bitePoint": [
+            137,
+            185
+          ],
+          "referenceCell": [
+            0,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            0,
+            905,
+            462
+          ],
+          "sha256": "76ed3e20032d93d48edfe2c6072ddff9cf36db616467973f9b8d488d055323ad"
+        },
+        "grapes": {
+          "drawable": "board_fruit_synthwave_84_grapes",
+          "file": "board_fruit_synthwave_84_grapes.png",
+          "visibleBounds": [
+            36,
+            12,
+            219,
+            244
+          ],
+          "bitePoint": [
+            123,
+            125
+          ],
+          "referenceCell": [
+            0,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            0,
+            1348,
+            462
+          ],
+          "sha256": "c0a6498c860eb0bfabab0eda22fbd9f72cb7efbb31f1e6e31cad516e4f0b0af3"
+        },
+        "strawberry": {
+          "drawable": "board_fruit_synthwave_84_strawberry",
+          "file": "board_fruit_synthwave_84_strawberry.png",
+          "visibleBounds": [
+            40,
+            12,
+            216,
+            244
+          ],
+          "bitePoint": [
+            128,
+            135
+          ],
+          "referenceCell": [
+            0,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            0,
+            1774,
+            462
+          ],
+          "sha256": "85b814d6d1222beaaee96dbae916f1c7b67fb20b21c96d7c69fcf90f0a3eefe2"
+        },
+        "apple": {
+          "drawable": "board_fruit_synthwave_84_apple",
+          "file": "board_fruit_synthwave_84_apple.png",
+          "visibleBounds": [
+            21,
+            12,
+            234,
+            244
+          ],
+          "bitePoint": [
+            131,
+            147
+          ],
+          "referenceCell": [
+            1,
+            0
+          ],
+          "sourceGridBox": [
+            0,
+            426,
+            462,
+            887
+          ],
+          "sha256": "1636c976c17e644c50feef2ba0f91ce1c8c8f77c9133f595177a87f4ef5d3179"
+        },
+        "pear": {
+          "drawable": "board_fruit_synthwave_84_pear",
+          "file": "board_fruit_synthwave_84_pear.png",
+          "visibleBounds": [
+            43,
+            12,
+            212,
+            244
+          ],
+          "bitePoint": [
+            126,
+            166
+          ],
+          "referenceCell": [
+            1,
+            1
+          ],
+          "sourceGridBox": [
+            426,
+            426,
+            905,
+            887
+          ],
+          "sha256": "579c8edf51e6206949fbd627c87753ab94e18bc82973a6d711fca18402db5af6"
+        },
+        "pineapple": {
+          "drawable": "board_fruit_synthwave_84_pineapple",
+          "file": "board_fruit_synthwave_84_pineapple.png",
+          "visibleBounds": [
+            44,
+            12,
+            212,
+            244
+          ],
+          "bitePoint": [
+            128,
+            162
+          ],
+          "referenceCell": [
+            1,
+            2
+          ],
+          "sourceGridBox": [
+            869,
+            426,
+            1348,
+            887
+          ],
+          "sha256": "8a2ca65d05cefe179721b400a4fc61bf4d559af777da31e4a21851f20076dfbd"
+        },
+        "watermelon": {
+          "drawable": "board_fruit_synthwave_84_watermelon",
+          "file": "board_fruit_synthwave_84_watermelon.png",
+          "visibleBounds": [
+            12,
+            34,
+            244,
+            222
+          ],
+          "bitePoint": [
+            136,
+            146
+          ],
+          "referenceCell": [
+            1,
+            3
+          ],
+          "sourceGridBox": [
+            1312,
+            426,
+            1774,
+            887
+          ],
+          "sha256": "7ca0296641822f33afa7f578636dd16a930d379ac274397f179f3831c3551825"
+        }
+      }
+    }
+  }
+}
