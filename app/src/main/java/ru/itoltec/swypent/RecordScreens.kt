@@ -82,7 +82,8 @@ internal fun NewRecordScreen(model: GameViewModel, previousBest: Long) {
 private fun NewRecordScore(theme: RecordScreenTheme, score: Long, previousBest: Long) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         RecordSurface(theme, RecordPart.SCORE, Modifier.fillMaxWidth().heightIn(min = 68.dp)) {
-            Text(recordScoreText(score), Modifier.padding(horizontal = 14.dp, vertical = 8.dp).testTag("newRecordScore"),
+            Text(recordScoreText(score),
+                Modifier.padding(horizontal = 14.dp, vertical = 8.dp).testTag("newRecordScore"),
                 color = theme.ink(RecordPart.SCORE), fontFamily = theme.typography.score, fontSize = 39.sp,
                 textAlign = TextAlign.Center)
         }
