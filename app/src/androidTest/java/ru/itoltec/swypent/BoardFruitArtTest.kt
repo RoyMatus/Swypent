@@ -134,7 +134,9 @@ class BoardFruitArtTest {
         assertEquals(sprites["classic", Fruit.BANANA], sprites["legacy", Fruit.BANANA])
     }
 
-    private fun assertOpaqueBite(label: String, entry: JSONObject, sprite: BoardFruitSprite, source: Bitmap, pitch: Size) {
+    private fun assertOpaqueBite(
+        label: String, entry: JSONObject, sprite: BoardFruitSprite, source: Bitmap, pitch: Size,
+    ) {
         val coordinates = entry.getJSONArray("bitePoint")
         val x = coordinates.getInt(0)
         val y = coordinates.getInt(1)
@@ -145,8 +147,10 @@ class BoardFruitArtTest {
         assertTrue("$label bite must touch an opaque pixel", Color.alpha(source.getPixel(x, y)) >= 230)
         val scale = 1.16f * minOf(pitch.width / bounds.width(), pitch.height / bounds.height())
         val bite = sprite.bitePoint(target, pitch)
-        assertEquals("$label bite x", pitch.width * (target.x + .5f) + (x - bounds.exactCenterX()) * scale, bite.x, .001f)
-        assertEquals("$label bite y", pitch.height * (target.y + .5f) + (y - bounds.exactCenterY()) * scale, bite.y, .001f)
+        val expectedX = pitch.width * (target.x + .5f) + (x - bounds.exactCenterX()) * scale
+        val expectedY = pitch.height * (target.y + .5f) + (y - bounds.exactCenterY()) * scale
+        assertEquals("$label bite x", expectedX, bite.x, .001f)
+        assertEquals("$label bite y", expectedY, bite.y, .001f)
     }
 
     @Test fun fruitCollectionDoesNotMoveTheBoard() {

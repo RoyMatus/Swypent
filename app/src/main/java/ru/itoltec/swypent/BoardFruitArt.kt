@@ -22,6 +22,10 @@ import org.json.JSONObject
 
 private const val BOARD_FRUIT_SPAN = 1.16f
 private const val FRUIT_MANIFEST = "swypent_fruits/manifest.json"
+private const val BOUNDS_LEFT_INDEX = 0
+private const val BOUNDS_TOP_INDEX = 1
+private const val BOUNDS_RIGHT_INDEX = 2
+private const val BOUNDS_BOTTOM_INDEX = 3
 
 /** The source bounds are half-open in pixels at alpha ≥8. */
 internal data class BoardFruitSprite(
@@ -81,8 +85,10 @@ internal class BoardFruitSprites private constructor(private val sprites: Map<St
             val bite = entry.getJSONArray("bitePoint")
             return BoardFruitSprite(
                 drawable,
-                Rect(bounds.getInt(0).toFloat(), bounds.getInt(1).toFloat(),
-                    bounds.getInt(2).toFloat(), bounds.getInt(3).toFloat()),
+                Rect(
+                    bounds.getInt(BOUNDS_LEFT_INDEX).toFloat(), bounds.getInt(BOUNDS_TOP_INDEX).toFloat(),
+                    bounds.getInt(BOUNDS_RIGHT_INDEX).toFloat(), bounds.getInt(BOUNDS_BOTTOM_INDEX).toFloat(),
+                ),
                 Offset(bite.getInt(0).toFloat(), bite.getInt(1).toFloat()),
             )
         }
