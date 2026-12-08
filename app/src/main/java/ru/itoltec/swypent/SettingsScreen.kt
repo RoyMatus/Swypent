@@ -158,7 +158,7 @@ private fun RandomThemeSetting(model: GameViewModel) {
         .toggleable(model.randomThemeEnabled, interactionSource = interaction, indication = null,
             role = Role.Switch, onValueChange = model.options::setRandomTheme),
         verticalAlignment = Alignment.CenterVertically) {
-        Text("Менять тему каждый раунд", Modifier.weight(1f), color = menuUiPalette().text,
+        Text("Менять тему в новой партии", Modifier.weight(1f), color = menuUiPalette().text,
             fontSize = 14.sp, fontWeight = FontWeight.Medium)
         MenuSwitch(model.randomThemeEnabled, onCheckedChange = null,
             modifier = Modifier.testTag("randomThemeBox"), interactionSource = interaction)

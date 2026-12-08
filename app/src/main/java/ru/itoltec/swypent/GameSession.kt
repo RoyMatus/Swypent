@@ -69,7 +69,7 @@ private fun validateSession(state: GameState) {
     require(body[1].move(state.direction) == body.first())
     require(state.eaten >= body.size - BoardGeometry.INITIAL_LENGTH)
     require(state.startingLevel in GameRules.MIN_STARTING_LEVEL..GameRules.MAX_STARTING_LEVEL)
-    require(state.completedRounds <= state.score / GameRules.ROUND_SCORE)
+    require(state.completedRounds <= fruitCount(state.score) / Fruit.entries.size)
     require((listOf(state.direction) + state.turns).zipWithNext().all { (a, b) -> a != b && !a.opposes(b) })
     val food = state.food
     if (food == null) require(state.boardFull && state.gameOver)

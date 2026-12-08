@@ -4,7 +4,7 @@ Choose an explicit emulator serial and keep device evidence outside a worktree s
 
 | Behavior | Verification |
 | --- | --- |
-| Turns, wall/body/tail, fruit placement, full board, reachable victory and score carry | GameEngineTest |
+| Turns, wall/body/tail, fruit placement, full board and uninterrupted growth across former round boundaries | GameEngineTest |
 | Tap, rejected/released/cancelled swipe, hold delay and tempo | GestureControllerTest and SnakeLifecycleTest |
 | Save/restore, active time and result deduplication | SnakeLifecycleTest and StartingLevelTest |
 | Seven-track cycles, single track, off and frozen gap | PlaylistClockTest |

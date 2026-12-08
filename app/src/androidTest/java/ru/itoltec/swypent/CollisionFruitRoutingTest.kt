@@ -106,9 +106,9 @@ class CollisionFruitRoutingTest {
         assertEquals(listOf(Triple("COLLISION", false, false)), events(wall, sound = false))
     }
 
-    @Test fun terminalPickupsAreFruitAndNotCollisions() {
-        val nextPickupWins = pickup.copy(score = (GameRules.ROUND_SCORE - GameRules.fruitPoints(1)).toLong())
-        assertEquals(listOf(Triple("FRUIT", true, false)), events(nextPickupWins))
+    @Test fun oldRoundBoundaryIsAnOrdinaryPickupAndFullBoardHasNoCollision() {
+        val nearBoundary = pickup.copy(score = 80_000L - GameRules.fruitPoints(1))
+        assertEquals(listOf(Triple("FRUIT", true, true)), events(nearBoundary))
 
         val cells = (0 until BoardGeometry.HEIGHT).flatMap { row ->
             val columns = if (row % 2 == 0) 0 until BoardGeometry.WIDTH else BoardGeometry.WIDTH - 1 downTo 0
@@ -122,8 +122,8 @@ class CollisionFruitRoutingTest {
         val ordinary = pickup.copy(food = null)
         assertTrue(events(ordinary).isEmpty())
         assertTrue(events(ordinary, manual = false).isEmpty())
-        val nearRoundEnd = ordinary.copy(score = GameRules.ROUND_SCORE.toLong() - 1)
-        assertTrue(events(nearRoundEnd).isEmpty())
+        val nearBoundary = ordinary.copy(score = 79_999L)
+        assertTrue(events(nearBoundary).isEmpty())
     }
 
     @Test fun restoredLossDoesNotReplayTheCollisionCue() {

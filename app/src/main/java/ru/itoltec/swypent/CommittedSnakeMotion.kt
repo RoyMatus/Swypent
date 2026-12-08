@@ -41,8 +41,7 @@ internal class CommittedSnakeMotion {
 
     /** Retarget the outstanding path without skipping any committed edge. */
     fun commit(before: GameState, after: GameState, at: Long, deadline: Long) {
-        val roundEnded = before.gameOver || after.gameOver || after.victoryPending
-        if (roundEnded || before.body == after.body) {
+        if (before.gameOver || after.gameOver || before.body == after.body) {
             reset()
             return
         }

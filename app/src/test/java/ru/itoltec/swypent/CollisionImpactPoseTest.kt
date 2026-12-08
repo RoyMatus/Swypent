@@ -100,13 +100,13 @@ class CollisionImpactPoseTest {
         }
     }
 
-    @Test fun victoryAndFinalGrowthDoNotCreateAnImpact() {
+    @Test fun oldRoundBoundaryAndFinalGrowthDoNotCreateAnImpact() {
         val initial = engine.newGame(1)
-        val nearingVictory = initial.copy(score = 79_999,
+        val nearBoundary = initial.copy(score = 79_999,
             food = Food(initial.body.first().move(initial.direction), Fruit.CHERRY))
-        val victory = engine.step(nearingVictory)
-        assertTrue(victory.victoryPending)
-        assertNull(CollisionImpactPose.fromStep(nearingVictory, victory))
+        val afterBoundary = engine.step(nearBoundary)
+        assertTrue(afterBoundary.score > 80_000L)
+        assertNull(CollisionImpactPose.fromStep(nearBoundary, afterBoundary))
 
         val path = (0 until BoardGeometry.HEIGHT).flatMap { row ->
             val columns = 0 until BoardGeometry.WIDTH

@@ -18,7 +18,6 @@ internal fun AppScreen(model: GameViewModel, updates: AppUpdates?, onExit: () ->
     else if (model.screen == GameScreen.LEGAL) LegalScreen()
     else if (model.screen == GameScreen.HELP) HelpScreen(model)
     else if (model.screen == GameScreen.SETTINGS) SettingsScreen(model)
-    else if (model.screen == GameScreen.VICTORY) VictoryScreen(model)
     else if (model.screen == GameScreen.RECORD) RecordScreen(model)
     else if (model.screen in listOf(GameScreen.GAME_OVER, GameScreen.RESULTS)) ResultsScreen(model)
     else model.game?.let { GameContent(model, it) }

@@ -15,7 +15,7 @@ internal const val COLLISION_DURATION_MS = 840L
 
 /** A paused game is owned by the model while the ordinary menu is displayed. */
 enum class GameScreen {
-    MENU, SETTINGS, HELP, CONTACTS, PRIVACY, LEGAL, PLAYING, COLLISION, GAME_OVER, RESULTS, RECORD, VICTORY
+    MENU, SETTINGS, HELP, CONTACTS, PRIVACY, LEGAL, PLAYING, COLLISION, GAME_OVER, RESULTS, RECORD
 }
 
 /**
@@ -82,10 +82,6 @@ class GameViewModel internal constructor(
     val launchIntroPending by derivedStateOf { launchIntroMillis < LaunchIntroMotion.DURATION }
     val launchLogoAssembled by derivedStateOf { launchIntroMillis >= 2650L }
     private var recordAtStart = restored?.recordAtStart ?: statistics.bestFor(initialState)
-    /** Every qualifying round compares with the immutable record before this run, including after restoration. */
-    internal val canShareRoundRecord: Boolean get() = game?.let {
-        it.victoryPending && !it.gameOver && it.score > recordAtStart
-    } == true
     private var playedMillis = restored?.playedMillis ?: 0L
     private val feedback = feedback ?: if (autoTick) AndroidGameFeedback(application) else SilentFeedback
     var soundEnabled by mutableStateOf(preferences.getBoolean("sound", true))
@@ -99,8 +95,6 @@ class GameViewModel internal constructor(
     var paletteId by mutableStateOf(GamePalettes.find(preferences.getString("palette", null)).id)
         private set
     var randomThemeEnabled by mutableStateOf(preferences.getBoolean("random_theme", false))
-        private set
-    var victoryAnimationMillis by mutableStateOf(0L)
         private set
     internal var collisionImpact by mutableStateOf<CollisionImpactPose?>(null)
         private set
@@ -139,24 +133,11 @@ class GameViewModel internal constructor(
         simulation.scheduleNextEvent()
     }
 
-    /** Retains the looping celebration phase across Activity recreation and pauses. */
-    fun advanceVictoryAnimation(delta: Long) {
-        if (activeForeground && screen == GameScreen.VICTORY)
-            victoryAnimationMillis = VictoryMotion.advance(victoryAnimationMillis, delta)
-    }
-
     /** Retains intro progress across Activity recreation; background time does not advance it. */
     fun advanceLaunchIntro(delta: Long) {
         if (activeForeground && launchIntroPending)
             launchIntroMillis = (launchIntroMillis + delta.coerceIn(0L, LaunchIntroMotion.DURATION))
                 .coerceAtMost(LaunchIntroMotion.DURATION)
-    }
-
-    /** Starts a fresh board only after explicit victory confirmation. */
-    fun nextRound() {
-        val state = game ?: return
-        if (!activeForeground || screen != GameScreen.VICTORY || !state.victoryPending) return
-        startPlaying(engine.nextRound(state), freshBoard = true)
     }
 
     fun newGame() {
@@ -176,13 +157,8 @@ class GameViewModel internal constructor(
     fun resume() {
         val state = game ?: return
         if (!activeForeground || screen == GameScreen.PLAYING || state.gameOver) return
-        if (state.victoryPending) {
-            screen = GameScreen.VICTORY
-            simulation.syncOrdinaryMusic()
-        } else {
-            val remaining = timeline.baseRemaining(lastAccountedAt, state.stepMillis)
-            startPlaying(state, freshBoard = false, remaining = remaining)
-        }
+        val remaining = timeline.baseRemaining(lastAccountedAt, state.stepMillis)
+        startPlaying(state, freshBoard = false, remaining = remaining)
     }
 
     private fun startPlaying(state: GameState, freshBoard: Boolean, remaining: Long = state.stepMillis) {
@@ -190,12 +166,11 @@ class GameViewModel internal constructor(
         movement.reset()
         feedback.stop()
         game = state
-        if (freshBoard) options.randomizeRoundTheme()
+        if (freshBoard) options.randomizeNewGameTheme()
         lastAccountedAt = clock()
         timeline = GameTimeline(state.stepMillis, lastAccountedAt, remaining)
         simulation.anticipateTurn(state, lastAccountedAt)
-        screen = if (state.victoryPending) GameScreen.VICTORY else GameScreen.PLAYING
-        if (state.victoryPending) victoryAnimationMillis = 0L
+        screen = GameScreen.PLAYING
         simulation.syncOrdinaryMusic()
         simulation.saveSession()
         simulation.scheduleNextEvent()
@@ -214,7 +189,7 @@ class GameViewModel internal constructor(
             simulation.account(now)
             game?.let { timeline.setHeld(false, now, it.stepMillis) }
             screen = GameScreen.MENU
-        } else if (screen == GameScreen.VICTORY) screen = GameScreen.MENU
+        }
         gestures.cancel()
         simulation.syncOrdinaryMusic()
         feedback.stop()
@@ -386,7 +361,7 @@ class GameViewModel internal constructor(
             val next = when {
                 !musicEnabled || !activeForeground -> MusicMode.SILENT
                 screen == GameScreen.PLAYING -> MusicMode.GAME
-                screen == GameScreen.VICTORY || screen == GameScreen.RECORD -> MusicMode.RECORD
+                screen == GameScreen.RECORD -> MusicMode.RECORD
                 screen == GameScreen.GAME_OVER || screen == GameScreen.COLLISION -> MusicMode.SILENT
                 else -> MusicMode.MENU
             }
@@ -435,7 +410,7 @@ class GameViewModel internal constructor(
 
         fun anticipateTurn(state: GameState, at: Long) {
             val direction = state.turns.firstOrNull() ?: return
-            if (!state.victoryPending && animationsEnabled()) {
+            if (animationsEnabled()) {
                 movement.anticipate(state, direction, at, timeline.deadline,
                     canRound = engine.canEnter(state, state.body.first().move(direction)))
             }
@@ -452,23 +427,16 @@ class GameViewModel internal constructor(
             } else movement.reset()
             movementGeneration++
             when {
-                next.gameOver -> commitLoss(previous, next)
-                next.victoryPending -> {
-                    gestures.cancel()
-                    feedback.stop()
-                    if (next.body.size > previous.body.size) feedback.play(FeedbackEvent.FRUIT, soundEnabled, false)
-                    screen = GameScreen.VICTORY
-                    victoryAnimationMillis = 0L
-                }
+                next.gameOver -> commitTerminalStep(previous, next)
                 next.body.size > previous.body.size -> {
                     feedback.play(FeedbackEvent.FRUIT, soundEnabled, vibrationAllowed)
                 }
             }
             if (next != previous && !next.gameOver) saveSession()
-            if (next.gameOver || next.victoryPending) syncOrdinaryMusic()
+            if (next.gameOver) syncOrdinaryMusic()
         }
 
-        private fun commitLoss(previous: GameState, next: GameState) {
+        private fun commitTerminalStep(previous: GameState, next: GameState) {
             val contactAt = clock()
             finishedAt = System.currentTimeMillis()
             gestures.cancel()
@@ -481,7 +449,7 @@ class GameViewModel internal constructor(
                 next.body.size > previous.body.size -> feedback.play(FeedbackEvent.FRUIT, soundEnabled, false)
             }
             val impact = contact?.takeIf { animationsEnabled() }
-            if (impact == null) screen = lossScreen()
+            if (impact == null) screen = terminalResultScreen()
             else {
                 collisionStartedAt = contactAt
                 collisionElapsedMs = 0L
@@ -502,11 +470,11 @@ class GameViewModel internal constructor(
             feedback.stopCollisionCascade()
             collisionImpact = null
             collisionElapsedMs = 0L
-            screen = lossScreen()
+            screen = terminalResultScreen()
             syncOrdinaryMusic()
         }
 
-        private fun lossScreen() = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
+        private fun terminalResultScreen() = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
 
         fun saveSession() {
             val state = game ?: return
@@ -559,13 +527,13 @@ class GameViewModel internal constructor(
         /** Uses the same persistent manual selection as the settings picker. */
         fun cyclePalette(forward: Boolean) = setPalette(GamePalettes.adjacentId(paletteId, forward))
 
-        /** Enabling takes effect at the next round, never mid-game or on resume. */
+        /** Enabling takes effect at the next new game, never mid-game or on resume. */
         fun setRandomTheme(enabled: Boolean) {
             randomThemeEnabled = enabled
             preferences.edit { putBoolean("random_theme", enabled) }
         }
 
-        fun randomizeRoundTheme() {
+        fun randomizeNewGameTheme() {
             if (randomThemeEnabled) {
                 paletteId = GamePalettes.randomId(paletteId, paletteRandom)
                 feedback.setPalette(paletteId)
@@ -618,7 +586,7 @@ class GameViewModel internal constructor(
                 completedRounds = state.completedRounds, startingLevel = state.startingLevel)
             latestResult = result
             currentResultId = result.id
-            requestRecordName = existing == null && state.score > recordAtStart
+            requestRecordName = existing == null && !state.boardFull && state.score > recordAtStart
             if (existing == null) {
                 results = listOf(result) + results
                 resultStore.write(results)
