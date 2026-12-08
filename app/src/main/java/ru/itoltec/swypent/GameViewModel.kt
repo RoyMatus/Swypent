@@ -185,7 +185,8 @@ class GameViewModel internal constructor(
             simulation.scheduleNextEvent()
             return
         }
-        if (screen == GameScreen.PLAYING) {
+        val wasPlaying = screen == GameScreen.PLAYING
+        if (wasPlaying) {
             val now = clock()
             simulation.account(now)
             game?.let { timeline.setTempo(MovementTempo.BASE, now, it.stepMillis) }
@@ -194,7 +195,7 @@ class GameViewModel internal constructor(
         gestures.cancel()
         simulation.syncOrdinaryMusic()
         feedback.stop()
-        if (game?.gameOver != true) simulation.saveSession()
+        if (wasPlaying && game?.gameOver != true) simulation.saveSession()
         simulation.scheduleNextEvent()
     }
 
@@ -309,7 +310,9 @@ class GameViewModel internal constructor(
         }
 
         fun pointerDown(x: Float, y: Float, time: Long) {
-            if (simulation.playing) gestures.down(x, y, time)
+            if (!simulation.playing) return
+            gestures.down(x, y, time)
+            simulation.scheduleNextEvent()
         }
 
         fun pointerMove(x: Float, y: Float, time: Long) {
@@ -347,8 +350,9 @@ class GameViewModel internal constructor(
             playedMillis + (clock() - lastAccountedAt).coerceAtLeast(0L)
         } else null
 
+    private val foodAhead by derivedStateOf { game?.let(engine::approachingFood) }
     internal val approachingFood: Food?
-        get() = game?.takeIf { simulation.playing }?.let(engine::approachingFood)
+        get() = if (simulation.playing) foodAhead else null
 
     internal val snakeBiteCue: SnakeBiteCue?
         get() = approachingFood?.takeIf { animationsEnabled() }

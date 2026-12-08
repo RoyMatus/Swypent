@@ -39,6 +39,12 @@ The full local gate executes the complete Android instrumentation suite once. Pi
 
 Use a single risk-based plan per ticket. Reuse successful evidence only while its inputs/configuration remain valid; mark cached/up-to-date JVM tasks as reused. Do not habitually clean, rerun unchanged suites or retry failures until green. Preserve diagnostics, identify the cause and rerun the failed scope and affected neighbors. Record actual queue, build, analysis, emulator and test time separately; do not infer speedups from unlike scopes or cold/warm comparisons.
 
+## Epic verification
+
+- Use one linked worktree and topic branch per issue and a dedicated epic integration branch. Run only the focused tests that cover the affected behavior and relevant smoke or static checks; record the exact commit, commands, results, and any unverified risk. Do not run `Invoke-LocalChecks.ps1 -Mode PR` for each epic child. Its selector can expand shared or unmapped changes into full regression. Integrate child branches in dependency order into the epic branch, not directly into protected `main`. After each successful integration and its scoped checks, close the child issue with the integration commit and evidence, noting that release verification is pending.
+- After every child issue is closed, commit any release version change and run `Invoke-LocalChecks.ps1 -Mode Full` once for the single final epic PR to `main`. That run is the final integrated regression and merge gate. Use the existing exact-head checks and merge procedure; no exception to main protection or evidence validation. For a release, promote equivalent Full evidence to the exact merged `main` tree as documented above, then complete signed verification. If the candidate tree changes or its gate fails, fix the issue and validate the new candidate; do not treat failed or stale evidence as passing.
+- Standalone PR verification is unchanged. No tooling or test scope override is needed; the split is between work on the epic branch and the final gated PR to `main`.
+
 ## SonarQube Cloud exception
 
 Provide the Swypent organization/project configuration and an analysis token to the local scanner through private local configuration/environment. Never print, commit or upload the token. A GitHub Actions secret cannot be read back to provision a local token. Keep automatic analysis disabled to avoid duplicate scans. App changes require a successful Quality Gate (`sonar.qualitygate.wait=true`); missing credentials, failed analysis or timeout block verification. Documentation-only changes need no Sonar scan.

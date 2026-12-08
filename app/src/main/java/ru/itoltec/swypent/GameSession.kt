@@ -29,9 +29,13 @@ internal class SessionStore(private val preferences: SharedPreferences) {
 internal fun encodeSession(session: GameSession): String {
     val s = session.state
     val food = s.food?.let { JSONObject().put("cell", it.cell.toJson()).put("fruit", it.fruit.name) }
+    val body = JSONArray()
+    s.body.forEach { body.put(it.toJson()) }
+    val turns = JSONArray()
+    s.turns.forEach { turns.put(it.name) }
     return JSONObject().put("id", session.id).put("version", s.rulesVersion)
-        .put("body", JSONArray(s.body.map(Cell::toJson))).put("food", food)
-        .put("direction", s.direction.name).put("turns", JSONArray(s.turns.map { it.name }))
+        .put("body", body).put("food", food)
+        .put("direction", s.direction.name).put("turns", turns)
         .put("score", s.score).put("eaten", s.eaten).put("start", s.startingLevel)
         .put("rounds", s.completedRounds).put("over", s.gameOver).put("played", session.playedMillis)
         .put("remaining", session.remainingMillis).put("best", session.recordAtStart)
@@ -76,5 +80,5 @@ private fun validateSession(state: GameState) {
     else require(BoardGeometry.contains(food.cell) && food.cell !in body)
 }
 
-private fun Cell.toJson(): JSONArray = JSONArray(listOf(x, y))
+private fun Cell.toJson(): JSONArray = JSONArray().put(x).put(y)
 private fun JSONArray.toCell(): Cell = Cell(getInt(0), getInt(1))
