@@ -108,6 +108,7 @@ FULL_SOURCES = {
     "SegmentPopWaveform.kt",
     "SnakeArmorOrder.kt",
     "SnakeArmorLightingRenderer.kt",
+    "SnakeLightingBatch.kt",
     "SnakeScaleLighting.kt",
     "SnakeArtwork.kt",
     "SnakeBlinkArt.kt",
