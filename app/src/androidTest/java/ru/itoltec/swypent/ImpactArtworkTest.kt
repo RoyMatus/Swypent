@@ -145,6 +145,8 @@ class ImpactArtworkTest {
     @Test fun wallArtIsClippedByEveryBoardEdge() {
         val fixtures = fixtures().filter { it.kind == CollisionImpactKind.WALL }
         var fixture by mutableStateOf(fixtures.first())
+        val contactMillis = 200L
+        var elapsedMillis by mutableStateOf(contactMillis)
         val palette = GamePalettes.find("nord")
         val guard = 8
         val width = BoardGeometry.WIDTH * 30
@@ -157,12 +159,15 @@ class ImpactArtworkTest {
             val impact = checkNotNull(CollisionImpactPose.fromStep(short, after))
             Box(Modifier.background(Color.Magenta).testTag("impactGuard").padding(with(density) { guard.toDp() })) {
                 Box(Modifier.size(with(density) { width.toDp() }, with(density) { height.toDp() })) {
-                    SnakeBoard(after, palette, impact = impact, impactElapsedMs = 200L)
+                    SnakeBoard(after, palette, impact = impact, impactElapsedMs = elapsedMillis)
                 }
             }
         }
-        for (wall in fixtures) {
-            compose.runOnIdle { fixture = wall }
+        for (wall in fixtures) for (elapsed in listOf(contactMillis, 280L)) {
+            compose.runOnIdle {
+                fixture = wall
+                elapsedMillis = elapsed
+            }
             val image = compose.onNodeWithTag("impactGuard").captureToImage().asAndroidBitmap()
             try {
                 assertEquals(width + 2 * guard, image.width)
@@ -175,8 +180,8 @@ class ImpactArtworkTest {
                     (x !in guard until guard + width || y !in guard until guard + height) &&
                         pixels[index] != AndroidColor.MAGENTA
                 }
-                assertFalse("${wall.heading} leaked art beyond the playable board", leaked)
-                assertAuthoredWallPixels(wall, image, guard, width, height)
+                assertFalse("${wall.heading} leaked art beyond the playable board at $elapsed ms", leaked)
+                if (elapsed == contactMillis) assertAuthoredWallPixels(wall, image, guard, width, height)
             } finally {
                 image.recycle()
             }

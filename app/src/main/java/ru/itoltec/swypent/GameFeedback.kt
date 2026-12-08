@@ -11,6 +11,10 @@ interface GameFeedback {
     fun setVibrationStrength(percent: Int) = Unit
     /** Plays only the sound and vibration enabled by user settings. */
     fun play(event: FeedbackEvent, sound: Boolean, vibration: Boolean)
+    /** Starts the segment pops from the elapsed time of a new, sound-enabled impact. */
+    fun playCollisionCascade(segmentCount: Int, elapsedMillis: () -> Long) = Unit
+    /** Stops segment pops independently of the original contact cue. */
+    fun stopCollisionCascade() = Unit
     /** Tests the motor with one pulse when vibration is explicitly enabled. */
     fun previewVibration() = Unit
     /** Stops vibration without muting any permitted sound. */

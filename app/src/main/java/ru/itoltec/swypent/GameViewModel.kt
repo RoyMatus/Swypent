@@ -11,7 +11,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.viewModelScope
 
 private enum class MusicPopupTransfer { NONE, OPENING, CLOSING }
-private const val COLLISION_DURATION_MS = 840L
+internal const val COLLISION_DURATION_MS = 840L
 
 /** A paused game is owned by the model while the ordinary menu is displayed. */
 enum class GameScreen {
@@ -487,6 +487,7 @@ class GameViewModel internal constructor(
                 collisionElapsedMs = 0L
                 collisionImpact = impact
                 screen = GameScreen.COLLISION
+                if (soundEnabled) feedback.playCollisionCascade(next.body.size) { clock() - contactAt }
             }
         }
 
@@ -498,6 +499,7 @@ class GameViewModel internal constructor(
         }
 
         fun finishCollision() {
+            feedback.stopCollisionCascade()
             collisionImpact = null
             collisionElapsedMs = 0L
             screen = lossScreen()
