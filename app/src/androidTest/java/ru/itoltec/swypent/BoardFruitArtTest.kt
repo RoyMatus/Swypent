@@ -93,31 +93,41 @@ class BoardFruitArtTest {
         assertBoardStableAcrossFruitAwards()
     }
 
-    @Test fun fruitCounterKeepsCompactBoardFixedThroughQuickStartAndDigitChange() {
+    @Test fun centeredScoreKeepsCompactBoardFixedAcrossDigitChangeAndFruitAward() {
         val engine = GameEngine(kotlin.random.Random(47))
         val quickStart = engine.newGame(5)
         showBoard(compact = true)
-        val counter = compose.onNodeWithTag("fruitsEaten")
+        val score = compose.onNodeWithTag("score")
         val board = compose.onNodeWithTag("snakeBoard", useUnmergedTree = true)
-        compose.runOnIdle { state = quickStart }
+        compose.runOnIdle { state = quickStart.copy(score = 999L) }
         assertEquals(5, quickStart.level)
-        counter.assertContentDescriptionEquals("Съедено фруктов: 0")
-        val counterBounds = counter.fetchSemanticsNode().boundsInRoot
+        score.assertContentDescriptionEquals("Очки 999")
+        compose.onNodeWithTag("fruitsEaten", useUnmergedTree = true).assertDoesNotExist()
         val boardBounds = board.fetchSemanticsNode().boundsInRoot
+        assertEquals(boardBounds.center.x, score.fetchSemanticsNode().boundsInRoot.center.x, 1f)
 
         val headNext = quickStart.body.first().move(quickStart.direction)
         compose.runOnIdle {
-            state = quickStart.copy(eaten = 99, score = 79_999L, food = Food(headNext, Fruit.CHERRY))
+            state = state.copy(score = 1_000L)
         }
-        counter.assertContentDescriptionEquals("Съедено фруктов: 99")
-        assertEquals(counterBounds, counter.fetchSemanticsNode().boundsInRoot)
+        score.assertContentDescriptionEquals("Очки 1000")
         assertEquals(boardBounds, board.fetchSemanticsNode().boundsInRoot)
+        assertEquals(boardBounds.center.x, score.fetchSemanticsNode().boundsInRoot.center.x, 1f)
 
+        compose.runOnIdle {
+            state = quickStart.copy(score = 79_999L, food = Food(headNext, Fruit.CHERRY))
+        }
         compose.runOnIdle { state = engine.step(state) }
-        counter.assertContentDescriptionEquals("Съедено фруктов: 100")
-        assertEquals(counterBounds, counter.fetchSemanticsNode().boundsInRoot)
+        score.assertContentDescriptionEquals("Очки 81999")
         assertEquals(boardBounds, board.fetchSemanticsNode().boundsInRoot)
+        assertEquals(boardBounds.center.x, score.fetchSemanticsNode().boundsInRoot.center.x, 1f)
 
+        compose.runOnIdle { state = state.copy(score = Long.MAX_VALUE) }
+        score.assertContentDescriptionEquals("Очки ${Long.MAX_VALUE}")
+        val scoreBounds = score.fetchSemanticsNode().boundsInRoot
+        assertEquals(boardBounds, board.fetchSemanticsNode().boundsInRoot)
+        assertEquals(boardBounds.center.x, scoreBounds.center.x, 1f)
+        assertTrue(scoreBounds.left >= boardBounds.left && scoreBounds.right <= boardBounds.right)
     }
 
     private fun assertBoardStableAcrossFruitAwards() {

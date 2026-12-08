@@ -16,11 +16,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,13 +25,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -47,26 +41,18 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import ru.itoltec.swypent.ui.theme.SwypentTheme
 
-private const val SCORE_FONT_FIT_STEPS = 12
 private const val SCORE_PULSE_LEG_MILLIS = 110
 
 
@@ -212,72 +198,27 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
 private fun screenMenuSkin(palette: GamePalette, screen: GameScreen, cropPreview: Boolean): MenuSkin? =
     rememberMenuSkin(palette).takeIf { usesMenuSkin(screen, cropPreview) }
 
-/** Fits one HUD line using the same typography that draws it. */
-@Composable
-private fun fittedHudStyle(text: String, style: TextStyle, widthPx: Int): TextStyle {
-    val density = LocalDensity.current
-    val measurer = rememberTextMeasurer()
-    return remember(text, widthPx, density, style, measurer) {
-        val bounds = Constraints(minWidth = widthPx, maxWidth = widthPx)
-        fun fits(candidate: TextStyle): Boolean = !measurer.measure(text, style = candidate,
-            constraints = bounds, softWrap = false, maxLines = 1).hasVisualOverflow
-        if (fits(style)) style else {
-            // Measure the actual constrained paragraph rather than assuming proportional glyph widths.
-            var low = .1f
-            var high = style.fontSize.value
-            repeat(SCORE_FONT_FIT_STEPS) {
-                val middle = (low + high) / 2
-                if (fits(style.copy(fontSize = middle.sp))) low = middle else high = middle
-            }
-            style.copy(fontSize = low.sp)
-        }
-    }
-}
-
-/** Keeps the run's fruit count separate from the digital score. */
+/** Shows the unchanged digital score while keeping the board's top edge stable. */
 @Composable
 internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
     val displayed = remember(state.score) { displayScore(state.score) }
     val scale = rememberScorePulse(state)
-    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        val laneWidth = maxWidth * .55f
-        val scoreHeight = minOf(27.dp, laneWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
-        Column(Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.End) {
-            DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
-                modifier = Modifier.graphicsLayer {
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
-                    scaleX = scale.value
-                    scaleY = scale.value
-                }.semantics {
-                    this[ScorePulseScale] = scale.value
-                    contentDescription = "Очки $displayed"
-                }.testTag("score"))
-        }
-        FruitsEaten(state.eaten, maxWidth - laneWidth, Modifier.align(Alignment.TopStart))
-    }
-}
-
-@Composable
-private fun FruitsEaten(eaten: Int, width: Dp, modifier: Modifier) {
-    val text = eaten.toString()
-    val description = stringResource(R.string.fruits_eaten_description, eaten)
     val typography = MaterialTheme.typography
-    val style = typography.titleMedium
-    // Reserve the same two-line band at this font scale so the field stays in place.
     val height = with(LocalDensity.current) {
-        (style.lineHeight.roundToPx() + typography.bodyMedium.lineHeight.roundToPx()).toDp()
+        (typography.titleMedium.lineHeight.roundToPx() + typography.bodyMedium.lineHeight.roundToPx()).toDp()
     }
-    val iconSize = minOf(20.dp, width / 3)
-    val gap = minOf(6.dp, width / 6)
-    val textWidthPx = with(LocalDensity.current) {
-        (width.roundToPx() - iconSize.roundToPx() - gap.roundToPx()).coerceAtLeast(0)
-    }
-    Row(modifier.width(width).height(height).testTag("fruitsEaten").clearAndSetSemantics {
-        contentDescription = description
-    }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
-        FruitIcon(Fruit.APPLE, Modifier.size(iconSize))
-        Text(text, color = LocalGamePalette.current.text, maxLines = 1, softWrap = false,
-            style = fittedHudStyle(text, style.copy(fontWeight = FontWeight.Bold), textWidthPx))
+    BoxWithConstraints(modifier.fillMaxWidth().height(height).padding(horizontal = 20.dp),
+        contentAlignment = Alignment.TopCenter) {
+        val scoreHeight = minOf(27.dp, maxWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
+        DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
+            modifier = Modifier.graphicsLayer {
+                transformOrigin = TransformOrigin(.5f, 0f)
+                scaleX = scale.value
+                scaleY = scale.value
+            }.semantics {
+                this[ScorePulseScale] = scale.value
+                contentDescription = "Очки $displayed"
+            }.testTag("score"))
     }
 }
 
