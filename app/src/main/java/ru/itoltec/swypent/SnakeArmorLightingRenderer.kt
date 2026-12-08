@@ -32,6 +32,7 @@ private val neutralLight = Color.rgb(NEUTRAL, NEUTRAL, NEUTRAL)
 internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: SnakeLightingProfile) {
     private val light = SnakeScaleLighting(profile)
     private val sweep = SnakeLightSweep()
+    private var sweepOrigin = 0f
     private var sweepStation = 0f
     private val sweepKey = SWEEP_KEY_BASE + profile.key.opacity * SWEEP_KEY_GAIN
     private val sweepFill = profile.fill.opacity * SWEEP_FILL_GAIN
@@ -58,7 +59,10 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
 
     fun drawBatch(canvas: Canvas) = batch.draw(canvas)
 
-    fun prepareSweep(playedMs: Long, tailStation: Float) = sweep.prepare(playedMs, tailStation, TILE_HALF_LENGTH)
+    fun prepareSweep(playedMs: Long, headStation: Float, tailStation: Float) {
+        sweepOrigin = headStation
+        sweep.prepare(playedMs, tailStation - headStation, TILE_HALF_LENGTH)
+    }
 
     fun appendStraight(source: Rect, x: Float, y: Float, angle: Float, cell: Size) {
         val row = if (source.top == 0) 0 else atlas.width / ARMOR_TILE_SIZE
@@ -75,16 +79,16 @@ internal class SnakeArmorLightingRenderer(private val atlas: Bitmap, profile: Sn
         batch.appendBent(source, bent, positions, cell)
     }
 
-    fun prepare(x: Float, y: Float, angle: Float, index: Int, slot: Int, station: Float = index.toFloat()) {
-        sweepStation = station
-        if (!sweep.active) light.prepare(x, y, angle, index, slot)
+    fun prepare(x: Float, y: Float, angle: Float, index: Int, slot: Int, station: Float) {
+        if (sweep.active) sweepStation = station - sweepOrigin
+        else light.prepare(x, y, angle, index, slot)
     }
 
     fun drawStraight(canvas: Canvas, source: Rect) = draw(canvas, source, straight, straightTiles, 0)
 
-    fun prepareBent(rows: FloatArray, index: Int, slot: Int, station: Float = index.toFloat()) {
+    fun prepareBent(rows: FloatArray, index: Int, slot: Int, station: Float) {
         if (sweep.active) {
-            sweepStation = station
+            sweepStation = station - sweepOrigin
             return
         }
         val center = (ARMOR_MESH_ROWS / 2) * ARMOR_MESH_ROW_COORDINATES
