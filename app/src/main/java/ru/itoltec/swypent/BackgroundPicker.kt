@@ -94,7 +94,8 @@ internal fun BackgroundCropPreview(background: CustomBackground) {
         val width = with(density) { maxWidth.toPx() }
         val height = with(density) { maxHeight.toPx() }
         BackgroundImageLayer(background.draft, background.draftCrop)
-        GameGridBackground(Modifier.windowInsetsPadding(gridInsets.only(WindowInsetsSides.Top)))
+        GameGridBackground(Modifier.windowInsetsPadding(gridInsets.only(WindowInsetsSides.Top))
+            .padding(top = playfieldTopPadding))
         Box(Modifier.fillMaxSize().testTag("backgroundCropGestures")
             .pointerInput(background, width, height) {
                 detectTransformGestures { focus, pan, zoom, _ ->
