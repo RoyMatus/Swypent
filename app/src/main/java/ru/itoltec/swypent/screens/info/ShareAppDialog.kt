@@ -94,22 +94,16 @@ internal fun shareAppDownload(context: Context, url: String): Boolean = try {
     false
 }
 
-/** The latest published GitHub Release provides the APK for every new app build. */
-internal const val APK_DOWNLOAD_URL =
-    "https://github.com/RoyMatus/Swypent/releases"
-
-/** Shows the canonical store link, a scannable QR code, and Android sharing actions. */
 @Composable
-internal fun ShareAppDialog(onDismiss: () -> Unit) = DownloadLinkDialog(onDismiss, directApk = false)
+internal fun ShareAppDialog(onDismiss: () -> Unit) = DownloadLinkDialog(onDismiss, ruStore = false)
 
 @Composable
-internal fun ApkDownloadDialog(onDismiss: () -> Unit) = DownloadLinkDialog(onDismiss, directApk = true)
+internal fun RuStoreShareDialog(onDismiss: () -> Unit) = DownloadLinkDialog(onDismiss, ruStore = true)
 
 @Composable
-private fun DownloadLinkDialog(onDismiss: () -> Unit, directApk: Boolean) {
+private fun DownloadLinkDialog(onDismiss: () -> Unit, ruStore: Boolean) {
     val context = LocalContext.current
-    val url = if (directApk) APK_DOWNLOAD_URL
-        else context.getString(R.string.app_download_url)
+    val url = context.getString(if (ruStore) R.string.rustore_download_url else R.string.app_download_url)
     val qr = remember(url) { downloadQrBitmap(url).asImageBitmap() }
     var actionUnavailable by remember { mutableStateOf(false) }
 
@@ -126,19 +120,19 @@ private fun DownloadLinkDialog(onDismiss: () -> Unit, directApk: Boolean) {
                 .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }) {
             Column(Modifier.padding(24.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (directApk) "Релизы Swypent" else "Swypent на GitHub",
+                Text(if (ruStore) "Swypent в RuStore" else "Swypent на GitHub",
                     style = MaterialTheme.typography.headlineSmall)
-                Text(if (directApk) "Отсканируйте код, чтобы открыть страницу релизов"
+                Text(if (ruStore) "Отсканируйте код, чтобы открыть страницу Swypent в RuStore"
                     else "Отсканируйте код, чтобы открыть проект Swypent")
                 Image(qr, contentDescription = null,
                     modifier = Modifier.fillMaxWidth().aspectRatio(1f)
-                        .testTag(if (directApk) "apkQr" else "downloadQr")
-                        .semantics { contentDescription = if (directApk) "QR-код страницы релизов Swypent"
+                        .testTag(if (ruStore) "apkQr" else "downloadQr")
+                        .semantics { contentDescription = if (ruStore) "QR-код страницы Swypent в RuStore"
                             else "QR-код ссылки на Swypent на GitHub" },
                     filterQuality = FilterQuality.None)
                 Text(url, style = MaterialTheme.typography.bodySmall)
                 AppActionButton("Поделиться ссылкой", ActionStyle.SECONDARY,
-                    Modifier.fillMaxWidth().testTag(if (directApk) "shareApk" else "shareDownload")) {
+                    Modifier.fillMaxWidth().testTag(if (ruStore) "shareApk" else "shareDownload")) {
                     actionUnavailable = !shareAppDownload(context, url)
                 }
                 if (actionUnavailable) Text("Нет приложения для передачи ссылки.",

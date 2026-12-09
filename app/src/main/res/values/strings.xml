@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">Swypent</string>
     <string name="app_download_url">https://github.com/RoyMatus/Swypent</string>
+    <string name="rustore_download_url" translatable="false">https://www.rustore.ru/catalog/app/ru.itoltec.swypent</string>
 </resources>
