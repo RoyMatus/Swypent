@@ -8,6 +8,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.audio.MenuTheme
+import ru.itoltec.swypent.audio.MusicMode
+import ru.itoltec.swypent.audio.MusicPlayback
+import ru.itoltec.swypent.audio.MusicSelection
+import ru.itoltec.swypent.audio.Song
+import ru.itoltec.swypent.session.GameViewModel
 
 class MusicIntegrationTest {
     @get:Rule val storage = IsolatedStorageRule()

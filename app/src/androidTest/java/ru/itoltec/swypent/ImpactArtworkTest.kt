@@ -48,6 +48,23 @@ import java.io.File
 import java.io.Writer
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import ru.itoltec.swypent.appearance.GamePalettes
+import ru.itoltec.swypent.background.deleteBackgroundCopy
+import ru.itoltec.swypent.board.CollisionImpactKind
+import ru.itoltec.swypent.board.CollisionImpactPose
+import ru.itoltec.swypent.board.ImpactAtlases
+import ru.itoltec.swypent.board.ImpactPoint
+import ru.itoltec.swypent.board.SnakeBoard
+import ru.itoltec.swypent.game.BoardGeometry
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Direction
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameEngine
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.menu.LocalMenuSkyAnimations
+import ru.itoltec.swypent.session.GameScreen
+import ru.itoltec.swypent.session.GameViewModel
 
 /** Captures the real losing step with the authored board fixtures and a controlled monotonic clock. */
 @SdkSuppress(minSdkVersion = 26)

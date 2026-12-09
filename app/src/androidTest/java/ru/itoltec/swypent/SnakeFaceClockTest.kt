@@ -8,6 +8,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.board.snakeBlinkFrame
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Direction
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.session.GameScreen
+import ru.itoltec.swypent.session.GameViewModel
 
 class SnakeFaceClockTest {
     @get:Rule val storage = IsolatedStorageRule()

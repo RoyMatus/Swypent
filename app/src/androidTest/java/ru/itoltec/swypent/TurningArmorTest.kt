@@ -15,6 +15,19 @@ import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import ru.itoltec.swypent.appearance.GamePalettes
+import ru.itoltec.swypent.board.MotionFrame
+import ru.itoltec.swypent.board.MovementSlice
+import ru.itoltec.swypent.board.SnakeArmorOrder
+import ru.itoltec.swypent.board.SnakeBoardArtwork
+import ru.itoltec.swypent.board.TurnBend
+import ru.itoltec.swypent.board.armorLightingDecodeFilter
+import ru.itoltec.swypent.board.encodeArmorLightingTile
+import ru.itoltec.swypent.board.snakeArtworkFor
+import ru.itoltec.swypent.board.snakeRotation
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Direction
+import ru.itoltec.swypent.game.GameState
 
 class TurningArmorTest {
     @Test fun bendChangesTheOutlineWithoutLosingTheScale() {

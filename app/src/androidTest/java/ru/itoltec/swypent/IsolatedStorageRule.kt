@@ -1,8 +1,9 @@
-﻿package ru.itoltec.swypent
+package ru.itoltec.swypent
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import org.junit.rules.ExternalResource
+import ru.itoltec.swypent.game.GameStorage
 
 /** Подменяет хранилище до создания Activity, чтобы тесты не изменяли данные пользователя. */
 class IsolatedStorageRule : ExternalResource() {

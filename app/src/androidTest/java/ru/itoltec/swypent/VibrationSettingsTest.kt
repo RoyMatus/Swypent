@@ -22,6 +22,7 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.session.GameViewModel
 
 /** Exercise accessible slider input and settings reachability across screen/font sizes. */
 class VibrationSettingsTest {

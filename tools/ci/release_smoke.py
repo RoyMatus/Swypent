@@ -11,6 +11,12 @@ import time
 import xml.etree.ElementTree as ET
 
 
+def node_has_label(node, *labels):
+    return node.get('enabled') == 'true' and any(
+        node.get(attribute, '').casefold() == label.casefold()
+        for attribute in ('text', 'content-desc') for label in labels)
+
+
 def game_over_score(nodes):
     """Find the result card's numeric score immediately before its unit."""
     labels = [node.get('text') or node.get('content-desc') for node in nodes
@@ -18,8 +24,9 @@ def game_over_score(nodes):
     labels = [label for label in labels if label]
     if not {'Игра окончена', 'Итоги партии'}.issubset(labels):
         return None
-    return next((score for score, unit in zip(labels, labels[1:])
-                 if unit == 'очков' and re.fullmatch(r'[0-9]+', score)), None)
+    return next((''.join(score.split()) for score, unit in zip(labels, labels[1:])
+                 if unit == 'очков' and re.fullmatch(r'[0-9]+|[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3})+', score)),
+                None)
 
 
 @contextmanager
@@ -87,8 +94,7 @@ def main():
 
     def find(*labels):
         def find_label(snapshot):
-            return next((node for node in snapshot if node.get('enabled') == 'true'
-                         and (node.get('text') in labels or node.get('content-desc') in labels)), None)
+            return next((node for node in snapshot if node_has_label(node, *labels)), None)
         return wait_for(find_label, f'any of {labels!r}')
 
     def click(label, pause_during_play=False):
@@ -128,7 +134,7 @@ def main():
         screenshot('release-game')
         # A randomly placed fruit on the straight path can prompt for a record name.
         end_screen = find('Игра окончена', 'Новый рекорд')
-        if 'Новый рекорд' in (end_screen.get('text'), end_screen.get('content-desc')):
+        if node_has_label(end_screen, 'Новый рекорд'):
             adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
             find('Игра окончена')
         score = wait_for(game_over_score, 'the game-over result and numeric score')

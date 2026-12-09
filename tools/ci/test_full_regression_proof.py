@@ -82,7 +82,7 @@ class FullRegressionProofTests(unittest.TestCase):
 
     def test_mixed_full_selection_can_produce_complete_evidence(self):
         outputs = select(["app/src/main/AndroidManifest.xml",
-                          "app/src/main/java/ru/itoltec/swypent/GameEngine.kt"])
+                          "app/src/main/java/ru/itoltec/swypent/game/GameEngine.kt"])
         steps = {name: {"outcome": "success"} for name in
                  ("changes", "dependencies", "detekt", "build", "jvm", "quality_reports", "sonar", "device")}
         environment = {"CHECK_OUTPUTS": json.dumps(outputs), "CHECK_STEPS": json.dumps(steps),
@@ -101,7 +101,7 @@ class FullRegressionProofTests(unittest.TestCase):
                     path = root / 'app/build' / name.removeprefix('quality/')
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(data)
-            with patch.dict("os.environ", environment), patch.object(proof.subprocess, "check_output", return_value=SHA):
+            with patch.object(proof.os, "environ", environment), patch.object(proof.subprocess, "check_output", return_value=SHA):
                 proof.create(root, root / "evidence")
             result = json.loads((root / "evidence/evidence.json").read_text())
             self.assertEqual("full", result["mode"])

@@ -32,6 +32,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SdkSuppress
@@ -43,6 +44,22 @@ import org.junit.Test
 import ru.itoltec.swypent.ui.theme.SwypentTheme
 import java.io.File
 import kotlin.math.abs
+import ru.itoltec.swypent.appearance.GamePalettes
+import ru.itoltec.swypent.board.BoardFruitArt
+import ru.itoltec.swypent.board.BoardFruitSprites
+import ru.itoltec.swypent.board.SnakeBoard
+import ru.itoltec.swypent.game.BoardGeometry
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Direction
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.menu.LocalMenuSkyAnimations
+import ru.itoltec.swypent.menu.MenuSkyArtwork
+import ru.itoltec.swypent.menu.loadMenuScene
+import ru.itoltec.swypent.menu.menuArtworkResources
+import ru.itoltec.swypent.session.GameViewModel
 
 /** Checks production Compose screens with fixed game time and an authored head-first fixture. */
 @SdkSuppress(minSdkVersion = 26)
@@ -113,8 +130,8 @@ class ThemeArtTest {
     }
 
     @Test fun boardFruitStaysInItsLogicalCellUntilPickedUp() {
-        val food = Food(Cell(10, 5), Fruit.BANANA)
-        val start = GameState(listOf(Cell(8, 5), Cell(7, 5), Cell(6, 5)), direction = Direction.RIGHT, food = food)
+        val food = Food(Cell(BoardGeometry.WIDTH - 1, 5), Fruit.BANANA)
+        val start = GameState(listOf(Cell(9, 5), Cell(8, 5), Cell(7, 5)), direction = Direction.RIGHT, food = food)
         val model = GameViewModel(app, start, { 1000L }, false, animationsEnabled = { false })
         compose.setContent {
             CompositionLocalProvider(LocalMenuSkyAnimations provides false) { SwypentApp(model) {} }
@@ -125,7 +142,7 @@ class ThemeArtTest {
         val step = board.fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label == "Шаг" }
         compose.runOnIdle {
             assertTrue(step.action())
-            assertEquals(Cell(9, 5), model.game?.body?.first())
+            assertEquals(Cell(10, 5), model.game?.body?.first())
             assertEquals(food, model.game?.food)
             assertEquals(start.body.size, model.game?.body?.size)
             model.pause()
@@ -142,31 +159,35 @@ class ThemeArtTest {
             assertEquals(food.cell, picked.body.first())
             assertEquals(start.body.size + 1, picked.body.size)
             assertEquals(1, picked.eaten)
+            assertEquals(start.score + GameRules.fruitPoints(start.level), picked.score)
             assertTrue(checkNotNull(picked.food).cell !in picked.body)
         }
         fruit.assertIsDisplayed()
         compose.runOnIdle {
-            model.input.tap()
             model.input.tap()
             assertTrue(checkNotNull(model.game).gameOver)
         }
         fruit.assertDoesNotExist()
     }
 
-    @Test fun boardFruitIsCenteredAndClippedOnSquareAndRectangularCells() {
+    @Test fun boardFruitIsCenteredInsideTheBoardAndKeepsItsSizeAtTheEdges() {
         val center = Cell(4, 7)
         var cell by mutableStateOf(center)
+        var pitchX by mutableStateOf(50)
         var pitchY by mutableStateOf(50)
         var backdrop by mutableStateOf(Color.Black)
-        val sprite = BoardFruitSprites.load(app.resources)["classic", Fruit.WATERMELON]
+        var fruit by mutableStateOf(Fruit.WATERMELON)
+        var paletteId by mutableStateOf("classic")
+        val sprites = BoardFruitSprites.load(app.resources)
         compose.setContent {
             val density = LocalDensity.current
-            val width = with(density) { 50.toDp() }
+            val width = with(density) { pitchX.toDp() }
             val height = with(density) { pitchY.toDp() }
             val guard = with(density) { 8.toDp() }
             Box(Modifier.background(backdrop).testTag("fruitGuard").padding(guard)) {
                 Box(Modifier.size(width * BoardGeometry.WIDTH, height * BoardGeometry.HEIGHT)) {
-                    BoardFruitArt(Food(cell, Fruit.WATERMELON), sprite, Size(50f, pitchY.toFloat()))
+                    BoardFruitArt(Food(cell, fruit), sprites[paletteId, fruit],
+                        Size(pitchX.toFloat(), pitchY.toFloat()))
                 }
             }
         }
@@ -189,29 +210,47 @@ class ThemeArtTest {
             black.recycle()
             white.recycle()
         }
-        // At this pitch the wider watermelon overhangs its cell on both axes.
-        compose.runOnIdle { pitchY = 45; backdrop = Color.Black }
-        assertFruitClipsAtEdges(guard, center) { next -> cell = next }
+        compose.runOnIdle { cell = center; pitchY = 45; backdrop = Color.Black }
+        assertFruitFitsAtEdges(guard, center, IntSize(50, 45), "classic-watermelon") { cell = it }
+        compose.runOnIdle {
+            cell = center
+            pitchX = 47
+            pitchY = 60
+            paletteId = "dracula"
+            fruit = Fruit.BANANA
+        }
+        assertFruitFitsAtEdges(guard, center, IntSize(47, 60), "dracula-banana") { cell = it }
     }
 
-    private fun assertFruitClipsAtEdges(guard: SemanticsNodeInteraction, center: Cell, moveFruit: (Cell) -> Unit) {
+    private fun assertFruitFitsAtEdges(
+        guard: SemanticsNodeInteraction, center: Cell, pitch: IntSize, label: String, moveFruit: (Cell) -> Unit,
+    ) {
         val lastX = BoardGeometry.WIDTH - 1
         val lastY = BoardGeometry.HEIGHT - 1
         val columns = listOf(0, center.x, lastX)
         val rows = listOf(0, center.y, lastY)
-        val evidence = File(app.cacheDir, "ticket-10").apply { check(isDirectory || mkdirs()) }
+        val baseline = guard.captureToImage().asAndroidBitmap()
+        assertEquals(pitch.width * BoardGeometry.WIDTH + 16, baseline.width)
+        assertEquals(pitch.height * BoardGeometry.HEIGHT + 16, baseline.height)
+        val centeredInk = baseline.inkBounds()
+        val field = Rect(8, 8, baseline.width - 8, baseline.height - 8)
+        baseline.recycle()
+        val evidence = File(app.cacheDir, "ticket-97").apply { check(isDirectory || mkdirs()) }
         for (x in columns) for (y in rows) {
             if (Cell(x, y) == center) continue
             compose.runOnIdle { moveFruit(Cell(x, y)) }
             val image = guard.captureToImage().asAndroidBitmap()
             val ink = image.inkBounds()
-            assertTrue("Watermelon at ($x,$y) must stay inside the guard: $ink",
-                Rect(8, 8, image.width - 8, image.height - 8).contains(ink))
-            if (x == 0) assertEquals(8, ink.left)
-            if (x == lastX) assertEquals(image.width - 8, ink.right)
-            if (y == 0) assertEquals(8, ink.top)
-            if (y == lastY) assertEquals(image.height - 8, ink.bottom)
-            save(image, evidence, "edge-watermelon-$x-$y")
+            assertTrue("$label at ($x,$y) must stay inside the guard: $ink", field.contains(ink))
+            assertEquals("$label at ($x,$y) visible width", centeredInk.width(), ink.width())
+            assertEquals("$label at ($x,$y) visible height", centeredInk.height(), ink.height())
+            val centeredX = centeredInk.left + (x - center.x) * pitch.width
+            val centeredY = centeredInk.top + (y - center.y) * pitch.height
+            val left = centeredX.coerceIn(field.left, field.right - ink.width())
+            val top = centeredY.coerceIn(field.top, field.bottom - ink.height())
+            assertNear("$label at ($x,$y) left", left.toFloat(), ink.left.toFloat())
+            assertNear("$label at ($x,$y) top", top.toFloat(), ink.top.toFloat())
+            save(image, evidence, "$label-$x-$y")
             image.recycle()
         }
     }

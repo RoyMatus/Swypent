@@ -13,6 +13,8 @@ Choose an explicit emulator serial and keep device evidence outside a worktree s
 | Licenses and system link sharing | LegalScreenTest and ShareDialogInteractionTest |
 | Local build, analysis, selection, merge evidence and signing | [CI.md](publishing/CI.md) and Python/Pester tool suites |
 
+Find the JVM packages and Android runner classes in the [test map](ARCHITECTURE.md#tests).
+
 Focused development uses `tools/Verify-Tests.ps1 -Suite FocusedJvm -TestClass GameEngineTest` or `-Suite FocusedAndroid -TestClass SnakeLifecycleTest -Serial <emulator>`. Final PR verification uses Invoke-LocalChecks.ps1 with the exact PR head and current main base.
 
 ## TDD for behavior changes
