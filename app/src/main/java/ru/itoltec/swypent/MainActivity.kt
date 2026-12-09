@@ -19,12 +19,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -173,7 +175,12 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
         MaterialTheme(colorScheme = menuSkin?.scheme() ?: palette.scheme(), typography = MaterialTheme.typography) {
             Surface(color = menuSkin?.background ?: palette.background,
                 contentColor = menuSkin?.text ?: palette.text, modifier = Modifier.fillMaxSize()) {
-                val safeInsets = WindowInsets.safeDrawing
+                val safeInsets = if (model.screen == GameScreen.RECORD) {
+                    // RecordPage fits the artwork to this viewport and applies the IME inset only to its controls.
+                    WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                } else {
+                    WindowInsets.safeDrawing
+                }
                 val gameplay = model.screen == GameScreen.PLAYING || model.screen == GameScreen.COLLISION
                 val fullBleed = model.screen == GameScreen.MENU || gameplay ||
                     model.background.draft != null

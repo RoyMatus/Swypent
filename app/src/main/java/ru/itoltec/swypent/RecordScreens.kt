@@ -1,24 +1,33 @@
 package ru.itoltec.swypent
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -42,6 +51,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.collectLatest
 
 private const val RECORD_NAME_MAX_LENGTH = 40
 private const val RECORD_SCORE_SINGLE_LINE_LENGTH = 10
@@ -54,10 +64,11 @@ internal fun NewRecordScreen(model: GameViewModel, previousBest: Long) {
     var name by rememberSaveable(result.id) { mutableStateOf(model.playerName) }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    RecordPage(theme, theme.drawables.newRecord, "recordPage") {
+    val listState = rememberLazyListState()
+    RecordPage(theme, theme.drawables.newRecord, "recordPage", listState) {
         item { RecordHeading(theme, stringResource(R.string.record_screen_new)) }
         item { NewRecordScore(theme, result.score, previousBest) }
-        item { RecordNameField(theme, result.id, name) { name = it } }
+        item { RecordNameField(theme, result.id, name, listState) { name = it } }
         item {
             RecordButton(theme, RecordPart.PRIMARY, stringResource(R.string.record_screen_save),
                 Modifier.testTag("saveRecord")) {
@@ -94,13 +105,33 @@ private fun NewRecordScore(theme: RecordScreenTheme, score: Long, previousBest: 
     }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
-private fun RecordNameField(theme: RecordScreenTheme, resultId: String, name: String, onChange: (String) -> Unit) {
+private fun RecordNameField(
+    theme: RecordScreenTheme,
+    resultId: String,
+    name: String,
+    listState: LazyListState,
+    onChange: (String) -> Unit,
+) {
     val label = stringResource(R.string.record_screen_name)
     val ink = theme.ink(RecordPart.FIELD)
     val autofill = LocalAutofill.current
     val autofillTree = LocalAutofillTree.current
+    val bringIntoView = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    LaunchedEffect(focused, ime, density, listState) {
+        if (focused) {
+            // Measure the resized list before scrolling so the field stays above the keyboard.
+            snapshotFlow {
+                if (ime.getBottom(density) > 0) listState.layoutInfo.viewportSize.height else 0
+            }.collectLatest { viewportHeight ->
+                if (viewportHeight > 0) bringIntoView.bringIntoView()
+            }
+        }
+    }
     val nameAutofill = remember(resultId) {
         AutofillNode(autofillTypes = listOf(AutofillType.PersonFullName),
             onFill = { onChange(it.take(RECORD_NAME_MAX_LENGTH)) })
@@ -114,8 +145,10 @@ private fun RecordNameField(theme: RecordScreenTheme, resultId: String, name: St
             value = name,
             onValueChange = { onChange(it.take(RECORD_NAME_MAX_LENGTH)) },
             modifier = Modifier.fillMaxWidth().testTag("recordName").semantics { contentDescription = label }
+                .bringIntoViewRequester(bringIntoView)
                 .onGloballyPositioned { nameAutofill.boundingBox = it.boundsInWindow() }
                 .onFocusChanged {
+                    focused = it.isFocused
                     if (it.isFocused) autofill?.requestAutofillForNode(nameAutofill)
                     else autofill?.cancelAutofillForNode(nameAutofill)
                 },

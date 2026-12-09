@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,6 +49,7 @@ internal fun RecordPage(
     theme: RecordScreenTheme,
     @DrawableRes artwork: Int,
     tag: String,
+    listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
     val painter = painterResource(artwork)
@@ -57,12 +60,14 @@ internal fun RecordPage(
         val artworkHeight = artworkWidth / ratio
         val contentWidth = maxOf(artworkWidth, minOf(maxWidth, 280.dp))
         val sideInset = (contentWidth * theme.layout.sideInset).coerceIn(12.dp, 40.dp)
-        Image(painter, contentDescription = null, modifier = Modifier.size(artworkWidth, artworkHeight),
+        Image(painter, contentDescription = null,
+            modifier = Modifier.size(artworkWidth, artworkHeight).testTag("${tag}Artwork"),
             contentScale = ContentScale.Fit)
         BoxWithConstraints(Modifier.width(contentWidth).fillMaxHeight().imePadding()) {
             val top = minOf(artworkHeight * theme.layout.contentTop, maxHeight * theme.layout.contentTop)
             val artBottomInset = artworkHeight * (1f - theme.layout.artBottom)
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize().padding(top = top).testTag(tag),
                 contentPadding = PaddingValues(start = sideInset, end = sideInset,
                     bottom = maxOf(16.dp, artBottomInset)),
