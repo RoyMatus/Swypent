@@ -148,7 +148,8 @@ class ReleaseContextTests(unittest.TestCase):
 
     def test_provenance_binds_verified_source_and_release_attempt(self):
         source = dict(run_id=7, attempt=2, artifact_id=10, artifact_digest='sha256:abc')
-        with patch.dict('os.environ', GITHUB_RUN_ID='20', GITHUB_RUN_ATTEMPT='3'), patch.object(context, 'verify_latest', return_value=source):
+        run_environment = {'GITHUB_RUN_ID': '20', 'GITHUB_RUN_ATTEMPT': '3'}
+        with patch.object(context.os, 'environ', run_environment), patch.object(context, 'verify_latest', return_value=source):
             result = context.provenance(self.api, REPO, SHA, self.event, Path.cwd())
         self.assertEqual(3, result['release_run_attempt'])
         self.assertEqual(2, result['source_run_attempt'])

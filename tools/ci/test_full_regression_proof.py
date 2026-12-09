@@ -101,7 +101,7 @@ class FullRegressionProofTests(unittest.TestCase):
                     path = root / 'app/build' / name.removeprefix('quality/')
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(data)
-            with patch.dict("os.environ", environment), patch.object(proof.subprocess, "check_output", return_value=SHA):
+            with patch.object(proof.os, "environ", environment), patch.object(proof.subprocess, "check_output", return_value=SHA):
                 proof.create(root, root / "evidence")
             result = json.loads((root / "evidence/evidence.json").read_text())
             self.assertEqual("full", result["mode"])

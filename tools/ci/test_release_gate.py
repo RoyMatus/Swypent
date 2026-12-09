@@ -46,8 +46,9 @@ class ReleaseGateCliTests(unittest.TestCase):
                            run_id=7, attempt=2, artifact_id=11, artifact_digest='sha256:abc',
                            mode='full', instrumentation='success', smoke='success')
         self.output = Path('app/build/ci/verified-main-regression.json')
-        environment = patch.dict(os.environ, GITHUB_REPOSITORY='example/repo',
-                                 GITHUB_SHA='b' * 40, GITHUB_TOKEN='test-placeholder')
+        environment = patch.object(gate.os, 'environ', {
+            'GITHUB_REPOSITORY': 'example/repo', 'GITHUB_SHA': 'b' * 40, 'GITHUB_TOKEN': 'test-placeholder',
+        })
         environment.start()
         self.addCleanup(environment.stop)
 
