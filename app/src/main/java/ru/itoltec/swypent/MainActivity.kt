@@ -198,14 +198,14 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
 private fun screenMenuSkin(palette: GamePalette, screen: GameScreen, cropPreview: Boolean): MenuSkin? =
     rememberMenuSkin(palette).takeIf { usesMenuSkin(screen, cropPreview) }
 
-/** Draws the digital score as a transparent overlay above the playfield. */
+/** Draws the digital score in the header above the playfield. */
 @Composable
 internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
     val displayed = remember(state.score) { displayScore(state.score) }
     val scale = rememberScorePulse(state)
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 20.dp),
         contentAlignment = Alignment.TopCenter) {
-        val scoreHeight = minOf(27.dp, maxWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
+        val scoreHeight = minOf(gameplayScoreMaxHeight, maxWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
         DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
             modifier = Modifier.graphicsLayer {
                 transformOrigin = TransformOrigin(SCORE_PULSE_PIVOT_X, 0f)

@@ -40,6 +40,11 @@ import androidx.compose.ui.unit.dp
 internal fun playfieldInsets(): WindowInsets = WindowInsets.statusBars.union(WindowInsets.displayCutout)
     .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
+private val gameplayScoreTopPadding = 5.dp
+internal val gameplayScoreMaxHeight = 27.dp
+// Reserve the tallest score pulse for every score width so the board stays fixed.
+internal val playfieldTopPadding = gameplayScoreTopPadding + gameplayScoreMaxHeight * SCORE_MAX_SCALE + 4.dp
+
 internal fun Size.boardCellSize(): Size = Size(width / BoardGeometry.WIDTH, height / BoardGeometry.HEIGHT)
 
 @Composable
@@ -80,37 +85,39 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
     Box(Modifier.fillMaxSize().background(palette.glass)) {
         if (model.background.enabled) BackgroundImageLayer(model.background.image, model.background.crop)
         else ThemedFieldBackground(palette)
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(playfieldInsets()).testTag("gameArea")
-            .gamePointerInput(model, playing, density.density)
-            .semantics {
-                val head = state.body.first()
-                contentDescription = "Игровое поле. Голова: ${head.x + 1}, ${head.y + 1}." +
-                    if (food == null) "" else " ${food.fruit.title}: ${food.cell.x + 1}, ${food.cell.y + 1}."
-                if (playing) customActions = listOf(
-                    CustomAccessibilityAction("Вверх") { model.input.turn(Direction.UP) },
-                    CustomAccessibilityAction("Вниз") { model.input.turn(Direction.DOWN) },
-                    CustomAccessibilityAction("Влево") { model.input.turn(Direction.LEFT) },
-                    CustomAccessibilityAction("Вправо") { model.input.turn(Direction.RIGHT) },
-                    CustomAccessibilityAction("Шаг") { model.input.tap(); true },
-                    CustomAccessibilityAction("Пауза") { model.pause(); true }
-                )
-            }) {
-            GameGridBackground()
-            SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
-                fruitSprite = fruitSprite,
-                faceTime = { faceClock.value },
-                biteCue = { model.snakeBiteCue },
-                lightingTime = { model.snakeFaceTimeMs ?: -1L },
-                sampleMovement = {
-                    // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
-                    visualFrame.longValue
-                    model.sampledMovement
-                }, armorSeed = model.armorTextureSeed)
-            if (food != null && fruitSprite != null) {
-                val cell = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()).boardCellSize()
-                BoardFruitArt(food, fruitSprite, cell)
+        Box(Modifier.fillMaxSize().windowInsetsPadding(playfieldInsets())) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(top = playfieldTopPadding).testTag("gameArea")
+                .gamePointerInput(model, playing, density.density)
+                .semantics {
+                    val head = state.body.first()
+                    contentDescription = "Игровое поле. Голова: ${head.x + 1}, ${head.y + 1}." +
+                        if (food == null) "" else " ${food.fruit.title}: ${food.cell.x + 1}, ${food.cell.y + 1}."
+                    if (playing) customActions = listOf(
+                        CustomAccessibilityAction("Вверх") { model.input.turn(Direction.UP) },
+                        CustomAccessibilityAction("Вниз") { model.input.turn(Direction.DOWN) },
+                        CustomAccessibilityAction("Влево") { model.input.turn(Direction.LEFT) },
+                        CustomAccessibilityAction("Вправо") { model.input.turn(Direction.RIGHT) },
+                        CustomAccessibilityAction("Шаг") { model.input.tap(); true },
+                        CustomAccessibilityAction("Пауза") { model.pause(); true }
+                    )
+                }) {
+                GameGridBackground()
+                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
+                    fruitSprite = fruitSprite,
+                    faceTime = { faceClock.value },
+                    biteCue = { model.snakeBiteCue },
+                    lightingTime = { model.snakeFaceTimeMs ?: -1L },
+                    sampleMovement = {
+                        // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
+                        visualFrame.longValue
+                        model.sampledMovement
+                    }, armorSeed = model.armorTextureSeed)
+                if (food != null && fruitSprite != null) {
+                    val cell = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()).boardCellSize()
+                    BoardFruitArt(food, fruitSprite, cell)
+                }
             }
-            GameHud(state, Modifier.padding(top = 5.dp))
+            GameHud(state, Modifier.padding(top = gameplayScoreTopPadding))
         }
     }
 }
