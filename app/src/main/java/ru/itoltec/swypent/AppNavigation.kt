@@ -9,6 +9,22 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import ru.itoltec.swypent.menu.MenuAlertDialog
+import ru.itoltec.swypent.menu.MenuTextButton
+import ru.itoltec.swypent.screens.info.ContactsScreen
+import ru.itoltec.swypent.screens.info.HelpScreen
+import ru.itoltec.swypent.screens.info.LegalScreen
+import ru.itoltec.swypent.screens.info.PrivacyScreen
+import ru.itoltec.swypent.screens.menu.MainMenu
+import ru.itoltec.swypent.screens.play.GameContent
+import ru.itoltec.swypent.screens.records.AllRecordsScreen
+import ru.itoltec.swypent.screens.records.NewRecordScreen
+import ru.itoltec.swypent.screens.records.ResultsScreen
+import ru.itoltec.swypent.screens.settings.SettingsScreen
+import ru.itoltec.swypent.session.GameScreen
+import ru.itoltec.swypent.session.GameViewModel
+import ru.itoltec.swypent.updates.AppUpdates
+import ru.itoltec.swypent.updates.UpdateNotice
 
 @Composable
 internal fun AppScreen(model: GameViewModel, updates: AppUpdates?, onExit: () -> Unit) {

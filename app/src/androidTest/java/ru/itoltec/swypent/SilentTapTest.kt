@@ -5,6 +5,11 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.audio.FeedbackEvent
+import ru.itoltec.swypent.audio.GameFeedback
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.session.GameViewModel
 
 class SilentTapTest {
     @get:Rule val storage = IsolatedStorageRule()

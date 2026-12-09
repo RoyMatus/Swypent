@@ -49,6 +49,20 @@ import ru.itoltec.swypent.ui.theme.SwypentTheme
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import ru.itoltec.swypent.appearance.GamePalettes
+import ru.itoltec.swypent.appearance.LocalGamePalette
+import ru.itoltec.swypent.background.deleteBackgroundCopy
+import ru.itoltec.swypent.board.BoardFruitSprite
+import ru.itoltec.swypent.board.BoardFruitSprites
+import ru.itoltec.swypent.game.BoardGeometry
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameEngine
+import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.screens.play.GameContent
+import ru.itoltec.swypent.session.GameViewModel
 
 /** Compares real board renders with the approved cutouts composited over the same empty field. */
 @SdkSuppress(minSdkVersion = 26)

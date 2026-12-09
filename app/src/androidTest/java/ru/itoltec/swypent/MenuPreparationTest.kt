@@ -23,6 +23,10 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.audio.GameMusic
+import ru.itoltec.swypent.audio.MenuPlayback
+import ru.itoltec.swypent.audio.MusicMode
+import ru.itoltec.swypent.audio.MusicSelection
 
 /** Controlled factory completion exercises races without depending on decoder speed or sound output. */
 class MenuPreparationTest {

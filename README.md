@@ -22,7 +22,7 @@ Use JDK 21, the Android SDK 36.1 and this repository's Gradle wrapper.
 .\gradlew.bat :app:assembleDebug
 ```
 
-See [TESTING.md](TESTING.md) and [local PR and release gates](publishing/CI.md). Resource attribution is available in-game and in [legal-notices.json](app/src/main/assets/legal-notices.json). [Privacy policy](app/src/main/assets/privacy.txt)
+See the [architecture map](ARCHITECTURE.md), [TESTING.md](TESTING.md) and [local PR and release gates](publishing/CI.md). Resource attribution is available in-game and in [legal-notices.json](app/src/main/assets/legal-notices.json). [Privacy policy](app/src/main/assets/privacy.txt)
 
 ## Donor reference
 

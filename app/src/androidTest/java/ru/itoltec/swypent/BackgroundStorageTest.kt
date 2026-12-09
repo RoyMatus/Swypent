@@ -18,6 +18,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import ru.itoltec.swypent.background.BackgroundCrop
+import ru.itoltec.swypent.background.BackgroundStore
+import ru.itoltec.swypent.background.deleteBackgroundCopy
 
 @RunWith(AndroidJUnit4::class)
 class BackgroundStorageTest {

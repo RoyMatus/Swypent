@@ -32,6 +32,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.appearance.GamePalettes
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameResult
+import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.game.GameStorage
+import ru.itoltec.swypent.game.ResultStore
+import ru.itoltec.swypent.screens.records.ResultsScreen
+import ru.itoltec.swypent.session.GameScreen
+import ru.itoltec.swypent.session.GameViewModel
 
 class ResultsScreenTest {
     @get:Rule(order = 0) val storage = IsolatedStorageRule()

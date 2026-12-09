@@ -1,0 +1,54 @@
+package ru.itoltec.swypent.board
+
+import android.content.res.Resources
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import ru.itoltec.swypent.R
+
+internal const val FACE_CYCLE_MS = 5_000L
+private const val BLINK_DURATION_MS = 226L
+private const val OPEN_EYES_GAP_MS = 60L
+internal const val IDLE_FLICK_START_MS = BLINK_DURATION_MS + OPEN_EYES_GAP_MS
+private const val EYE_TILE_WIDTH = 204
+private const val EYE_TILE_HEIGHT = 80
+
+private val blinkStages = listOf(
+    32L to 0, 60L to 1, 90L to 2, 136L to 3, 166L to 2, 194L to 1, BLINK_DURATION_MS to 0,
+)
+
+internal fun snakeBlinkFrame(playedMs: Long): Int {
+    if (playedMs < FACE_CYCLE_MS) return -1
+    val phase = playedMs % FACE_CYCLE_MS
+    return blinkStages.firstOrNull { (end, _) -> phase < end }?.second ?: -1
+}
+
+private fun blinkArt(palette: String): Int = when (palette) {
+    "classic" -> R.drawable.snake_lids_classic
+    "monokai" -> R.drawable.snake_lids_monokai
+    "gruvbox" -> R.drawable.snake_lids_gruvbox
+    "vscode" -> R.drawable.snake_lids_vscode
+    "dracula" -> R.drawable.snake_lids_dracula
+    "nord" -> R.drawable.snake_lids_nord
+    "solarized_light" -> R.drawable.snake_lids_solarized_light
+    "solarized_dark" -> R.drawable.snake_lids_solarized_dark
+    "github_light" -> R.drawable.snake_lids_github_light
+    "tokyo_night" -> R.drawable.snake_lids_tokyo_night
+    "catppuccin" -> R.drawable.snake_lids_catppuccin
+    "synthwave_84" -> R.drawable.snake_lids_synthwave_84
+    else -> R.drawable.snake_lids_classic
+}
+
+internal class SnakeBlinkArt(resources: Resources, paletteId: String) {
+    private val sheet = requireNotNull(BitmapFactory.decodeResource(resources, blinkArt(paletteId)))
+    private val source = Rect()
+    private val dst = RectF(26f, 72f, 230f, 152f)
+    fun draw(canvas: Canvas, paint: Paint, playedMs: Long) {
+        val frame = snakeBlinkFrame(playedMs)
+        if (frame < 0) return
+        source.set(EYE_TILE_WIDTH * frame, 0, EYE_TILE_WIDTH * (frame + 1), EYE_TILE_HEIGHT)
+        canvas.drawBitmap(sheet, source, dst, paint)
+    }
+}

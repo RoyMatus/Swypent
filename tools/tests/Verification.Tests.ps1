@@ -70,7 +70,10 @@ throw 'fixture diagnostic collection failed'
 }
 Describe 'Focused verification selection' {
     It 'resolves short and qualified classes' {
-        @(Resolve-VerificationClasses $project FocusedJvm @('BackgroundCropTest', 'ru.itoltec.swypent.GameEngineTest')) | Should -HaveCount 2
+        $classes = @(Resolve-VerificationClasses $project FocusedJvm @('BackgroundCropTest', 'ru.itoltec.swypent.GameEngineTest'))
+        $classes | Should -Contain 'ru.itoltec.swypent.background.BackgroundCropTest'
+        $classes | Should -Contain 'ru.itoltec.swypent.game.GameEngineTest'
+        @(Resolve-VerificationClasses $project FocusedJvm @('ru.itoltec.swypent.game.GameEngineTest')) | Should -Contain 'ru.itoltec.swypent.game.GameEngineTest'
         @(Resolve-VerificationClasses $project FocusedAndroid @('SmokeTest')) | Should -Contain 'ru.itoltec.swypent.SmokeTest'
     }
     It 'rejects missing, empty, wildcard, method and fixture selections' {

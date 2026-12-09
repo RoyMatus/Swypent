@@ -25,6 +25,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.screens.info.APK_DOWNLOAD_URL
+import ru.itoltec.swypent.screens.info.ApkDownloadDialog
+import ru.itoltec.swypent.screens.info.ShareAppDialog
 
 class ShareDialogInteractionTest {
     @get:Rule val compose = createComposeRule()

@@ -26,6 +26,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import ru.itoltec.swypent.ui.theme.SwypentTheme
+import ru.itoltec.swypent.game.GameEngine
+import ru.itoltec.swypent.game.GameResult
+import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.game.GameSession
+import ru.itoltec.swypent.game.GameStorage
+import ru.itoltec.swypent.game.ResultStore
+import ru.itoltec.swypent.game.decodeSession
+import ru.itoltec.swypent.game.encodeSession
+import ru.itoltec.swypent.screens.settings.SettingsScreen
+import ru.itoltec.swypent.session.GameViewModel
 
 class StartingLevelTest {
     @get:Rule(order = 0) val storage = IsolatedStorageRule()

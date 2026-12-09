@@ -13,6 +13,8 @@ import androidx.test.espresso.Espresso
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.session.GameScreen
+import ru.itoltec.swypent.session.GameViewModel
 
 class LegalScreenTest {
     @get:Rule(order = 0) val storage = IsolatedStorageRule()

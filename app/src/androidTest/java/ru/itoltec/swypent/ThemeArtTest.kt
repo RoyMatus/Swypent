@@ -44,6 +44,22 @@ import org.junit.Test
 import ru.itoltec.swypent.ui.theme.SwypentTheme
 import java.io.File
 import kotlin.math.abs
+import ru.itoltec.swypent.appearance.GamePalettes
+import ru.itoltec.swypent.board.BoardFruitArt
+import ru.itoltec.swypent.board.BoardFruitSprites
+import ru.itoltec.swypent.board.SnakeBoard
+import ru.itoltec.swypent.game.BoardGeometry
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Direction
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.menu.LocalMenuSkyAnimations
+import ru.itoltec.swypent.menu.MenuSkyArtwork
+import ru.itoltec.swypent.menu.loadMenuScene
+import ru.itoltec.swypent.menu.menuArtworkResources
+import ru.itoltec.swypent.session.GameViewModel
 
 /** Checks production Compose screens with fixed game time and an authored head-first fixture. */
 @SdkSuppress(minSdkVersion = 26)

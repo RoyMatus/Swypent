@@ -36,6 +36,15 @@ import org.junit.Rule
 import org.junit.Test
 import ru.itoltec.swypent.ui.theme.SwypentTheme
 import java.io.File
+import ru.itoltec.swypent.game.BoardGeometry
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Direction
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.screens.play.GameContent
+import ru.itoltec.swypent.session.GameViewModel
 
 class GameplayOverlayTest {
     @get:Rule(order = 0) val storage = IsolatedStorageRule()

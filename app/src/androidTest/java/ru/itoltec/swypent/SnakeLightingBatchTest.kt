@@ -24,6 +24,14 @@ import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.board.MotionFrame
+import ru.itoltec.swypent.board.MovementSlice
+import ru.itoltec.swypent.board.SnakeBoardArtwork
+import ru.itoltec.swypent.board.TurnBend
+import ru.itoltec.swypent.board.snakeArtworkFor
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Direction
+import ru.itoltec.swypent.game.GameState
 
 /** The independent per-tile path is the reference for texture filtering, tint and draw order. */
 @SdkSuppress(minSdkVersion = 29)

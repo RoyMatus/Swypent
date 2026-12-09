@@ -7,18 +7,32 @@ function Resolve-VerificationClasses {
     }
     if (!$TestClass.Count) { throw 'Focused checks require at least one -TestClass.' }
     $sourceSet = if ($Suite -eq 'FocusedJvm') { 'test' } else { 'androidTest' }
+    $package = 'ru.itoltec.swypent'
+    $sourceRoot = Join-Path $Project "app/src/$sourceSet/java/ru/itoltec/swypent"
     foreach ($name in $TestClass) {
-        if ($name -notmatch '^(?:ru\.itoltec\.swypent\.)?[A-Za-z][A-Za-z0-9_]*$') {
+        if ($name -cnotmatch '^(?:ru\.itoltec\.swypent\.(?:[a-z][a-z0-9_]*\.)*)?[A-Za-z][A-Za-z0-9_]*$') {
             throw "Invalid test class: $name. Use a class name, not a method or wildcard."
         }
-        $shortName = $name -replace '^ru\.itoltec\.swypent\.', ''
-        $source = Join-Path $Project "app/src/$sourceSet/java/ru/itoltec/swypent/$shortName.kt"
-        if (!(Test-Path -LiteralPath $source)) { throw "Test class does not exist in ${sourceSet}: $name" }
-        $content = Get-Content -LiteralPath $source -Raw
-        if ($content -notmatch "\bclass\s+$([regex]::Escape($shortName))\b" -or $content -notmatch '(?:@Test\b|BehaviorSpec\s*\()') {
+        $relative = $name -creplace '^ru\.itoltec\.swypent\.', ''
+        $shortName = ($relative -split '\.')[-1]
+        if ($relative.Contains('.')) {
+            $matchesFound = @(Get-Item -LiteralPath (Join-Path $sourceRoot ($relative.Replace('.', '/') + '.kt')) -ErrorAction SilentlyContinue)
+        } else {
+            # Short names and pre-move fully qualified names both identify a unique suite.
+            $matchesFound = @(Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Filter "$shortName.kt")
+        }
+        if ($matchesFound.Count -ne 1) { throw "Expected one test class in ${sourceSet}: $name" }
+        $content = Get-Content -LiteralPath $matchesFound[0].FullName -Raw
+        $relativeSource = [IO.Path]::GetRelativePath($sourceRoot, $matchesFound[0].FullName)
+        $classSuffix = ($relativeSource -creplace '\.kt$', '') -replace '[/\\]', '.'
+        $expectedClass = "$package.$classSuffix"
+        if ($content -cnotmatch '(?m)^package ([\w.]+)\s*$' -or
+            "$($Matches[1]).$shortName" -cne $expectedClass -or
+            $content -cnotmatch "\bclass\s+$([regex]::Escape($shortName))\b" -or
+            $content -notmatch '(?:@Test\b|BehaviorSpec\s*\()') {
             throw "Source is not a supported test class: $name"
         }
-        "ru.itoltec.swypent.$shortName"
+        $expectedClass
     }
 }
 function Get-VerificationTasks {

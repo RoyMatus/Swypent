@@ -10,11 +10,19 @@ from verify_android_results import verify
 
 class SelectionTests(unittest.TestCase):
     def test_fruit_quantity_labels_cover_formatting_and_rendered_hud(self):
-        result = select(["app/src/main/java/ru/itoltec/swypent/FruitQuantityLabel.kt"])
+        result = select(["app/src/main/java/ru/itoltec/swypent/board/FruitQuantityLabel.kt"])
         self.assertEqual("selected", result["mode"])
-        self.assertIn("ru.itoltec.swypent.FruitQuantityLabelTest", result["jvm"].split(","))
+        self.assertIn("ru.itoltec.swypent.board.FruitQuantityLabelTest", result["jvm"].split(","))
         for name in ("LaunchIntroTest", "SmokeTest"):
             self.assertIn("ru.itoltec.swypent." + name, result["android"].split(","))
+
+    def test_record_screens_cover_name_entry_and_ordinary_outcomes(self):
+        for name in ("RecordScreens.kt", "ResultsScreen.kt"):
+            with self.subTest(source=name):
+                selected = select(["app/src/main/java/ru/itoltec/swypent/screens/records/" + name])
+                self.assertEqual("selected", selected["mode"])
+                for test in ("RecordScreensTest", "NewRecordImeTest", "ResultsScreenTest"):
+                    self.assertIn("ru.itoltec.swypent." + test, selected["android"].split(","))
 
     def test_docs_and_ai_instructions_need_no_tests(self):
         result = select(["README.md", "AGENTS.md", ".agents/skills/demo/SKILL.md", ".codex/agents/scout.toml"])
@@ -27,17 +35,17 @@ class SelectionTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual("true", select([path])["windows_release_tools"])
         for path in ("README.md", "tools/release/README.md", "AGENTS.md",
-                     "app/src/main/java/ru/itoltec/swypent/GameEngine.kt"):
+                     "app/src/main/java/ru/itoltec/swypent/game/GameEngine.kt"):
             with self.subTest(path=path):
                 self.assertEqual("false", select([path])["windows_release_tools"])
 
     def test_app_groups_combine_and_add_smoke(self):
         result = select([
-            "app/src/main/java/ru/itoltec/swypent/GameMusic.kt",
-            "app/src/main/java/ru/itoltec/swypent/GameEngine.kt",
+            "app/src/main/java/ru/itoltec/swypent/audio/GameMusic.kt",
+            "app/src/main/java/ru/itoltec/swypent/game/GameEngine.kt",
         ])
         self.assertEqual("selected", result["mode"])
-        self.assertIn("ru.itoltec.swypent.GameEngineTest", result["jvm"])
+        self.assertIn("ru.itoltec.swypent.game.GameEngineTest", result["jvm"])
         self.assertIn("ru.itoltec.swypent.MusicIntegrationTest", result["android"])
         self.assertIn("ru.itoltec.swypent.SmokeTest", result["android"])
 
@@ -50,21 +58,21 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual("true", workflow["ci_scripts"])
 
     def test_menu_audio_changes_cover_asynchronous_preparation(self):
-        for source in ("GameMusic.kt", "MenuTheme.kt"):
+        for source in ("audio/GameMusic.kt", "audio/MenuTheme.kt"):
             with self.subTest(source=source):
                 result = select(["app/src/main/java/ru/itoltec/swypent/" + source])
                 self.assertEqual("selected", result["mode"])
                 self.assertIn("ru.itoltec.swypent.MenuPreparationTest", result["android"].split(","))
 
     def test_update_policy_changes_cover_durable_asynchronous_writes(self):
-        for source in ("AppUpdates.kt", "UpdateCheckPolicy.kt"):
+        for source in ("updates/AppUpdates.kt", "updates/UpdateCheckPolicy.kt"):
             with self.subTest(source=source):
                 result = select(["app/src/main/java/ru/itoltec/swypent/" + source])
                 self.assertEqual("selected", result["mode"])
                 self.assertIn("ru.itoltec.swypent.UpdatePersistenceTest", result["android"].split(","))
 
     def test_full_mode_discards_accumulated_android_filter_in_any_path_order(self):
-        paths = ["app/src/main/java/ru/itoltec/swypent/GameEngine.kt",
+        paths = ["app/src/main/java/ru/itoltec/swypent/game/GameEngine.kt",
                  "app/src/androidTest/java/ru/itoltec/swypent/AbsoluteVictoryUiTest.kt",
                  "app/src/main/AndroidManifest.xml"]
         for changes in (paths, list(reversed(paths))):
@@ -74,13 +82,13 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual("", result["android"])
 
     def test_digital_score_runs_layout_and_pixel_checks(self):
-        result = select(["app/src/main/java/ru/itoltec/swypent/DigitalScore.kt"])
+        result = select(["app/src/main/java/ru/itoltec/swypent/board/DigitalScore.kt"])
         self.assertEqual("selected", result["mode"])
         for name in ("LaunchIntroTest", "SmokeTest"):
             self.assertIn("ru.itoltec.swypent." + name, result["android"].split(","))
 
     def test_settings_changes_cover_vibration_and_existing_flows(self):
-        for source in ("SettingsScreen.kt", "Difficulty.kt", "GamePalette.kt"):
+        for source in ("screens/settings/SettingsScreen.kt", "game/Difficulty.kt", "appearance/GamePalette.kt"):
             with self.subTest(source=source):
                 result = select(["app/src/main/java/ru/itoltec/swypent/" + source])
                 self.assertEqual("selected", result["mode"])
@@ -117,7 +125,7 @@ class SelectionTests(unittest.TestCase):
         for path in ("tools/NewTool.ps1", "app/src/main/AndroidManifest.xml", "tools/ci/select_checks.py"):
             with self.subTest(path=path):
                 self.assertEqual("full", select(["tools/Verify-Tests.ps1", path])["mode"])
-        result = select(["tools/Verify-Tests.ps1", "app/src/main/java/ru/itoltec/swypent/GameEngine.kt"])
+        result = select(["tools/Verify-Tests.ps1", "app/src/main/java/ru/itoltec/swypent/game/GameEngine.kt"])
         self.assertEqual("selected", result["mode"])
         self.assertIn("SmokeTest", result["android"])
 
@@ -130,45 +138,45 @@ class SelectionTests(unittest.TestCase):
 
     def test_menu_sky_changes_run_motion_and_artwork_checks(self):
         for path in (
-            "app/src/main/java/ru/itoltec/swypent/MenuSkyMotion.kt",
-            "app/src/main/java/ru/itoltec/swypent/GameArt.kt",
+            "app/src/main/java/ru/itoltec/swypent/menu/motion/MenuSkyMotion.kt",
+            "app/src/main/java/ru/itoltec/swypent/menu/GameArt.kt",
             "app/src/main/res/drawable-nodpi/menu_cloud_day_0.png",
             "app/src/main/res/raw/menu_sky_registration.json",
         ):
             with self.subTest(path=path):
                 result = select([path])
                 self.assertEqual("selected", result["mode"])
-                self.assertIn("ru.itoltec.swypent.MenuSkyMotionTest", result["jvm"].split(","))
+                self.assertIn("ru.itoltec.swypent.menu.motion.MenuSkyMotionTest", result["jvm"].split(","))
                 self.assertIn("ru.itoltec.swypent.LaunchIntroTest", result["android"].split(","))
 
     def test_test_change_runs_itself_and_smoke(self):
-        result = select(["app/src/test/java/ru/itoltec/swypent/GameEngineTest.kt"])
+        result = select(["app/src/test/java/ru/itoltec/swypent/game/GameEngineTest.kt"])
         self.assertEqual("selected", result["mode"])
-        self.assertIn("GameEngineTest", result["jvm"])
+        self.assertEqual("ru.itoltec.swypent.game.GameEngineTest", result["jvm"])
         self.assertIn("SmokeTest", result["android"])
 
     def test_collision_changes_cover_placement_and_terminal_routing(self):
         for path in (
-            "app/src/main/java/ru/itoltec/swypent/CollisionImpactPose.kt",
-            "app/src/main/java/ru/itoltec/swypent/ImpactAtlases.kt",
-            "app/src/main/java/ru/itoltec/swypent/GameEngine.kt",
+            "app/src/main/java/ru/itoltec/swypent/board/CollisionImpactPose.kt",
+            "app/src/main/java/ru/itoltec/swypent/board/ImpactAtlases.kt",
+            "app/src/main/java/ru/itoltec/swypent/game/GameEngine.kt",
             "app/src/main/assets/swypent_impact/atlases.json",
             "app/src/main/res/drawable-nodpi/impact_nord_wall.webp",
         ):
             with self.subTest(path=path):
                 result = select([path])
                 self.assertEqual("selected", result["mode"])
-                self.assertIn("ru.itoltec.swypent.CollisionImpactPoseTest", result["jvm"].split(","))
+                self.assertIn("ru.itoltec.swypent.board.CollisionImpactPoseTest", result["jvm"].split(","))
                 for name in ("CollisionLifecycleTest", "ImpactArtworkTest", "SmokeTest"):
                     self.assertIn("ru.itoltec.swypent." + name, result["android"].split(","))
 
     def test_all_current_sources_are_classified(self):
         source_dir = Path("app/src/main/java/ru/itoltec/swypent")
         paths = {file.relative_to(source_dir).as_posix() for file in source_dir.rglob("*.kt")}
-        self.assertFalse(paths - SOURCE_GROUPS.keys() - FULL_SOURCES)
+        self.assertEqual(paths, SOURCE_GROUPS.keys() | FULL_SOURCES)
 
     def test_shared_material_owner_requires_full_regression(self):
-        result = select(["app/src/main/java/ru/itoltec/swypent/BlockMaterial.kt"])
+        result = select(["app/src/main/java/ru/itoltec/swypent/appearance/BlockMaterial.kt"])
         self.assertEqual("full", result["mode"])
         self.assertEqual("", result["android"])
 
@@ -177,7 +185,7 @@ class SelectionTests(unittest.TestCase):
         device_dir = Path("app/src/androidTest/java/ru/itoltec/swypent")
         for unit, device in GROUP_TESTS.values():
             for name in unit:
-                self.assertTrue((unit_dir / f"{name}.kt").is_file(), name)
+                self.assertTrue((unit_dir / (name.replace(".", "/") + ".kt")).is_file(), name)
             for name in device:
                 self.assertTrue((device_dir / f"{name}.kt").is_file(), name)
 
