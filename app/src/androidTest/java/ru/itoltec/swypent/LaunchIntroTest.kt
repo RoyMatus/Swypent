@@ -1,4 +1,4 @@
-﻿package ru.itoltec.swypent
+package ru.itoltec.swypent
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -29,6 +29,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.menu.LocalMenuSkyAnimations
+import ru.itoltec.swypent.screens.menu.LocalLaunchIntroAnimations
+import ru.itoltec.swypent.session.GameScreen
+import ru.itoltec.swypent.session.GameViewModel
 
 /** Проверяет сборку логотипа, пропуск, тишину и прозрачность на светлом и тёмном фоне. */
 class LaunchIntroTest {

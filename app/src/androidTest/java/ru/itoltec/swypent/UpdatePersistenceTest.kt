@@ -16,6 +16,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.updates.AUTO_CHECK_INTERVAL_MS
+import ru.itoltec.swypent.updates.AppUpdates
+import ru.itoltec.swypent.updates.AvailableUpdate
+import ru.itoltec.swypent.updates.UpdateNotice
+import ru.itoltec.swypent.updates.UpdateRateLimitException
+import ru.itoltec.swypent.updates.parseManualAttempts
 
 /** Durable update policy writes must never block the UI or lose joined manual interest. */
 class UpdatePersistenceTest {

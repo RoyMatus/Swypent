@@ -8,6 +8,16 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.itoltec.swypent.board.snakeRotation
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Direction
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameEngine
+import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.session.GameScreen
+import ru.itoltec.swypent.session.GameViewModel
 
 class ResponsiveTurnTest {
     @get:Rule val storage = IsolatedStorageRule()

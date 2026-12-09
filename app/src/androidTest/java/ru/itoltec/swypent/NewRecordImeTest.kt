@@ -35,6 +35,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import kotlin.math.roundToInt
+import ru.itoltec.swypent.appearance.GamePalettes
+import ru.itoltec.swypent.game.Cell
+import ru.itoltec.swypent.game.Food
+import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.game.GameResult
+import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.game.GameStorage
+import ru.itoltec.swypent.game.ResultStore
+import ru.itoltec.swypent.screens.records.loadRecordScreenTheme
+import ru.itoltec.swypent.session.GameScreen
+import ru.itoltec.swypent.session.GameViewModel
 
 @SdkSuppress(minSdkVersion = 26)
 class NewRecordImeTest {
