@@ -34,10 +34,13 @@ internal class GameTimeline(baseMillis: Long, now: Long, remainingMillis: Long =
     fun approachProgress(now: Long): Float =
         (1f - (deadline - now).toFloat() / interval).coerceIn(0f, 1f)
 
-    private fun stepInterval(baseMillis: Long): Long = when (tempo) {
-        MovementTempo.BASE -> baseMillis
-        MovementTempo.HELD -> GameRules.heldMillis(baseMillis)
-        MovementTempo.CONTINUED -> GameRules.continuedSwipeMillis(baseMillis)
+    private fun stepInterval(baseMillis: Long): Long {
+        val requested = when (tempo) {
+            MovementTempo.BASE -> baseMillis
+            MovementTempo.HELD -> GameRules.heldMillis(baseMillis)
+            MovementTempo.CONTINUED -> GameRules.continuedSwipeMillis(baseMillis)
+        }
+        return minOf(baseMillis, requested)
     }
 
     private fun scaledRemaining(now: Long, target: Long): Long =
