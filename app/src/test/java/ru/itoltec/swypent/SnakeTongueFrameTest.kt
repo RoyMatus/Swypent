@@ -45,18 +45,21 @@ class SnakeTongueFrameTest {
     }
 
     @Test fun bananaContactIsInsideTheCurvedFruitInsteadOfInItsEmptyMiddle() {
+        val sourceSize = Size(256f, 256f)
         val classic = BoardFruitSprite(R.drawable.board_fruit_classic_banana,
-            Rect(12f, 15f, 244f, 240f), Offset(135f, 189f))
+            Rect(12f, 15f, 244f, 240f), Offset(135f, 189f), sourceSize)
         val light = BoardFruitSprite(R.drawable.board_fruit_github_light_banana,
-            Rect(12f, 15f, 244f, 241f), Offset(143f, 188f))
+            Rect(12f, 15f, 244f, 241f), Offset(143f, 188f), sourceSize)
         val cell = Cell(5, 5)
         val pitch = Size(40f, 60f)
         val classicAim = classic.bitePoint(cell, pitch)
         val lightAim = light.bitePoint(cell, pitch)
-        assertEquals(221.4f, classicAim.x, .01f)
-        assertEquals(342.3f, classicAim.y, .01f)
-        assertEquals(223f, lightAim.x, .01f)
-        assertEquals(342f, lightAim.y, .01f)
+        // A 51 px destination projects the two authored bite pixels from different raster origins.
+        val rasterScale = 51f / 256f
+        assertEquals(194 + 135 * rasterScale, classicAim.x, .01f)
+        assertEquals(305 + 189 * rasterScale, classicAim.y, .01f)
+        assertEquals(194 + 143 * rasterScale, lightAim.x, .01f)
+        assertEquals(304 + 188 * rasterScale, lightAim.y, .01f)
     }
     @Test fun elevenFramesFollowTheSharedFaceCycle() {
         assertEquals(-1, snakeFlickFrame(-1L))

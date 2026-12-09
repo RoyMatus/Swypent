@@ -18,7 +18,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntSize
 import org.json.JSONObject
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
 
 private const val BOARD_FRUIT_SPAN = 1.16f
 private const val FRUIT_MANIFEST = "swypent_fruits/manifest.json"
@@ -26,26 +30,46 @@ private const val BOUNDS_LEFT_INDEX = 0
 private const val BOUNDS_TOP_INDEX = 1
 private const val BOUNDS_RIGHT_INDEX = 2
 private const val BOUNDS_BOTTOM_INDEX = 3
+private const val PIXEL_CENTER = .5f
 
 /** The source bounds are half-open in pixels at alpha ≥8. */
 internal data class BoardFruitSprite(
     @DrawableRes val drawable: Int,
     private val bounds: Rect,
     private val bitePixel: Offset,
+    private val sourceSize: Size,
 ) {
     fun place(cell: Cell, pitch: Size): BoardFruitPlacement {
         val scale = minOf(pitch.width / bounds.width, pitch.height / bounds.height) * BOARD_FRUIT_SPAN
         val center = Offset(pitch.width * (cell.x + .5f), pitch.height * (cell.y + .5f))
-        return BoardFruitPlacement(center - bounds.center * scale, scale)
+        val centeredOrigin = center - bounds.center * scale
+        val raster = IntSize((sourceSize.width * scale).roundToInt(), (sourceSize.height * scale).roundToInt())
+        val origin = Offset(
+            fitAxis(centeredOrigin.x, bounds.left, bounds.right, raster.width / sourceSize.width,
+                pitch.width * BoardGeometry.WIDTH),
+            fitAxis(centeredOrigin.y, bounds.top, bounds.bottom, raster.height / sourceSize.height,
+                pitch.height * BoardGeometry.HEIGHT),
+        )
+        return BoardFruitPlacement(origin, raster)
     }
 
     fun bitePoint(cell: Cell, pitch: Size): Offset {
         val placement = place(cell, pitch)
-        return placement.origin + bitePixel * placement.scale
+        return placement.origin + Offset(
+            bitePixel.x * placement.size.width / sourceSize.width,
+            bitePixel.y * placement.size.height / sourceSize.height,
+        )
     }
 }
 
-internal data class BoardFruitPlacement(val origin: Offset, val scale: Float)
+private fun fitAxis(centeredOrigin: Float, start: Float, end: Float, scale: Float, boardExtent: Float): Float {
+    // Account for bitmap filtering so the first pixel center outside each edge samples transparent padding.
+    val firstOrigin = ceil((PIXEL_CENTER - start) * scale - PIXEL_CENTER)
+    val lastOrigin = floor(boardExtent.roundToInt() + PIXEL_CENTER - (end + PIXEL_CENTER) * scale)
+    return centeredOrigin.roundToInt().toFloat().coerceIn(firstOrigin, lastOrigin)
+}
+
+internal data class BoardFruitPlacement(val origin: Offset, val size: IntSize)
 
 internal class BoardFruitSprites private constructor(private val sprites: Map<String, Map<Fruit, BoardFruitSprite>>) {
     operator fun get(paletteId: String, fruit: Fruit): BoardFruitSprite =
@@ -60,6 +84,8 @@ internal class BoardFruitSprites private constructor(private val sprites: Map<St
             .also { cached = it }
 
         private fun read(resources: Resources, manifest: JSONObject): BoardFruitSprites {
+            val canvas = manifest.getJSONArray("canvas")
+            val sourceSize = Size(canvas.getInt(0).toFloat(), canvas.getInt(1).toFloat())
             val themes = manifest.getJSONObject("themes")
             return BoardFruitSprites(GamePalettes.all.associate { palette ->
                 val entries = checkNotNull(themes.optJSONObject(palette.id)?.optJSONObject("sprites")) {
@@ -71,12 +97,14 @@ internal class BoardFruitSprites private constructor(private val sprites: Map<St
                         "Missing ${palette.id}/$key in $FRUIT_MANIFEST"
                     }
                     val drawable = fruitDrawables.getValue(palette.id)[fruit.ordinal]
-                    readSprite(resources, entry, drawable)
+                    readSprite(resources, entry, drawable, sourceSize)
                 }
             })
         }
 
-        private fun readSprite(resources: Resources, entry: JSONObject, @DrawableRes drawable: Int): BoardFruitSprite {
+        private fun readSprite(
+            resources: Resources, entry: JSONObject, @DrawableRes drawable: Int, sourceSize: Size,
+        ): BoardFruitSprite {
             val expectedName = entry.getString("drawable")
             check(resources.getResourceEntryName(drawable) == expectedName) {
                 "Resource mapping differs from $FRUIT_MANIFEST for $expectedName"
@@ -90,6 +118,7 @@ internal class BoardFruitSprites private constructor(private val sprites: Map<St
                     bounds.getInt(BOUNDS_RIGHT_INDEX).toFloat(), bounds.getInt(BOUNDS_BOTTOM_INDEX).toFloat(),
                 ),
                 Offset(bite.getInt(0).toFloat(), bite.getInt(1).toFloat()),
+                sourceSize,
             )
         }
     }
@@ -102,7 +131,7 @@ internal fun BoardFruitArt(food: Food, sprite: BoardFruitSprite, cellSize: Size)
     val placement = sprite.place(food.cell, cellSize)
     val modifier = with(LocalDensity.current) {
         Modifier.absoluteOffset(placement.origin.x.toDp(), placement.origin.y.toDp())
-            .size((placement.scale * bitmap.width).toDp(), (placement.scale * bitmap.height).toDp())
+            .size(placement.size.width.toDp(), placement.size.height.toDp())
             .testTag("food")
     }
     Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = AbsoluteAlignment.TopLeft) {
