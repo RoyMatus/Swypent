@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import Mock, patch
 import xml.etree.ElementTree as ET
 
-from release_smoke import game_over_score, smoke_diagnostics
+from release_smoke import game_over_score, node_has_label, smoke_diagnostics
 
 
 class ReleaseSmokeResultTests(unittest.TestCase):
@@ -23,6 +23,23 @@ class ReleaseSmokeResultTests(unittest.TestCase):
             with self.subTest(score=score):
                 nodes = self.nodes('Игра окончена', 'Итоги партии', 'Марафон', score, '', 'очков')
                 self.assertEqual(score, game_over_score(nodes))
+
+    def test_grouped_game_over_scores_use_the_same_numeric_result(self):
+        for displayed in ('8 400', '8\u00a0400', '8\u202f400', '9 223 372 036 854 775 807'):
+            with self.subTest(displayed=displayed):
+                nodes = self.nodes('Игра окончена', 'Итоги партии', displayed, 'очков')
+                self.assertEqual(''.join(displayed.split()), game_over_score(nodes))
+
+    def test_invalid_grouping_is_not_a_score(self):
+        self.assertIsNone(game_over_score(self.nodes('Игра окончена', 'Итоги партии', '8 40', 'очков')))
+
+    def test_new_record_heading_matches_either_accessible_capitalization(self):
+        for attribute in ('text', 'content-desc'):
+            for title in ('Новый рекорд', 'НОВЫЙ РЕКОРД'):
+                with self.subTest(attribute=attribute, title=title):
+                    node = ET.Element('node', {attribute: title, 'enabled': 'true'})
+                    self.assertTrue(node_has_label(node, 'Новый рекорд'))
+                    self.assertFalse(node_has_label(node, 'Игра окончена'))
 
     def test_title_and_score_label_without_score_do_not_pass(self):
         self.assertIsNone(game_over_score(self.nodes('Игра окончена', 'Итоги партии', 'очков', '25')))
