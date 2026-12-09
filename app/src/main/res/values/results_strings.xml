@@ -1,0 +1,10 @@
+<resources>
+    <string name="results_screen_game_over">Игра окончена</string>
+    <string name="results_screen_title">Итоги партии</string>
+    <string name="results_screen_score_unit">очков</string>
+    <string name="results_screen_eaten">Съедено</string>
+    <string name="results_screen_level">Уровень</string>
+    <string name="results_screen_duration">Время</string>
+    <string name="results_screen_best">Рекорд</string>
+    <string name="results_screen_best_result">Лучший результат</string>
+</resources>
