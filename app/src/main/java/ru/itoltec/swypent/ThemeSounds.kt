@@ -26,7 +26,8 @@ internal object ThemeSounds {
 }
 
 internal data class ThemeSoundPair(@param:RawRes val collision: Int, @param:RawRes val fruit: Int,
-    private val collisionVolume: Float = DEFAULT_EFFECT_VOLUME, private val fruitVolume: Float = DEFAULT_EFFECT_VOLUME) {
+    private val collisionVolume: Float = DEFAULT_EFFECT_VOLUME,
+    private val fruitVolume: Float = DEFAULT_EFFECT_VOLUME) {
     init {
         require(collisionVolume.isFinite() && collisionVolume > 0f && collisionVolume <= MAX_EFFECT_VOLUME)
         require(fruitVolume.isFinite() && fruitVolume > 0f && fruitVolume <= MAX_EFFECT_VOLUME)

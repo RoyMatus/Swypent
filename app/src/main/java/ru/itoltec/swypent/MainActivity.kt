@@ -212,7 +212,8 @@ internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
     val scale = rememberScorePulse(state)
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 20.dp),
         contentAlignment = Alignment.TopCenter) {
-        val scoreHeight = minOf(gameplayScoreMaxHeight, maxWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
+        val scoreHeight = minOf(gameplayScoreMaxHeight,
+            maxWidth / digitalScoreAspect(displayed.length) / SCORE_MAX_SCALE)
         DigitalScore(displayed, scoreHeight, color = LocalGamePalette.current.text,
             modifier = Modifier.graphicsLayer {
                 transformOrigin = TransformOrigin(SCORE_PULSE_PIVOT_X, 0f)

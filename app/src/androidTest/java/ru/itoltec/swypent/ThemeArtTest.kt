@@ -170,7 +170,8 @@ class ThemeArtTest {
             val guard = with(density) { 8.toDp() }
             Box(Modifier.background(backdrop).testTag("fruitGuard").padding(guard)) {
                 Box(Modifier.size(width * BoardGeometry.WIDTH, height * BoardGeometry.HEIGHT)) {
-                    BoardFruitArt(Food(cell, fruit), sprites[paletteId, fruit], Size(pitchX.toFloat(), pitchY.toFloat()))
+                    BoardFruitArt(Food(cell, fruit), sprites[paletteId, fruit],
+                        Size(pitchX.toFloat(), pitchY.toFloat()))
                 }
             }
         }
