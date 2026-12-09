@@ -118,7 +118,6 @@ class BoardFruitArtTest {
         val approved = app.assets.open("swypent_fruits/manifest.json").bufferedReader().use {
             JSONObject(it.readText()).getJSONObject("themes")
         }
-        val pitch = Size(32f, 48f)
         for (theme in GamePalettes.all) for (fruit in Fruit.entries) {
             val key = fruit.name.lowercase()
             val entry = approved.getJSONObject(theme.id).getJSONObject("sprites").getJSONObject(key)
@@ -126,7 +125,7 @@ class BoardFruitArtTest {
             assertEquals(entry.getString("drawable"), app.resources.getResourceEntryName(sprite.drawable))
             val source = approvedSource(theme.id, fruit)
             try {
-                assertOpaqueBite("${theme.id}/$key", entry, sprite, source, pitch)
+                assertOpaqueBite("${theme.id}/$key", entry, sprite, source)
             } finally {
                 source.recycle()
             }
@@ -135,7 +134,7 @@ class BoardFruitArtTest {
     }
 
     private fun assertOpaqueBite(
-        label: String, entry: JSONObject, sprite: BoardFruitSprite, source: Bitmap, pitch: Size,
+        label: String, entry: JSONObject, sprite: BoardFruitSprite, source: Bitmap,
     ) {
         val coordinates = entry.getJSONArray("bitePoint")
         val x = coordinates.getInt(0)
@@ -145,12 +144,26 @@ class BoardFruitArtTest {
         assertEquals("$label PNG alpha bounds",
             Rect(ink.getInt(0), ink.getInt(1), ink.getInt(2), ink.getInt(3)), bounds)
         assertTrue("$label bite must touch an opaque pixel", Color.alpha(source.getPixel(x, y)) >= 230)
-        val scale = 1.16f * minOf(pitch.width / bounds.width(), pitch.height / bounds.height())
-        val bite = sprite.bitePoint(target, pitch)
-        val expectedX = pitch.width * (target.x + .5f) + (x - bounds.exactCenterX()) * scale
-        val expectedY = pitch.height * (target.y + .5f) + (y - bounds.exactCenterY()) * scale
-        assertEquals("$label bite x", expectedX, bite.x, .001f)
-        assertEquals("$label bite y", expectedY, bite.y, .001f)
+        for (pitch in listOf(Size(32f, 48f), Size(41f, 37f))) {
+            val scale = 1.16f * minOf(pitch.width / bounds.width(), pitch.height / bounds.height())
+            val halfWidth = bounds.width() * scale / 2f
+            val halfHeight = bounds.height() * scale / 2f
+            for (column in listOf(0, target.x, BoardGeometry.WIDTH - 1)) {
+                for (row in listOf(0, target.y, BoardGeometry.HEIGHT - 1)) {
+                    val cell = Cell(column, row)
+                    val centerX = (pitch.width * (column + .5f))
+                        .coerceIn(halfWidth, pitch.width * BoardGeometry.WIDTH - halfWidth)
+                    val centerY = (pitch.height * (row + .5f))
+                        .coerceIn(halfHeight, pitch.height * BoardGeometry.HEIGHT - halfHeight)
+                    val bite = sprite.bitePoint(cell, pitch)
+                    val expectedX = centerX + (x - bounds.exactCenterX()) * scale
+                    val expectedY = centerY + (y - bounds.exactCenterY()) * scale
+                    // The drawing snaps the sprite origin and destination size to pixels.
+                    assertEquals("$label $cell $pitch bite x", expectedX, bite.x, 1f)
+                    assertEquals("$label $cell $pitch bite y", expectedY, bite.y, 1f)
+                }
+            }
+        }
     }
 
     @Test fun fruitCollectionDoesNotMoveTheBoard() {
