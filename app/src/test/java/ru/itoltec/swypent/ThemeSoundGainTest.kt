@@ -13,10 +13,10 @@ class ThemeSoundGainTest {
         assertEquals(.2f, pair.volume(FeedbackEvent.FRUIT), 0f)
     }
 
-    @Test fun classicFruitUsesASofterGainThanCollision() {
-        val pair = ThemeSounds.forPalette("classic")
-        assertTrue(pair.volume(FeedbackEvent.FRUIT) < pair.volume(FeedbackEvent.COLLISION))
-        assertTrue(pair.volume(FeedbackEvent.COLLISION) < .55f)
+    @Test fun everyThemePreservesTheMatchedSampleGain() {
+        for (palette in GamePalettes.all) for (event in FeedbackEvent.entries) {
+            assertEquals("${palette.id}/$event", .45f, ThemeSounds.forPalette(palette.id).volume(event), 0f)
+        }
     }
 
     @Test fun everyThemeUsesFinitePositiveAttenuationOnly() {
