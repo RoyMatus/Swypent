@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
@@ -127,9 +128,9 @@ class RecordScreensTest {
         }
         showCompact(model)
         val page = compose.onNodeWithTag("resultsPage")
-        page.performScrollToNode(hasTestTag("recordCard-record-105"))
+        page.performScrollToKey("record-105")
         compose.onNodeWithText("9 223 372 036 854 775 807", useUnmergedTree = true).assertIsDisplayed()
-        page.performScrollToNode(hasTestTag("recordCard-record-1"))
+        page.performScrollToKey("record-1")
         compose.onNodeWithText("105", useUnmergedTree = true).assertIsDisplayed()
         page.performScrollToNode(hasTestTag("backFromRecords"))
         compose.onNodeWithTag("backFromRecords").performClick()

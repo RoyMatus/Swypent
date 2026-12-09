@@ -61,7 +61,7 @@ android {
         applicationId = "ru.itoltec.swypent"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
+        versionCode = 5
         versionName = providers.gradleProperty("swypentVersion").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

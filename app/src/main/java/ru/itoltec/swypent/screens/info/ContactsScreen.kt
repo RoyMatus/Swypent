@@ -65,8 +65,8 @@ fun ContactsScreen(model: GameViewModel) {
     val messages = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val palette = menuUiPalette()
-    var showShareApp by remember { mutableStateOf(false) }
-    var showApkDownload by remember { mutableStateOf(false) }
+    var showGitHubShare by remember { mutableStateOf(false) }
+    var showRuStoreShare by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(palette.background), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxSize().navigationBarsPadding().testTag("contactsPage"),
             contentPadding = PaddingValues(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -83,7 +83,7 @@ fun ContactsScreen(model: GameViewModel) {
                     })
                 }
             }
-            item { ShareAppSection(onStore = { showShareApp = true }, onApk = { showApkDownload = true }) }
+            item { ShareAppSection(onGitHub = { showGitHubShare = true }, onRuStore = { showRuStoreShare = true }) }
             item {
                 val accent = palette.piece(MosaicShape.T)
                 ThemedCard(accent, Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
@@ -113,8 +113,8 @@ fun ContactsScreen(model: GameViewModel) {
         }
         SnackbarHost(messages, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
-    if (showShareApp) ShareAppDialog(onDismiss = { showShareApp = false })
-    if (showApkDownload) ApkDownloadDialog(onDismiss = { showApkDownload = false })
+    if (showGitHubShare) ShareAppDialog(onDismiss = { showGitHubShare = false })
+    if (showRuStoreShare) RuStoreShareDialog(onDismiss = { showRuStoreShare = false })
 }
 
 @Composable
@@ -145,7 +145,7 @@ private fun ContactCard(contact: DeveloperContact, index: Int, onOpen: () -> Uni
 }
 
 @Composable
-private fun ShareAppSection(onStore: () -> Unit, onApk: () -> Unit) {
+private fun ShareAppSection(onGitHub: () -> Unit, onRuStore: () -> Unit) {
     val palette = menuUiPalette()
     val accent = palette.piece(MosaicShape.S)
     ThemedCard(accent, Modifier.fillMaxWidth().padding(horizontal = 12.dp).testTag("shareAppSection")) {
@@ -156,11 +156,11 @@ private fun ShareAppSection(onStore: () -> Unit, onApk: () -> Unit) {
             SettingsDivider(accent)
             AppActionButton("GitHub", ActionStyle.SECONDARY,
                 Modifier.fillMaxWidth().testTag("shareApp"), palette.piece(MosaicShape.S)) {
-                onStore()
+                onGitHub()
             }
-            AppActionButton("Релизы", ActionStyle.SECONDARY,
+            AppActionButton("RuStore", ActionStyle.SECONDARY,
                 Modifier.fillMaxWidth().testTag("downloadApk"), palette.piece(MosaicShape.S)) {
-                onApk()
+                onRuStore()
             }
         }
     }

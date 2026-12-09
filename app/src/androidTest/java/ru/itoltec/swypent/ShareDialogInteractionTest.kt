@@ -25,8 +25,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import ru.itoltec.swypent.screens.info.APK_DOWNLOAD_URL
-import ru.itoltec.swypent.screens.info.ApkDownloadDialog
+import ru.itoltec.swypent.screens.info.RuStoreShareDialog
 import ru.itoltec.swypent.screens.info.ShareAppDialog
 
 class ShareDialogInteractionTest {
@@ -41,7 +40,7 @@ class ShareDialogInteractionTest {
                 override fun startActivity(intent: Intent?) { launched = intent }
             } }
             CompositionLocalProvider(LocalContext provides context) {
-                if (shown) ApkDownloadDialog { shown = false }
+                if (shown) RuStoreShareDialog { shown = false }
             }
         }
         compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).assertCountEquals(1)
@@ -51,7 +50,9 @@ class ShareDialogInteractionTest {
             assertEquals(Intent.ACTION_CHOOSER, launched?.action)
             @Suppress("DEPRECATION")
             val send = launched?.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-            assertEquals(APK_DOWNLOAD_URL, send?.getStringExtra(Intent.EXTRA_TEXT))
+            assertEquals(Intent.ACTION_SEND, send?.action)
+            assertEquals("text/plain", send?.type)
+            assertEquals(EXPECTED_RUSTORE_SHARE_URL, send?.getStringExtra(Intent.EXTRA_TEXT))
         }
         compose.onNodeWithTag("apkQr").performScrollTo().performTouchInput { click() }
         compose.runOnIdle { assertFalse(shown) }

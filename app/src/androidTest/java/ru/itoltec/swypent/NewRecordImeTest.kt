@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
@@ -78,7 +80,7 @@ class NewRecordImeTest {
         val before = artworkBounds()
         val field = openKeyboard()
         assertEquals("Artwork moved when the compact viewport opened the IME", before, artworkBounds())
-        assertAboveKeyboard(field)
+        assertAboveKeyboard("recordName")
         field.performTextReplacement("Александра")
         dismissKeyboard()
         assertEquals("Artwork moved when the compact viewport dismissed the IME", before, artworkBounds())
@@ -86,10 +88,10 @@ class NewRecordImeTest {
         compose.runOnIdle { assertEquals(38_700L, model.latestResult?.score) }
 
         openKeyboard().assertTextEquals("Александра").performTextReplacement("Александра Лебедева")
-        assertAboveKeyboard(field)
+        assertAboveKeyboard("recordName")
         val save = compose.onNodeWithTag("saveRecord")
         page.performScrollToNode(hasTestTag("saveRecord"))
-        assertAboveKeyboard(save)
+        assertAboveKeyboard("saveRecord")
         save.performTouchInput { click() }
         compose.onNodeWithText("Итоги партии").assertIsDisplayed()
         assertEquals("Александра Лебедева" to 38_700L,
@@ -145,15 +147,25 @@ class NewRecordImeTest {
         compose.waitForIdle()
     }
 
-    private fun assertAboveKeyboard(interaction: SemanticsNodeInteraction) {
-        val keyboardTop = compose.runOnIdle {
-            val bottomInset = checkNotNull(windowInsets()).getInsets(WindowInsetsCompat.Type.ime()).bottom
-            assertTrue("The system IME must occupy the lower part of the window", bottomInset > 0)
-            compose.activity.window.decorView.height - bottomInset
+    private fun assertAboveKeyboard(tag: String) {
+        val controls = compose.onAllNodesWithTag(tag)
+        var geometry = "not measured"
+        try {
+            // The platform can report the IME before the resized list finishes bringing the control into view.
+            compose.waitUntil(5_000) {
+                val keyboardTop = compose.runOnIdle {
+                    val bottomInset = windowInsets()?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+                    (compose.activity.window.decorView.height - bottomInset).takeIf { bottomInset > 0 }
+                }
+                val control = controls.fetchSemanticsNodes().singleOrNull()
+                val bounds = control?.boundsInWindow
+                geometry = "bounds=$bounds, IME top=$keyboardTop, control height=${control?.size?.height}"
+                control != null && keyboardTop != null && bounds != null &&
+                    bounds.bottom <= keyboardTop && bounds.height >= control.size.height - 1
+            }
+        } catch (timeout: ComposeTimeoutException) {
+            throw AssertionError("Control '$tag' must be fully visible above the IME ($geometry)", timeout)
         }
-        val node = interaction.fetchSemanticsNode()
-        assertTrue("Control ${node.boundsInWindow} must be fully visible above the IME at y=$keyboardTop",
-            node.boundsInWindow.bottom <= keyboardTop && node.boundsInWindow.height >= node.size.height - 1)
     }
 
     private fun artworkBounds() = compose.onNodeWithTag("recordPageArtwork")

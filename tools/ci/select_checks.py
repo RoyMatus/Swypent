@@ -145,7 +145,7 @@ GROUP_TESTS = {
     "feedback": (('audio.ThemeSoundGainTest',), ('SnakeLifecycleTest', 'MusicIntegrationTest')),
     "navigation": (('menu.MenuPresentationTest',), ('SmokeTest', 'LaunchIntroTest')),
     "intro": (('menu.motion.LaunchIntroMotionTest',), ('LaunchIntroTest',)),
-    "legal": ((), ('LegalScreenTest', 'ShareDialogInteractionTest')),
+    "legal": ((), ('LegalScreenTest', 'ShareDialogInteractionTest', 'ContactsShareLinksTest')),
     "updates": (('updates.UpdateCheckPolicyTest', 'updates.UpdateDownloadTest'), ('UpdatePersistenceTest',)),
 }
 
