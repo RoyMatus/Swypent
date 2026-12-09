@@ -3,6 +3,7 @@ package ru.itoltec.swypent
 import androidx.annotation.RawRes
 
 private const val MAX_EFFECT_VOLUME = .55f
+private const val DEFAULT_EFFECT_VOLUME = .45f
 
 /** Prepared, level-matched collision/fruit cues. Unknown themes use Classic. */
 internal object ThemeSounds {
@@ -25,7 +26,7 @@ internal object ThemeSounds {
 }
 
 internal data class ThemeSoundPair(@param:RawRes val collision: Int, @param:RawRes val fruit: Int,
-    private val collisionVolume: Float = .50f, private val fruitVolume: Float = .40f) {
+    private val collisionVolume: Float = DEFAULT_EFFECT_VOLUME, private val fruitVolume: Float = DEFAULT_EFFECT_VOLUME) {
     init {
         require(collisionVolume.isFinite() && collisionVolume > 0f && collisionVolume <= MAX_EFFECT_VOLUME)
         require(fruitVolume.isFinite() && fruitVolume > 0f && fruitVolume <= MAX_EFFECT_VOLUME)
