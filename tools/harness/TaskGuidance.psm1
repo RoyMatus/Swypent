@@ -472,6 +472,7 @@ function Get-TaskGuidance {
         [ValidateRange(1, 1000000)][int]$ProjectNumber = 9,
         [string]$StoreRoot,
         [string]$HandoffPath,
+        [switch]$GitHubHandoff,
         [string[]]$ReportPath,
         [int]$PullRequestNumber,
         [string]$PullRequestEvidencePath,
@@ -489,7 +490,12 @@ function Get-TaskGuidance {
         Unknown = [System.Collections.Generic.List[string]]::new()
     }
     $handoff = $null
-    if ($StoreRoot -or $HandoffPath) {
+    if ($GitHubHandoff) {
+        if ($Offline -or $StoreRoot -or $HandoffPath -or $Repository -cne 'RoyMatus/Swypent') {
+            throw 'GitHub handoff requires online Swypent guidance without a local handoff source.'
+        }
+        $handoff = Get-GitHubEpicHandoff -EpicNumber $IssueNumber
+    } elseif ($StoreRoot -or $HandoffPath) {
         $handoff = Get-TaskHandoff -Repository $Repository -Issue $IssueNumber -StoreRoot $StoreRoot -Path $HandoffPath
     }
     $snapshot = $handoff.Preferred
@@ -522,7 +528,7 @@ function Get-TaskGuidance {
     $parentNumber = if ($issue) { $issue.ParentIssue } else { $snapshot.parentIssue }
     $parent = if ($parentNumber -and $issue) { Read-GuidanceIssue $context $parentNumber }
     $pr = Read-GuidancePullRequest $context $issue $PullRequestNumber $PullRequestEvidencePath
-    $task = Get-GuidanceTask $context $IssueNumber $issue $(if (!$isEpic) { $snapshot }) $parent $pr $isEpic
+    $task = Get-GuidanceTask $context $IssueNumber $issue $(if (!$isEpic) { $snapshot } else { $snapshot.coordinator }) $parent $pr $isEpic
     if ($pr -and !$task.PullRequestApplies) { $context.Unknown.Add("PR #$($pr.Number) could not be tied to the issue's unique linked branch.") }
     $childNumbers = if ($nativeKnown) { $nativeChildren } else { @($snapshot.tasks | ForEach-Object issue) }
     $children = @(foreach ($number in $childNumbers) {
@@ -534,6 +540,10 @@ function Get-TaskGuidance {
         $childSnapshot = $snapshot.tasks | Where-Object issue -eq $number
         Get-GuidanceTask $context $number $childIssue $childSnapshot $issue $null $false
     })
+    if ($GitHubHandoff -and $nativeKnown -and @($snapshot.tasks | Where-Object { $_ -and $_.issue -notin $nativeChildren }).Count) {
+        $scopeVerified = $false
+        $context.Unknown.Add('Saved child no longer belongs to the live epic. Reconcile membership before saving.')
+    }
     $overlaps = @(Get-GuidanceOverlap $children)
     $conflicts = @($handoff.AffectedIssues | Where-Object { $_ })
     if ($handoff.HasConflict -and !$conflicts.Count) { $conflicts = @($IssueNumber) + @($childNumbers) }
@@ -579,6 +589,9 @@ function Format-TaskGuidance {
     param([Parameter(Mandatory)]$Guidance)
 
     "$($Guidance.Repository)#$($Guidance.IssueNumber) | $($Guidance.Recommendation.Message)"
+    if ($Guidance.Handoff.Lineage -eq 'GitHub') {
+        "Private GitHub checkpoint: $($Guidance.Handoff.SnapshotId)"
+    }
     if ($Guidance.HostAssessment) { $Guidance.HostAssessment }
     if ($Guidance.Checkout.Head) { "Local checkout $($Guidance.Checkout.Head) (dirty = $($Guidance.Checkout.Dirty))" }
     if ($Guidance.IsEpic) {
@@ -591,6 +604,12 @@ function Format-TaskGuidance {
     foreach ($overlap in $Guidance.FileOverlaps) { "Overlap: $($overlap.Path) ($($overlap.Issues -join ', '))" }
     foreach ($task in @($Guidance.Task) + @($Guidance.Children)) {
         "#$($task.IssueNumber) | GitHub $($task.State ?? 'unknown') $($task.StateReason) | Project $($task.ProjectStatus ?? 'unknown')"
+        if ($task.Handoff) {
+            if ($task.Handoff.nextStep) { "  Saved next step (advisory): $($task.Handoff.nextStep)" }
+            if ($task.Handoff.stopReason) { "  Stopped: $($task.Handoff.stopReason)" }
+            foreach ($risk in $task.Handoff.risks) { "  Saved risk: $risk" }
+            foreach ($check in $task.Handoff.checks) { "  Saved check (advisory): $($check.name) $($check.result)" }
+        }
         if ($task.Git.Head) {
             "  Candidate $($task.Git.Head) | Git base $($task.Git.ActualBase ?? 'unknown')"
         }
