@@ -257,6 +257,11 @@ echo %*
             }
         } finally {
             $env:SWYPENT_LOCAL_GATE_TRACE = $oldTrace
+            # The runner imports fixture modules into this Pester process. Leave
+            # the real preflight and emulator modules available for later suites.
+            $fixtureModules = @('Verification-Preflight.psm1', 'Emulator-Readiness.psm1') |
+                ForEach-Object { Join-Path $fixtureTools.FullName $_ }
+            Get-Module -All | Where-Object { $_.Path -in $fixtureModules } | Remove-Module
         }
     }
     It 'does not publish passing evidence after a final validation failure' {
