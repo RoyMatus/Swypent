@@ -105,20 +105,30 @@ if ($pr.state -eq 'open' -and !$pr.merged) {
     $statuses = @(Get-PullRequestStatuses $pr.head.sha)
     $requiredChecks = @(Get-GitHubRequiredChecks -Client $client -Branch $pr.base.ref)
 }
+$epic = $null
+$scopeError = $null
+if ($pr.state -eq 'open' -and !$pr.merged) {
+    try {
+        $epic = Get-GitHubPullRequestEpic -Client $client -PullRequest $pr
+    } catch { $scopeError = "PR verification scope is unverified. $($_.Exception.Message)" }
+}
+$requireFull = $null -ne $epic
 $localVerified = $false
 $localError = 'Local verification evidence is required.'
-if ($EvidencePath -and $pr.state -eq 'open' -and !$pr.merged) {
+if ($EvidencePath -and !$scopeError -and $pr.state -eq 'open' -and !$pr.merged) {
     try {
         Import-Module (Join-Path $PSScriptRoot 'LocalVerification.psm1') -Force
         $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
         $baseRef = Invoke-GitHubRest -Client $client -Method Get -Path "git/ref/heads/$($pr.base.ref)"
         $verifiedBase = $baseRef.object.sha
-        $null = Assert-LocalVerificationEvidence -EvidencePath $EvidencePath -Project $project -HeadSha $pr.head.sha -BaseSha $verifiedBase -Python $Python
+        $null = Assert-LocalVerificationEvidence -EvidencePath $EvidencePath -Project $project -HeadSha $pr.head.sha -BaseSha $verifiedBase -Python $Python -RequireFull:$requireFull
         $localVerified = $true
     } catch { $localError = $_.Exception.Message }
 }
 $blockers = @(Get-GitHubPullRequestBlockers -PullRequest $pr -Checks $checks -Statuses $statuses -RequiredChecks $requiredChecks -LocalVerificationPassed:$localVerified)
-if (!$localVerified) { $blockers += $localError }
+if ($scopeError) { $blockers += $scopeError }
+elseif (!$localVerified) { $blockers += $localError }
+if ($epic) { $blockers += $epic.Blockers }
 $checkSummary = @($checks | ForEach-Object { "$($_.name): $($_.status)/$($_.conclusion)" })
 $statusSummary = @($statuses | ForEach-Object { "$($_.context): $($_.state)" })
 $requiredSummary = @($requiredChecks | ForEach-Object { if ($null -ne $_.app_id) { "$($_.context) (app $($_.app_id))" } else { $_.context } })
@@ -139,23 +149,45 @@ if ($Action -eq 'Inspect') {
         Checks = $checkSummary
         Statuses = $statusSummary
         RequiredChecks = $requiredSummary
+        EpicIssueNumber = $epic.IssueNumber
+        RequiredVerificationMode = if ($scopeError -or $pr.state -ne 'open' -or $pr.merged) { $null } elseif ($requireFull) { 'Full' } else { 'PR' }
+        RequiredChildIssueNumbers = @($epic.RequiredChildIssueNumbers | Where-Object { $_ })
+        CancelledChildIssueNumbers = @($epic.CancelledChildIssueNumbers | Where-Object { $_ })
         ReadyToMerge = ($blockers.Count -eq 0)
         Blockers = $blockers
     }
     return
 }
 
+if ($scopeError) { throw $scopeError }
 if (!$localVerified) { throw $localError }
+if ($epic.Blockers.Count) { throw ($epic.Blockers -join [Environment]::NewLine) }
 Assert-GitHubPullRequestReady -PullRequest $pr -Checks $checks -Statuses $statuses -RequiredChecks $requiredChecks -LocalVerificationPassed
 if ($KeepOpenIssueNumbers) { Assert-GitHubIssuesRemainOpen -Client $client -PullRequest $pr -IssueNumbers $KeepOpenIssueNumbers }
 
 if ($PSCmdlet.ShouldProcess("$Repository PR #$PullRequestNumber", 'Merge via squash')) {
-    # Recheck the base immediately before merge. GitHub's merge endpoint only supports expected HEAD.
-    $latestBase = Invoke-GitHubRest -Client $client -Method Get -Path "git/ref/heads/$($pr.base.ref)"
-    if ($latestBase.object.sha -ne $verifiedBase) { throw 'Base advanced after local verification; update and verify again.' }
-    $null = Assert-LocalVerificationEvidence -EvidencePath $EvidencePath -Project $project -HeadSha $pr.head.sha -BaseSha $verifiedBase -Python $Python
-    if ($KeepOpenIssueNumbers) { Assert-GitHubIssuesRemainOpen -Client $client -PullRequest $pr -IssueNumbers $KeepOpenIssueNumbers }
-    $result = Invoke-GitHubRest -Client $client -Method Put -Path "pulls/$PullRequestNumber/merge" -Body @{ merge_method = 'squash'; sha = $pr.head.sha }
+    $latestPr = Invoke-GitHubRest -Client $client -Method Get -Path "pulls/$PullRequestNumber"
+    if ($latestPr.number -ne $pr.number -or $latestPr.head.sha -cne $pr.head.sha -or
+        $latestPr.head.ref -cne $pr.head.ref -or $latestPr.head.repo.full_name -ne $pr.head.repo.full_name -or
+        $latestPr.base.ref -cne $pr.base.ref -or $latestPr.base.repo.full_name -ne $pr.base.repo.full_name) {
+        throw 'PR head or base branch changed after local verification; update and verify again.'
+    }
+    Assert-GitHubPullRequestReady -PullRequest $latestPr -Checks $checks -Statuses $statuses -RequiredChecks $requiredChecks -LocalVerificationPassed
+
+    $latestEpic = Get-GitHubPullRequestEpic -Client $client -PullRequest $latestPr
+    if ($latestEpic.IssueNumber -ne $epic.IssueNumber -or
+        ($latestEpic.RequiredChildIssueNumbers -join ',') -cne ($epic.RequiredChildIssueNumbers -join ',') -or
+        ($latestEpic.CancelledChildIssueNumbers -join ',') -cne ($epic.CancelledChildIssueNumbers -join ',')) {
+        throw 'PR epic scope changed after local verification; inspect and verify again.'
+    }
+    if ($latestEpic.Blockers.Count) { throw ($latestEpic.Blockers -join [Environment]::NewLine) }
+    if ($KeepOpenIssueNumbers) { Assert-GitHubIssuesRemainOpen -Client $client -PullRequest $latestPr -IssueNumbers $KeepOpenIssueNumbers }
+
+    $null = Assert-LocalVerificationEvidence -EvidencePath $EvidencePath -Project $project -HeadSha $latestPr.head.sha -BaseSha $verifiedBase -Python $Python -RequireFull:$requireFull
+    # GitHub's merge endpoint binds HEAD; read the actual base as the last check before the write.
+    $latestBase = Invoke-GitHubRest -Client $client -Method Get -Path "git/ref/heads/$($latestPr.base.ref)"
+    if ($latestBase.object.sha -cne $verifiedBase) { throw 'Base advanced after local verification; update and verify again.' }
+    $result = Invoke-GitHubRest -Client $client -Method Put -Path "pulls/$PullRequestNumber/merge" -Body @{ merge_method = 'squash'; sha = $latestPr.head.sha }
     if ($result.merged -ne $true) { throw "GitHub did not confirm the merge of PR #$PullRequestNumber." }
     [pscustomobject]@{ Number = $PullRequestNumber; Merged = $result.merged; Sha = $result.sha; Message = $result.message }
 }
