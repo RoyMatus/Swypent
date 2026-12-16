@@ -9,6 +9,19 @@ from verify_android_results import verify
 
 
 class SelectionTests(unittest.TestCase):
+    def test_board_fruit_image_runs_pixel_check_and_smoke(self):
+        result = select(['app/src/main/res/drawable-nodpi/board_fruit_nord_apple.png'])
+        self.assertEqual('selected', result['mode'])
+        self.assertEqual(
+            {'ru.itoltec.swypent.BoardFruitArtTest', 'ru.itoltec.swypent.SmokeTest'},
+            set(result['android'].split(',')),
+        )
+
+    def test_local_runner_requires_its_own_suites_in_pr_mode(self):
+        from local_verification import required
+
+        result = select(['tools/Invoke-LocalChecks.ps1'])
+        self.assertTrue({'python', 'pester'} <= required('PR', result))
     def test_fruit_quantity_labels_cover_formatting_and_rendered_hud(self):
         result = select(["app/src/main/java/ru/itoltec/swypent/board/FruitQuantityLabel.kt"])
         self.assertEqual("selected", result["mode"])
@@ -84,8 +97,10 @@ class SelectionTests(unittest.TestCase):
     def test_digital_score_runs_layout_and_pixel_checks(self):
         result = select(["app/src/main/java/ru/itoltec/swypent/board/DigitalScore.kt"])
         self.assertEqual("selected", result["mode"])
-        for name in ("LaunchIntroTest", "SmokeTest"):
-            self.assertIn("ru.itoltec.swypent." + name, result["android"].split(","))
+        self.assertEqual(
+            {"ru.itoltec.swypent." + name for name in ("BoardFruitArtTest", "GameplayOverlayTest", "SmokeTest")},
+            set(result["android"].split(",")),
+        )
 
     def test_settings_changes_cover_vibration_and_existing_flows(self):
         for source in ("screens/settings/SettingsScreen.kt", "game/Difficulty.kt", "appearance/GamePalette.kt"):
@@ -185,9 +200,10 @@ class SelectionTests(unittest.TestCase):
         device_dir = Path("app/src/androidTest/java/ru/itoltec/swypent")
         for unit, device in GROUP_TESTS.values():
             for name in unit:
-                self.assertTrue((unit_dir / (name.replace(".", "/") + ".kt")).is_file(), name)
+                self.assertRegex((unit_dir / (name.replace(".", "/") + ".kt")).read_text(encoding="utf-8"),
+                                 rf"\bclass\s+{name.rsplit('.', 1)[-1]}\b")
             for name in device:
-                self.assertTrue((device_dir / f"{name}.kt").is_file(), name)
+                self.assertRegex((device_dir / f"{name}.kt").read_text(encoding="utf-8"), rf"\bclass\s+{name}\b")
 
 
 class AndroidReportTests(unittest.TestCase):
