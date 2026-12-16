@@ -55,14 +55,6 @@ class RequiredStepTests(unittest.TestCase):
             with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "quality_reports"):
                 verify_steps(self.outputs(mode), steps)
 
-    def test_local_gate_assigns_report_validation_to_its_own_step(self):
-        runner = Path("tools/Invoke-LocalChecks.ps1").read_text(encoding="utf-8-sig")
-        quality = runner.index("Invoke-Check 'quality' ")
-        reports = runner.index("Invoke-Check 'quality-reports' ", quality)
-        sonar = runner.index("Invoke-Check 'sonar' ", reports)
-        self.assertIn("jacocoDebugUnitTestReport", runner[quality:reports])
-        self.assertIn("verify_quality_results.py", runner[reports:sonar])
-
     def test_selected_script_check_must_execute(self):
         outputs = self.outputs("none")
         outputs["github_scripts"] = "true"
@@ -105,15 +97,8 @@ class DependencyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_steps(outputs, {"changes": {"outcome": "success"}, "dependencies": {"outcome": status}})
 
-    def test_local_runner_requires_tools_before_the_app_gate(self):
-        runner = Path("tools/Invoke-LocalChecks.ps1").read_text(encoding="utf-8-sig")
-        required = runner.index("if ($toolsRequired)")
-        python = runner.index("Invoke-Check 'python' ", required)
-        pester = runner.index("Invoke-Check 'pester' ", python)
-        quality = runner.index("Invoke-Check 'quality' ", pester)
-        self.assertIn("run_local_tool_tests.py", runner[python:pester])
-        self.assertIn("Invoke-LocalToolTests.ps1", runner[pester:quality])
-        self.assertFalse(Path(".github/workflows").exists())
+    def test_hosted_ci_workflows_are_archived(self):
+        self.assertFalse(Path('.github/workflows').exists())
 
 
 class QualityReportTests(unittest.TestCase):

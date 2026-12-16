@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 import math
-import os
 import re
 import shutil
 from pathlib import Path
@@ -11,7 +10,7 @@ import subprocess
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import xml.etree.ElementTree as ET
-from select_checks import select, changed_paths, SOURCE_GROUPS, FULL_SOURCES
+from check_plan import build_plan, changed_paths, SOURCE_GROUPS, FULL_SOURCES
 from full_regression_proof import test_inventory
 
 
@@ -73,18 +72,19 @@ def git(root, *args):
 
 
 def clean(root, head, base):
-    if git(root, 'rev-parse', 'HEAD') != head or git(root, 'status', '--porcelain'):
+    if git(root, 'rev-parse', 'HEAD') != head or git(root, 'status', '--porcelain', '--untracked-files=all'):
         raise ValueError('Verification requires the exact clean HEAD (including untracked files)')
     subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', base, head], check=True)
 
 
-def selection(root, mode, head, base):
-    previous = Path.cwd()
-    os.chdir(root)
+def verification_plan(root, mode, head, base):
     try:
-        return select(['unresolved-change-set']) if mode == 'Full' else select(changed_paths(base, head))
-    finally:
-        os.chdir(previous)
+        paths = changed_paths(base, head, root)
+    except ValueError:
+        # A clean checkout can have an empty diff (for example Full on main).
+        # The planner treats an empty change set conservatively.
+        paths = []
+    return build_plan(paths, mode, root)
 
 
 def validate_source_inventory(root):
@@ -97,33 +97,29 @@ def validate_source_inventory(root):
         raise ValueError('Unclassified production Kotlin source: ' + ', '.join(sorted(unknown)))
 
 
-def required(mode, selected):
-    checks = {'whitespace'}
-    if mode == 'Full' or any(selected[k] == 'true' for k in ('github_scripts', 'release_scripts', 'ci_scripts', 'windows_release_tools')):
-        checks |= {'python', 'pester'}
-    if selected['mode'] != 'none':
-        checks |= {'source-inventory', 'quality', 'quality-reports', 'sonar', 'android', 'install-debug', 'launcher-smoke'}
-    return checks
-
-
-def validate(path, root, head, base, full=False, check_clean=True):
+def validate(path, root, head, base, full=False, check_clean=True, expected_mode=None):
     if check_clean:
         clean(root, head, base)
     doc = json.loads(path.read_text(encoding='utf-8-sig'))
     if doc.get('schema') not in (1, 2) or doc.get('head') != head or doc.get('base') != base or doc.get('result') != 'passed':
         raise ValueError('Evidence identity/result mismatch')
     mode = doc.get('mode')
-    if mode not in {'PR', 'Full'} or (full and mode != 'Full'):
+    if (mode not in {'PR', 'Full'} or (full and mode != 'Full')
+            or (expected_mode is not None and mode != expected_mode)):
         raise ValueError('Evidence scope mismatch')
     if doc['schema'] == 2 and mode != 'Full':
         raise ValueError('Promoted evidence must cover Full regression')
     if doc.get('platform') != 'Windows':
         raise ValueError('Mandatory verification requires Windows evidence')
-    expected = selection(root, mode, head, base)
-    if doc.get('selection') != expected:
-        raise ValueError('Evidence selection mismatch')
+    expected = verification_plan(root, mode, head, base)
+    if doc.get('selection') != expected['legacy_selection']:
+        # Older Full reports used a synthetic change set regardless of the diff.
+        # Their stages and inventories still have to pass the current Full plan.
+        if mode != 'Full' or doc.get('selection') != build_plan([], 'Full', root)['legacy_selection']:
+            raise ValueError('Evidence selection mismatch')
     checks = doc.get('checks', [])
-    if {c['name'] for c in checks} != required(mode, expected) or len(checks) != len(required(mode, expected)):
+    required_stages = set(expected['required_stages'])
+    if {c['name'] for c in checks} != required_stages or len(checks) != len(required_stages):
         raise ValueError('Missing or duplicated mandatory check')
     if any(c.get('result') != 'passed' for c in checks):
         raise ValueError('Required check did not pass')
@@ -143,7 +139,7 @@ def validate(path, root, head, base, full=False, check_clean=True):
     validate_reused_checks(path, doc)
     if doc['schema'] == 2:
         validate_promotion(path, root, doc)
-    if expected['mode'] != 'none':
+    if expected['android_scope'] != 'none':
         validate_source_inventory(root)
         for apk_dir in ('app/build/outputs/apk/debug/', 'app/build/outputs/apk/androidTest/debug/'):
             if not any(n.startswith(apk_dir) and n.endswith('.apk') for n in files):
@@ -152,15 +148,15 @@ def validate(path, root, head, base, full=False, check_clean=True):
         cases = [c for n in names for c in ET.parse(path.parent / n).getroot().iter('testcase')]
         identities = [c.get('classname', '') + '#' + c.get('name', '') for c in cases]
         inventory = test_inventory(root)
-        if expected['mode'] == 'selected':
-            classes = set(expected['android'].split(','))
+        classes = set(expected['android_classes'])
+        if expected['android_scope'] == 'selected':
             inventory = {i for i in inventory if i.split('#')[0] in classes}
         if not cases or len(identities) != len(set(identities)) or set(identities) != inventory:
             raise ValueError('Android inventory incomplete or duplicate')
         if any(c.find('failure') is not None or c.find('error') is not None for c in cases):
             raise ValueError('Android tests failed')
         validate_skips(cases)
-        mandatory = set(expected['android'].split(',')) if expected['mode'] == 'selected' else {'ru.itoltec.swypent.SmokeTest'}
+        mandatory = classes if expected['android_scope'] == 'selected' else {'ru.itoltec.swypent.SmokeTest'}
         passed = {c.get('classname') for c in cases if c.find('skipped') is None}
         if not mandatory <= passed:
             raise ValueError('Mandatory Android class has no passing case')
@@ -258,7 +254,7 @@ def main():
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--head', required=True)
     parser.add_argument('--base', required=True)
-    parser.add_argument('--mode', default='PR', choices=['PR', 'Full'])
+    parser.add_argument('--mode', choices=['PR', 'Full'])
     parser.add_argument('--evidence', type=Path)
     parser.add_argument('--full', action='store_true')
     parser.add_argument('--destination', type=Path)
@@ -268,10 +264,10 @@ def main():
     args = parser.parse_args()
     clean(args.root, args.head, args.base)
     if args.action == 'source-inventory':
-        if selection(args.root, args.mode, args.head, args.base)['mode'] != 'none':
+        if 'source-inventory' in verification_plan(args.root, args.mode or 'PR', args.head, args.base)['required_stages']:
             validate_source_inventory(args.root)
     elif args.action == 'validate':
-        validate(args.evidence, args.root, args.head, args.base, args.full)
+        validate(args.evidence, args.root, args.head, args.base, args.full, expected_mode=args.mode)
     elif args.action == 'preflight-promotion':
         if not args.evidence:
             parser.error('preflight-promotion requires evidence')
@@ -282,7 +278,7 @@ def main():
         print(promote(args.evidence, args.root, args.head, args.base, args.destination,
                       args.pr_number, args.sonar_log, args.sonar_seconds))
     else:
-        print(json.dumps(selection(args.root, args.mode, args.head, args.base)))
+        print(json.dumps(verification_plan(args.root, args.mode or 'PR', args.head, args.base)))
 
 
 if __name__ == '__main__':

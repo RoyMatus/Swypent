@@ -17,6 +17,7 @@ DEPENDENCIES = {
     'sonar': ('quality', 'quality-reports'), 'install-debug': ('quality',),
     'launcher-smoke': ('install-debug',), 'android': ('quality', 'launcher-smoke'),
 }
+REUSABLE_STAGES = {'python', 'pester', 'quality', 'quality-reports'}
 RUNTIME_KEYS = {'python', 'powershell', 'java', 'adb', 'sdkApi', 'device', 'sonar', 'maxWorkers'}
 
 
@@ -42,14 +43,14 @@ def bound(directory, name):
 
 
 def fingerprint(root, head, base, mode, runtime):
-    from local_verification import clean, git, selection, tree
+    from local_verification import clean, git, tree, verification_plan
     clean(root, head, base)
     if mode not in {'PR', 'Full'} or not isinstance(runtime, dict):
         raise ValueError('Invalid checkpoint fingerprint scope/runtime')
     if not {'python', 'powershell'} <= runtime.keys() or runtime.keys() - RUNTIME_KEYS:
         raise ValueError('Missing or unsupported checkpoint runtime metadata')
-    selected = selection(root, mode, head, base)
-    if selected['mode'] != 'none' and not {'java', 'adb', 'sdkApi', 'device', 'sonar', 'maxWorkers'} <= runtime.keys():
+    plan = verification_plan(root, mode, head, base)
+    if plan['android_scope'] != 'none' and not {'java', 'adb', 'sdkApi', 'device', 'sonar', 'maxWorkers'} <= runtime.keys():
         raise ValueError('Incomplete Android checkpoint runtime metadata')
     if any(value is None or value == '' for value in runtime.values()):
         raise ValueError('Incomplete checkpoint runtime metadata')
@@ -60,7 +61,7 @@ def fingerprint(root, head, base, mode, runtime):
             if item.is_file():
                 inputs[name] = digest(item)
     return dict(schema=SCHEMA, head=head, base=base, sourceTree=tree(root, head),
-                mode=mode, selection=selected, platform='Windows', inputs=inputs, runtime=runtime)
+                mode=mode, selection=plan['legacy_selection'], platform='Windows', inputs=inputs, runtime=runtime)
 
 
 def validate_fingerprint(doc):
@@ -148,6 +149,8 @@ def reuse(path, expected_hash, identity, destination, dependencies=None):
     """Export only an explicitly selected, hash-bound passed snapshot."""
     dependencies = dependencies or {}
     doc = validate_snapshot(path, expected_hash, identity, dependencies)
+    if doc['stage'] not in REUSABLE_STAGES:
+        raise ValueError('Checkpoint stage cannot be reused')
     target = destination / 'checkpoints' / doc['stage']
     if target.exists():
         raise ValueError('Destination checkpoint already exists')
@@ -193,6 +196,8 @@ def validate_reused_checks(path, doc):
         claim = check.get('reuse')
         if claim is None:
             continue
+        if check['name'] not in REUSABLE_STAGES:
+            raise ValueError('Checkpoint stage cannot be reused')
         if not isinstance(claim, dict) or claim.get('checkpoint') not in doc['files'] or doc['files'][claim['checkpoint']] != claim.get('checkpointSha256'):
             raise ValueError('Unbound reuse checkpoint')
         if 'fingerprint.json' not in doc['files']:

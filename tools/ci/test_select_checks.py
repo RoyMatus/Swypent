@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from check_plan import build_plan
 from select_checks import FULL_SOURCES, GROUP_TESTS, SOURCE_GROUPS, LOCAL_VERIFICATION_TOOLS, select
 from verify_android_results import verify
 
@@ -18,10 +19,9 @@ class SelectionTests(unittest.TestCase):
         )
 
     def test_local_runner_requires_its_own_suites_in_pr_mode(self):
-        from local_verification import required
+        plan = build_plan(['tools/Invoke-LocalChecks.ps1'])
+        self.assertTrue({'python', 'pester'} <= set(plan['required_stages']))
 
-        result = select(['tools/Invoke-LocalChecks.ps1'])
-        self.assertTrue({'python', 'pester'} <= required('PR', result))
     def test_fruit_quantity_labels_cover_formatting_and_rendered_hud(self):
         result = select(["app/src/main/java/ru/itoltec/swypent/board/FruitQuantityLabel.kt"])
         self.assertEqual("selected", result["mode"])

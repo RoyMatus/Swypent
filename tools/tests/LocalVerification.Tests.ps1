@@ -7,14 +7,54 @@ BeforeAll {
     $invokeCheckDefinition = @($runnerAst.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Invoke-Check' }, $true))
     if ($invokeCheckDefinition.Count -ne 1) { throw "Expected one production Invoke-Check definition, found $($invokeCheckDefinition.Count)." }
     . ([scriptblock]::Create($invokeCheckDefinition[0].Extent.Text))
+    function Add-LocalGateInvocation([string]$Invocation) {
+        $global:localGateInvocations.Add($Invocation)
+        if ($env:SWYPENT_LOCAL_GATE_TRACE) { Add-Content -LiteralPath $env:SWYPENT_LOCAL_GATE_TRACE -Value $Invocation }
+    }
     function Invoke-FakeLocalPython {
         $global:LASTEXITCODE = 0
         if ($args -contains 'plan') {
             $toolSelection = if ($global:localGateTestTools) { 'true' } else { 'false' }
-            @{mode=$(if($global:localGateTestApp){'full'}else{'none'});jvm='';android='';github_scripts=$toolSelection;release_scripts='false';ci_scripts='false';windows_release_tools='false'} | ConvertTo-Json -Compress
-        } elseif ($args -contains 'validate' -and $global:localGateTestReject) { $global:LASTEXITCODE = 1 }
+            $androidScope = $global:localGateTestAndroidScope
+            $classes = @()
+            if ($androidScope -eq 'selected') {
+                $classes = @('ru.itoltec.swypent.BoardFruitArtTest', 'ru.itoltec.swypent.SmokeTest')
+            }
+            $legacy = @{mode=$androidScope;jvm='';android=($classes -join ',');github_scripts=$toolSelection;release_scripts='false';ci_scripts='false';windows_release_tools='false'}
+            $stages = @('whitespace')
+            if ($androidScope -ne 'none') { $stages += 'source-inventory' }
+            if ($global:localGateTestTools -or $global:localGatePlanOnlyTools) { $stages += @('python','pester') }
+            if ($androidScope -ne 'none') { $stages += @('quality','quality-reports','sonar','install-debug','launcher-smoke','android') }
+            @{android_scope=$androidScope;android_classes=$classes;legacy_selection=$legacy;required_stages=$stages} | ConvertTo-Json -Compress -Depth 4
+        } elseif ($args -contains 'tools/ci/run_local_tool_tests.py') {
+            Add-LocalGateInvocation 'python'
+        } elseif ($args -contains 'source-inventory') {
+            Add-LocalGateInvocation 'source-inventory'
+        } elseif ($args -contains 'tools/ci/verify_quality_results.py') {
+            Add-LocalGateInvocation 'quality-reports'
+        } elseif ($args -contains 'validate') {
+            $global:localGateValidationMode = $args[([array]::IndexOf($args, '--mode') + 1)]
+            if ($global:localGateTestReject) { $global:LASTEXITCODE = 1 }
+        }
     }
-    function Invoke-FakeLocalToolProcess { $global:LASTEXITCODE = 0; 'Windows tool fixture passed' }
+    function Invoke-FakeLocalToolProcess {
+        $global:LASTEXITCODE = 0
+        if ($args -contains '-Suite' -or $args -contains '-Command') {
+            $global:localGateAndroidArgs = $args
+            Add-LocalGateInvocation 'android'
+        } elseif ($args -contains '-File' -and [IO.Path]::GetFileName($args[2]) -eq 'Invoke-LocalToolTests.ps1') {
+            Add-LocalGateInvocation 'pester'
+        } else {
+            throw "Unexpected PowerShell invocation: $args"
+        }
+        'Windows tool fixture passed'
+    }
+    function Invoke-FakeLocalAdb {
+        $global:LASTEXITCODE = 0
+        if ($args -contains 'install') { Add-LocalGateInvocation 'install-debug' }
+        elseif ($args -contains 'monkey') { Add-LocalGateInvocation 'launcher-smoke'; 'Events injected: 1' }
+        else { throw "Unexpected adb invocation: $args" }
+    }
     function Invoke-FakeCheckpointCommand {
         $global:LASTEXITCODE = 0
         $operation = $args[1]
@@ -109,15 +149,20 @@ Describe 'Local orchestrator completion transaction' {
         $global:localGateTestReject = $false
         $global:localGateTestFail = $false
         $global:localGateTestTools = $false
-        $global:localGateTestApp = $false
+        $global:localGatePlanOnlyTools = $false
+        $global:localGateInvocations = [System.Collections.Generic.List[string]]::new()
+        $global:localGateTestAndroidScope = 'none'
         Mock git {
             $global:LASTEXITCODE = 0
             if ($args -contains 'rev-parse') { 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }
-            if ($args -contains 'diff' -and $global:localGateTestFail) { $global:LASTEXITCODE = 1 }
+            if ($args -contains 'diff') {
+                Add-LocalGateInvocation 'whitespace'
+                if ($global:localGateTestFail) { $global:LASTEXITCODE = 1 }
+            }
         }
     }
     It 'rejects missing PR identity before tool suites or Gradle' {
-        $global:localGateTestApp = $true
+        $global:localGateTestAndroidScope = 'full'
         $global:localGateTestTools = $true
         Mock Get-Process { throw 'Tool suite ran before preflight' }
         { & $runner -BaseSha ('b'*40) -Python Invoke-FakeLocalPython -OutputDirectory (Join-Path $TestDrive 'early-pr') } | Should -Throw '*PullRequestNumber*'
@@ -148,6 +193,71 @@ Describe 'Local orchestrator completion transaction' {
         $doc.result | Should -Be 'passed'
         @($doc.checks.name | Sort-Object) | Should -Be @('pester','python','whitespace')
         Test-Path (Join-Path $destination 'linux') | Should -BeFalse
+    }
+    It 'dispatches the plan stages without interpreting legacy flags' {
+        $global:localGatePlanOnlyTools = $true
+        Mock Get-Process { @{Path='Invoke-FakeLocalToolProcess'} }
+        $destination = Join-Path $TestDrive 'planned-tools'
+        & $runner -BaseSha ('b'*40) -Python Invoke-FakeLocalPython -OutputDirectory $destination
+        @($global:localGateInvocations) | Should -Be @('whitespace','python','pester')
+        $doc = Get-Content (Join-Path $destination 'evidence.json') -Raw | ConvertFrom-Json
+        @($doc.checks.name) | Should -Be @('whitespace','python','pester')
+        $doc.selection.github_scripts | Should -Be 'false'
+    }
+    It 'runs the complete app toolchain in plan order for <mode>' -ForEach @(
+        @{mode='Full';scope='full';expected=@('whitespace','source-inventory','python','pester','quality','quality-reports','sonar','install-debug','launcher-smoke','android')},
+        @{mode='PR';scope='selected';expected=@('whitespace','source-inventory','quality','quality-reports','sonar','install-debug','launcher-smoke','android')}
+    ) {
+        $global:localGateTestAndroidScope = $scope
+        $global:localGatePlanOnlyTools = $mode -eq 'Full'
+        Mock Get-Process { @{Path='Invoke-FakeLocalToolProcess'} }
+        $fixture = Join-Path $TestDrive "planned-$mode"
+        $fixtureTools = New-Item -ItemType Directory -Path (Join-Path $fixture 'tools') -Force
+        Copy-Item -LiteralPath $runner -Destination $fixtureTools.FullName
+        @'
+function Assert-VerificationAnalysisIdentity { @{branch='fixture-branch'} }
+function Resolve-VerificationEnvironment { @{androidRequired=$true; adb='Invoke-FakeLocalAdb'; sdkDirectory='fixture-sdk'; javaHome='fixture-java'} }
+'@ | Set-Content -LiteralPath (Join-Path $fixtureTools 'Verification-Preflight.psm1')
+        'function Assert-EmulatorReady { @{model="fixture-only"} }' |
+            Set-Content -LiteralPath (Join-Path $fixtureTools 'Emulator-Readiness.psm1')
+        @'
+@echo off
+if "%1"=="sonar" (
+    echo sonar>>"%SWYPENT_LOCAL_GATE_TRACE%"
+) else (
+    echo quality>>"%SWYPENT_LOCAL_GATE_TRACE%"
+)
+echo %*
+'@ | Set-Content -LiteralPath (Join-Path $fixture 'gradlew.bat') -Encoding ascii
+        foreach ($report in @(
+            'test-results/testDebugUnitTest/TEST-fixture.xml',
+            'reports/jacoco/fixture.xml','reports/detekt/fixture.xml','reports/lint-results-debug.xml',
+            'outputs/apk/fixture.apk','outputs/androidTest-results/connected/debug/TEST-fixture.xml'
+        )) {
+            $file = Join-Path $fixture "app/build/$report"
+            $null = New-Item -ItemType Directory -Path (Split-Path -Parent $file) -Force
+            Set-Content -LiteralPath $file 'fixture'
+        }
+        $trace = Join-Path $TestDrive "trace-$mode"
+        $oldTrace = $env:SWYPENT_LOCAL_GATE_TRACE
+        $env:SWYPENT_LOCAL_GATE_TRACE = $trace
+        try {
+            $destination = Join-Path $TestDrive "app-evidence-$mode"
+            & (Join-Path $fixtureTools 'Invoke-LocalChecks.ps1') -Mode $mode -BaseSha ('b'*40) -Python Invoke-FakeLocalPython -Serial 'emulator-5554' -PullRequestNumber 42 -OutputDirectory $destination
+            @(Get-Content -LiteralPath $trace) | Should -Be $expected
+            $doc = Get-Content (Join-Path $destination 'evidence.json') -Raw | ConvertFrom-Json
+            @($doc.checks.name) | Should -Be $expected
+            $global:localGateValidationMode | Should -Be $mode
+            Get-Content (Join-Path $destination 'quality.log') -Raw | Should -Match ':app:test :app:jacocoDebugUnitTestReport'
+            Get-Content (Join-Path $destination 'sonar.log') -Raw | Should -Match 'sonar.qualitygate.wait=true'
+            if ($scope -eq 'full') {
+                $global:localGateAndroidArgs[-2..-1] | Should -Be @('-Suite','Android')
+            } else {
+                $global:localGateAndroidArgs[2] | Should -Match "FocusedAndroid -TestClass @\('ru.itoltec.swypent.BoardFruitArtTest','ru.itoltec.swypent.SmokeTest'\)"
+            }
+        } finally {
+            $env:SWYPENT_LOCAL_GATE_TRACE = $oldTrace
+        }
     }
     It 'does not publish passing evidence after a final validation failure' {
         $global:localGateTestReject = $true
