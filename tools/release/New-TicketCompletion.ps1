@@ -4,6 +4,10 @@ param(
     [Parameter(Mandatory)][ValidateRange(1,1000000)][int]$Issue,
     [Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$Behavior,
     [string]$PullRequestUrl,
+    [ValidateRange(1,1000000)][int]$EpicIssueNumber,
+    [string]$EpicBranch,
+    [string]$IntegrationCommitUrl,
+    [string]$SourceCommitUrl,
     [string[]]$SummaryFile,
     [string[]]$EvidenceFile,
     [string]$JournalFile,
@@ -12,10 +16,23 @@ param(
     [string]$OutputDirectory
 )
 $ErrorActionPreference = 'Stop'
+$epicDraft = $EpicIssueNumber -or $EpicBranch -or $IntegrationCommitUrl -or $SourceCommitUrl
+if ($epicDraft) {
+    if (!$EpicIssueNumber -or !$EpicBranch -or !$IntegrationCommitUrl -or !$SourceCommitUrl -or $PullRequestUrl) {
+        throw 'Epic completion requires the epic issue, branch, integration commit URL and tested source commit URL.'
+    }
+    $commitPattern = '^https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/commit/[a-f0-9]{40}\z'
+    $integrated = [regex]::Match($IntegrationCommitUrl, $commitPattern)
+    $source = [regex]::Match($SourceCommitUrl, $commitPattern)
+    if (!$integrated.Success -or !$source.Success -or $integrated.Groups[1].Value -ne $source.Groups[1].Value) {
+        throw 'Epic completion requires GitHub commit URLs in the same repository.'
+    }
+} elseif ($PullRequestUrl -and $PullRequestUrl -notmatch '^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/[1-9][0-9]*\z') {
+    throw 'PullRequestUrl must be a GitHub pull request URL.'
+}
 Import-Module (Join-Path $PSScriptRoot 'Development-Review.psm1') -Force
 $project = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 if (!$OutputDirectory) { $OutputDirectory = Join-Path $project "app/build/verification/ticket-$Issue" }
-$null = New-Item -ItemType Directory -Path $OutputDirectory -Force
 
 function Evidence-Label([string]$Path) {
     $full = (Resolve-Path -LiteralPath $Path -ErrorAction Stop).Path
@@ -59,10 +76,16 @@ if ($JournalFile) {
 $lines = [Collections.Generic.List[string]]::new()
 $lines.Add("# Issue #$Issue completion — DRAFT")
 $lines.Add('')
-$lines.Add('Review the supplied behavior, actual outcome, limits and links before posting once after verified merge/closure. This draft does not validate a PR gate or publish anything.')
+$lines.Add('Review the supplied behavior, actual outcome, limits and links before posting once after verified delivery and closure.')
 $lines.Add('')
 $lines.Add("Delivered behavior (review against diff): $Behavior")
-$lines.Add($(if ($PullRequestUrl) { "PR: $PullRequestUrl" } else { 'PR: Unknown; add the verified URL.' }))
+$lines.Add($(if ($epicDraft) {
+    "Integrated into $EpicBranch for #$EpicIssueNumber at $IntegrationCommitUrl"
+} elseif ($PullRequestUrl) { "PR: $PullRequestUrl" } else { 'PR: Unknown; add the verified URL.' }))
+if ($epicDraft) {
+    $lines.Add("Tested source: $SourceCommitUrl")
+    $lines.Add('Final combined verification is pending.')
+}
 $lines.Add($timeLine)
 $lines.Add('')
 $lines.Add('Actual selected checks (durations are independent runner/stage times, not active work or unique coverage):')
@@ -81,6 +104,7 @@ foreach ($gate in $gates) {
 $lines.Add('')
 if ($Incident) { $lines.Add("Substantial incident (review evidence and diagnosis): $Incident") }
 $lines.Add($(if ($Limitations) { "Limitations: $Limitations" } else { 'Limitations: Unknown; review before posting.' }))
+$null = New-Item -ItemType Directory -Path $OutputDirectory -Force
 $output = Join-Path $OutputDirectory ("completion-draft-{0}.md" -f (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 $lines | Set-Content -LiteralPath $output -Encoding utf8
 Write-Output "Draft: $output"
