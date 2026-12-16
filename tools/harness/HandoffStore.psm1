@@ -310,4 +310,111 @@ function Get-TaskHandoff {
     }
 }
 
-Export-ModuleMember -Function Save-TaskHandoff, Get-TaskHandoff
+# This store belongs to one project. A rename, transfer, replacement or visibility
+# change requires review before any data is sent to it.
+$privateStore = 'RoyMatus/Swypent-Handoffs'
+
+function Invoke-HandoffRequest([string]$Path, [hashtable]$Body) {
+    Import-Module (Join-Path $PSScriptRoot '../GitHub-Api.psm1') -Scope Local -ErrorAction Stop
+    $client = New-GitHubClient -Repository $privateStore
+    $request = @{
+        Uri = "https://api.github.com/repos/$privateStore$Path"
+        Headers = $client.Headers
+        Method = 'Get'
+        MaximumRedirection = 0
+        TimeoutSec = 60
+        ErrorAction = 'Stop'
+        SkipHttpErrorCheck = $true
+    }
+    if ($Body) {
+        $request.Method = 'Put'
+        $request.Body = ConvertTo-Json $Body -Compress
+        $request.ContentType = 'application/json'
+    }
+    $response = Invoke-WebRequest @request
+    if (!$Body -and $Path -and $response.StatusCode -eq 404) { return }
+    if ($response.StatusCode -in 409,422) { throw 'Concurrent or rejected handoff. Read again and reconcile before saving.' }
+    if ($response.StatusCode -notin 200,201) {
+        throw "Private handoff request failed (HTTP $($response.StatusCode)). Check GitHub access."
+    }
+    $response.Content | ConvertFrom-Json -AsHashtable
+}
+
+function Assert-HandoffDestination {
+    $repo = Invoke-HandoffRequest -Path ''
+    if ($repo.id -ne 1499444651 -or $repo.full_name -cne $privateStore -or
+        $repo.private -ne $true -or $repo.visibility -cne 'private' -or
+        $repo.default_branch -cne 'main' -or $repo.archived -or $repo.disabled) {
+        throw 'Private Swypent handoff repository identity or visibility changed.'
+    }
+}
+
+function Assert-GitHubEpic($Summary, [int]$Number) {
+    if (!$Summary.Contains('epicIssue') -or $Summary.epicIssue -ne $Number -or
+        $Summary.repository -cne 'RoyMatus/Swypent') { throw 'Unexpected handoff project or epic.' }
+    $seen = [Collections.Generic.HashSet[int]]::new()
+    foreach ($child in $Summary.tasks) {
+        if (!$seen.Add($child.issue)) { throw 'Ambiguous duplicate child in GitHub handoff.' }
+    }
+}
+
+function Get-GitHubEpicHandoff {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][ValidateRange(1,1000000)][int]$EpicNumber)
+    Assert-HandoffDestination
+    $path = "epics/$EpicNumber.json"
+    $item = Invoke-HandoffRequest -Path "/contents/${path}?ref=main"
+    if ($null -eq $item) { return }
+    if ($item.type -cne 'file' -or $item.path -cne $path -or $item.encoding -cne 'base64' -or
+        $item.size -gt 900000 -or $item.sha -cnotmatch '^[a-f0-9]{40}$') { throw 'Unexpected handoff file.' }
+    $bytes = [Convert]::FromBase64String($item.content)
+    $prefix = [Text.Encoding]::ASCII.GetBytes("blob $($bytes.Length)`0")
+    $blob = [Convert]::ToHexString([Security.Cryptography.SHA1]::HashData([byte[]]($prefix + $bytes)))
+    if ($bytes.Length -ne $item.size -or $blob -ne $item.sha) { throw 'Handoff content mismatch.' }
+    $summary = ConvertFrom-TaskSummaryJson ([Text.UTF8Encoding]::new($false,$true).GetString($bytes))
+    Assert-GitHubEpic $summary $EpicNumber
+    [pscustomobject]@{
+        Preferred = $summary; PreferredLineage = 'GitHub'; Blob = $item.sha
+        HasConflict = $false; AffectedIssues = @(); Warnings = @()
+    }
+}
+
+function Publish-GitHubEpicHandoff {
+    [CmdletBinding(SupportsShouldProcess)]
+    param([Parameter(Mandatory)][System.Collections.IDictionary]$Summary)
+    # Only the validated, reserialized schema crosses the boundary.
+    $json = ConvertTo-TaskSummaryJson $Summary
+    $n = $Summary.epicIssue
+    Assert-GitHubEpic $Summary $n
+    $bytes = [Text.Encoding]::UTF8.GetBytes($json)
+    if ($bytes.Length -gt 900000) { throw 'Handoff exceeds the size limit.' }
+    $current = Get-GitHubEpicHandoff -EpicNumber $n
+    if ($current) {
+        if ($current.Preferred.snapshotId -ceq $Summary.snapshotId) {
+            if ((Get-HandoffContentKey $current.Preferred) -cne (Get-HandoffContentKey $Summary)) {
+                throw 'Snapshot identity reused with different content.'
+            }
+            return $current
+        }
+        if ($current.Preferred.snapshotId -cne $Summary.predecessorId) {
+            throw 'Stale handoff. Read the updated epic and reconcile before saving.'
+        }
+    } elseif ($Summary.predecessorId) { throw 'Expected predecessor is missing.' }
+
+    $body = @{
+        branch = 'main'; message = "Checkpoint Swypent epic $n"
+        content = [Convert]::ToBase64String($bytes)
+    }
+    if ($current) { $body.sha = $current.Blob }
+    $path = "/contents/epics/$n.json"
+    if (!$PSCmdlet.ShouldProcess("$privateStore$path", 'Save verified epic checkpoint')) { return }
+    Assert-HandoffDestination
+    $null = Invoke-HandoffRequest -Path $path -Body $body
+    $stored = Get-GitHubEpicHandoff -EpicNumber $n
+    if (!$stored -or (Get-HandoffContentKey $stored.Preferred) -cne (Get-HandoffContentKey $Summary)) {
+        throw 'Handoff readback differs. Inspect the latest checkpoint before retrying.'
+    }
+    $stored
+}
+
+Export-ModuleMember -Function Save-TaskHandoff, Get-TaskHandoff, Get-GitHubEpicHandoff, Publish-GitHubEpicHandoff

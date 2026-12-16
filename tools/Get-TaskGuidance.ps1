@@ -5,6 +5,8 @@ Inspects an issue or epic and suggests the next action without executing it.
 ./tools/Get-TaskGuidance.ps1 -IssueNumber 111 -StoreRoot X:/Handoffs -ReportPath ./child-a.json,./child-b.json
 .EXAMPLE
 ./tools/Get-TaskGuidance.ps1 -IssueNumber 97 -HandoffPath ./task.json -Offline -HostChanged -Format Json
+.EXAMPLE
+./tools/Get-TaskGuidance.ps1 -IssueNumber 130 -GitHubHandoff -HostChanged
 .DESCRIPTION
 Use SkipProject after a Project access failure until credentials change. HostChanged
 requests a new host assessment; portable handoffs deliberately omit host identity.
@@ -17,6 +19,7 @@ param(
     [ValidateRange(1, 1000000)][int]$ProjectNumber = 9,
     [string]$StoreRoot,
     [string]$HandoffPath,
+    [switch]$GitHubHandoff,
     [string[]]$ReportPath,
     [ValidateRange(1, 1000000)][int]$PullRequestNumber,
     [string]$PullRequestEvidencePath,

@@ -101,7 +101,13 @@ function Assert-TaskSummary($Summary) {
 
 function Assert-PortableSummary($Summary) {
     if ($Summary -is [System.Collections.IDictionary] -and 'epicIssue' -cin $Summary.Keys) {
-        Assert-Fields $Summary $epicFields 'epic summary'
+        if ($Summary.Contains('coordinator')) {
+            Assert-Fields $Summary ($epicFields + 'coordinator') 'epic summary'
+            $owner = $Summary.coordinator
+            Assert-TaskSummary $owner
+            if ($owner.repository -cne $Summary.repository -or $owner.issue -ne $Summary.epicIssue -or
+                $null -ne $owner.parentIssue) { throw 'Invalid epic coordinator.' }
+        } else { Assert-Fields $Summary $epicFields 'epic summary' }
         Assert-Snapshot $Summary
         Assert-Issue $Summary.epicIssue
         if ($Summary.tasks -isnot [array]) { throw 'Invalid epic task list.' }
@@ -159,12 +165,14 @@ function New-EpicTaskSummary {
         [Parameter(Mandatory)][string]$Repository,
         [Parameter(Mandatory)][int]$EpicIssue,
         [System.Collections.IDictionary[]]$Tasks = @(),
+        [System.Collections.IDictionary]$Coordinator,
         $PredecessorId
     )
     $summary = [ordered]@{
         schemaVersion = 1; snapshotId = [guid]::NewGuid().ToString(); predecessorId = $PredecessorId
         repository = $Repository; epicIssue = $EpicIssue; tasks = $Tasks
     }
+    if ($Coordinator) { $summary.coordinator = $Coordinator }
     Assert-PortableSummary $summary
     $summary
 }

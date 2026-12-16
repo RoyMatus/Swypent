@@ -55,6 +55,31 @@ BeforeAll {
     foreach ($name in 'Get-TaskGuidance.ps1', 'Save-TaskHandoff.ps1', 'Manage-PullRequest.ps1', 'LocalVerification.psm1') {
         Copy-Item (Join-Path $tools $name) $receiverTools
     }
+    # Keep the private Contents API entirely inside the synthetic receiver.
+    Add-Content (Join-Path $receiverTools 'harness/HandoffStore.psm1') @'
+function Invoke-WebRequest {
+    param($Uri,$Method,$Headers,$MaximumRedirection,$TimeoutSec,$ErrorAction,$SkipHttpErrorCheck,$Body,$ContentType)
+    $state = $global:HarnessWorkflowFixture
+    $base = 'https://api.github.com/repos/RoyMatus/Swypent-Handoffs'
+    if ($Uri -ceq $base -and $Method -ceq 'Get') {
+        $data = @{ full_name = 'RoyMatus/Swypent-Handoffs'; id = 1499444651; private = $true
+            visibility = 'private'; default_branch = 'main'; archived = $false; disabled = $false }
+    } elseif ($Uri -ceq "$base/contents/epics/95.json?ref=main" -and $Method -ceq 'Get') {
+        if (!$state.Checkpoint) { return @{ StatusCode = 404 } }
+        $data = $state.Checkpoint
+    } elseif ($Uri -ceq "$base/contents/epics/95.json" -and $Method -ceq 'Put') {
+        $payload = $Body | ConvertFrom-Json
+        if ($state.Checkpoint -and $payload.sha -cne $state.Checkpoint.sha) { return @{ StatusCode = 409 } }
+        $bytes = [Convert]::FromBase64String($payload.content)
+        $prefix = [Text.Encoding]::ASCII.GetBytes("blob $($bytes.Length)`0")
+        $hash = [Convert]::ToHexString([Security.Cryptography.SHA1]::HashData([byte[]]($prefix + $bytes)))
+        $data = @{ path = 'epics/95.json'; type = 'file'; size = $bytes.Length; encoding = 'base64'
+            content = $payload.content; sha = $hash.ToLowerInvariant() }
+        $state.Checkpoint = $data
+    } else { throw 'Unexpected private GitHub route' }
+    @{ StatusCode = 200; Content = ($data | ConvertTo-Json -Compress) }
+}
+'@
     Copy-Item (Join-Path $tools 'ci') $receiverTools -Recurse
     Copy-Item (Join-Path $fixture 'Update-Issue.ps1') $receiverTools
     $api = (Get-Content (Join-Path $fixture 'GitHub-Transport.ps1') -Raw) +
@@ -173,7 +198,7 @@ Describe 'Integrated harness workflow' {
             $routes["Get git/ref/heads/$($row[0])"] = @{ ref = "refs/heads/$($row[0])"; object = @{ sha = $row[1]; type = 'commit' } }
         }
         $global:HarnessWorkflowFixture = @{
-            Routes = $routes; Children = @(96, 97)
+            Routes = $routes; Children = @(96, 97); Checkpoint = $null
             Unexpected = [System.Collections.Generic.List[string]]::new()
             Calls = [System.Collections.Generic.List[string]]::new()
             Issues = @{
@@ -191,6 +216,41 @@ Describe 'Integrated harness workflow' {
 
     AfterEach {
         $global:HarnessWorkflowFixture.Unexpected | Should -BeNullOrEmpty
+    }
+
+    It 'restores by number, carries sibling progress and rejects a stale computer' {
+        $cli = Join-Path $receiverTools 'Save-TaskHandoff.ps1'
+        $params = @{ EpicNumber = 95; Python = $python; ExpectedSnapshotId = 'new'; NextStep = 'Check geometry' }
+        $initialBranch = Invoke-HarnessGit $consumer branch --show-current
+        try {
+            Invoke-HarnessGit $consumer switch -q $epicBranch
+            & $cli @params -WhatIf
+            $global:HarnessWorkflowFixture.Checkpoint | Should -BeNullOrEmpty
+            $first = & $cli @params
+            $first.Status | Should -Be 'VerifiedOnGitHub'
+            $params.ExpectedSnapshotId = $first.SnapshotId
+            Invoke-HarnessGit $consumer switch -q $geometryBranch
+            $params.IssueNumber = 96
+            $params.NextStep = 'Review the geometry'
+            $portable = Join-Path $work 'checks.json'
+            (Get-Content $report -Raw).Replace('Focused geometry','FocusedGeometry') | Set-Content $portable
+            $second = & $cli @params -ReportPath $portable -Reasons @{ FocusedGeometry = 'Check geometry' }
+            $params.IssueNumber = 97
+            $params.NextStep = 'Check fruit'
+            Invoke-HarnessGit $consumer switch -q $fruitBranch
+            { & $cli @params } | Should -Throw '*Stale handoff*'
+            $params.ExpectedSnapshotId = $second.SnapshotId
+            $third = & $cli @params
+            $view = Invoke-HarnessAdvice 95 @{ GitHubHandoff = $true; HostChanged = $true }
+            $view.Handoff.SnapshotId | Should -BeExactly $third.SnapshotId
+            $view.Task.Handoff.nextStep | Should -BeExactly 'Check geometry'
+            $view.Children[0].Handoff.nextStep | Should -BeExactly 'Review the geometry'
+            $view.Children[0].Handoff.checks[0].count | Should -Be 1
+            $view.Children[0].PassingScopedEvidence | Should -BeFalse
+            $view.Children[1].Handoff.nextStep | Should -BeExactly 'Check fruit'
+            $view.Children[1].Recommendation.Code | Should -BeExactly $expected.recovery.blocked
+            $view.HostAssessment | Should -Match 'Get-ExecutionProfile'
+        } finally { Invoke-HarnessGit $consumer switch -q $initialBranch }
     }
 
     It 'reads the real dependency and identifies the stale fruit check with the focused replacement' {

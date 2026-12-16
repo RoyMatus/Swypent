@@ -195,3 +195,89 @@ Describe 'Portable handoff transfer' {
         Test-Path (Join-Path $PSScriptRoot 'handoff-test') | Should -BeFalse
     }
 }
+Describe 'GitHub epic checkpoints' {
+    BeforeAll {
+        Import-Module $module -Force
+        $epic = New-EpicTaskSummary -Repository RoyMatus/Swypent -EpicIssue 130 -Tasks @(
+            New-TaskSummary -Repository RoyMatus/Swypent -Issue 131 -ParentIssue 130 -NextStep 'Check gestures'
+        )
+        $coordinator = New-TaskSummary -Repository RoyMatus/Swypent -Issue 130 -NextStep 'Resume integration'
+    }
+
+    It 'round trips both the coordinator and child without confusing their identities' {
+        $summary = New-EpicTaskSummary -Repository RoyMatus/Swypent -EpicIssue 130 -Tasks $epic.tasks -Coordinator $coordinator
+        $read = ConvertFrom-TaskSummaryJson (ConvertTo-TaskSummaryJson $summary)
+        $read.coordinator.nextStep | Should -Be 'Resume integration'
+        $read.tasks[0].issue | Should -Be 131
+        $read.coordinator.issue = 131
+        { ConvertTo-TaskSummaryJson $read } | Should -Throw '*coordinator*'
+    }
+
+    BeforeEach {
+        $state = @{ Writes = 0; Private = $true; File = $null; Conflict = $false; Corrupt = $false }
+        Mock Invoke-HandoffRequest -ModuleName HandoffStore {
+            if (!$Path) {
+                return @{ id = 1499444651; full_name = 'RoyMatus/Swypent-Handoffs'; private = $state.Private
+                    visibility = 'private'; default_branch = 'main'; archived = $false; disabled = $false }
+            }
+            if ($Body) {
+                $Path | Should -BeExactly '/contents/epics/130.json'
+                $Body.branch | Should -BeExactly 'main'
+                if ($state.File) { $Body.sha | Should -BeExactly $state.File.sha }
+                else { $Body.ContainsKey('sha') | Should -BeFalse }
+                if ($state.Conflict) { throw 'Concurrent write' }
+                $state.Writes++
+                $bytes = [Convert]::FromBase64String($Body.content)
+                $prefix = [Text.Encoding]::ASCII.GetBytes("blob $($bytes.Length)`0")
+                $hash = [Convert]::ToHexString([Security.Cryptography.SHA1]::HashData([byte[]]($prefix + $bytes)))
+                $state.File = @{ path = 'epics/130.json'; type = 'file'; size = $bytes.Length
+                    encoding = 'base64'; content = $Body.content; sha = $hash.ToLowerInvariant() }
+                if ($state.Corrupt) { $state.File.sha = '0' * 40 }
+                return
+            }
+            $Path | Should -BeExactly '/contents/epics/130.json?ref=main'
+            $state.File
+        }
+    }
+
+    It 'creates, reads, repeats and advances one epic with the observed blob SHA' {
+        Publish-GitHubEpicHandoff $epic -WhatIf
+        $state.Writes | Should -Be 0
+        $saved = Publish-GitHubEpicHandoff $epic
+        (Get-GitHubEpicHandoff 130).Preferred.tasks[0].nextStep | Should -Be 'Check gestures'
+        (Publish-GitHubEpicHandoff $epic).Blob | Should -Be $saved.Blob
+        $next = New-EpicTaskSummary RoyMatus/Swypent 130 -Tasks $epic.tasks -PredecessorId $epic.snapshotId
+        (Publish-GitHubEpicHandoff $next).Preferred.snapshotId | Should -Be $next.snapshotId
+        { Publish-GitHubEpicHandoff $epic } | Should -Throw '*Stale*'
+        $state.Writes | Should -Be 2
+    }
+
+    It 'refuses a public target, unrelated data, invalid fields and duplicate children' {
+        $state.Private = $false
+        { Publish-GitHubEpicHandoff $epic } | Should -Throw '*visibility*'
+        $state.Private = $true
+        $other = New-EpicTaskSummary RoyMatus/Other 130
+        { Publish-GitHubEpicHandoff $other } | Should -Throw '*project*'
+        $twin = New-TaskSummary RoyMatus/Swypent 131 -ParentIssue 130
+        $duplicate = New-EpicTaskSummary RoyMatus/Swypent 130 -Tasks @($epic.tasks[0],$twin)
+        { Publish-GitHubEpicHandoff $duplicate } | Should -Throw '*duplicate child*'
+        $bad = New-EpicTaskSummary RoyMatus/Swypent 130
+        $bad.logs = 'unreviewed output'
+        { Publish-GitHubEpicHandoff $bad } | Should -Throw '*fields*'
+        $state.Writes | Should -Be 0
+    }
+
+    It 'does not retry a racing writer or report success for a corrupted readback' {
+        $state.Conflict = $true
+        { Publish-GitHubEpicHandoff $epic } | Should -Throw '*Concurrent*'
+        $state.Conflict = $false
+        $state.Corrupt = $true
+        { Publish-GitHubEpicHandoff $epic } | Should -Throw '*mismatch*'
+        $state.Writes | Should -Be 1
+    }
+
+    It 'keeps offline inspection separate from the network path' {
+        $cli = Join-Path $PSScriptRoot '../Get-TaskGuidance.ps1'
+        { & $cli -IssueNumber 130 -GitHubHandoff -Offline } | Should -Throw '*online*'
+    }
+}
