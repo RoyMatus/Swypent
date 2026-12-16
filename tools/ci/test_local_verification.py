@@ -1,12 +1,20 @@
 """Fail-closed local evidence validation without builds or devices."""
+import contextlib
 import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import subprocess
 from unittest.mock import patch
+from check_plan import build_plan
+from select_checks import select
 import local_verification as gate
+
+
+FULL_STAGES = ['whitespace', 'source-inventory', 'python', 'pester', 'quality',
+               'quality-reports', 'sonar', 'install-debug', 'launcher-smoke', 'android']
 
 
 class LocalCommitTests(unittest.TestCase):
@@ -32,6 +40,22 @@ class LocalCommitTests(unittest.TestCase):
     def test_accepts_clean_exact_head_and_ancestor_base(self):
         gate.clean(self.root, self.head, self.base)
 
+    def test_runner_plan_exposes_ordered_stages_for_the_clean_change(self):
+        path = 'tools/Invoke-LocalChecks.ps1'
+        script = self.root / path
+        script.parent.mkdir()
+        script.write_text('# fixture')
+        self.command('add', path)
+        self.commit()
+        self.head = self.command('rev-parse', 'HEAD')
+        output = io.StringIO()
+        with patch('sys.argv', ['gate', 'plan', '--root', str(self.root),
+                               '--head', self.head, '--base', self.base]), contextlib.redirect_stdout(output):
+            gate.main()
+        planned = json.loads(output.getvalue())
+        self.assertEqual(FULL_STAGES, planned.get('required_stages'))
+        self.assertEqual(build_plan(['README.md', path], 'PR', self.root), planned)
+
     def test_production_source_inventory_rejects_unknown_before_build(self):
         source = self.root / 'app/src/main/java/ru/itoltec/swypent'
         source.mkdir(parents=True)
@@ -54,7 +78,7 @@ class LocalCommitTests(unittest.TestCase):
             path.write_text(f'package {package}\n')
         gate.validate_source_inventory(self.root)
         for path in source.rglob('*.kt'):
-            selected = gate.select([path.relative_to(self.root).as_posix()])
+            selected = select([path.relative_to(self.root).as_posix()])
             self.assertEqual('full', selected['mode'])
             self.assertEqual('', selected['android'])
 
@@ -63,6 +87,7 @@ class LocalCommitTests(unittest.TestCase):
             gate.clean(self.root, self.base, self.base)
 
     def test_rejects_tracked_and_untracked_changes(self):
+        self.command('config', 'status.showUntrackedFiles', 'no')
         for filename in ('README.md', 'unexpected.txt'):
             path = self.root / filename
             previous = path.read_text() if path.exists() else None
@@ -94,7 +119,8 @@ class LocalEvidenceTests(unittest.TestCase):
         self.doc = dict(schema=1, platform='Windows', head='a'*40, base='b'*40, mode='PR', selection=self.selection, result='passed', checks=[dict(name='whitespace', result='passed', log='whitespace.log')], files={'whitespace.log':hashlib.sha256(b'ok').hexdigest()})
         (self.root / 'whitespace.log').write_bytes(b'ok')
         self.clean = patch.object(gate, 'clean').start()
-        self.choose = patch.object(gate, 'selection', return_value=self.selection).start()
+        self.changed = ['README.md']
+        patch.object(gate, 'changed_paths', return_value=self.changed).start()
         self.addCleanup(patch.stopall)
 
     def validate(self, **kwargs):
@@ -124,7 +150,8 @@ class LocalEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.validate()
 
     def test_scope_and_full_requirement(self):
-        with self.assertRaises(ValueError): self.validate(full=True)
+        with self.assertRaisesRegex(ValueError, 'scope'): self.validate(full=True)
+        with self.assertRaisesRegex(ValueError, 'scope'): self.validate(expected_mode='Full')
         self.doc['selection'] = dict(self.selection, mode='full')
         with self.assertRaises(ValueError): self.validate()
 
@@ -139,6 +166,7 @@ class LocalEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.validate()
 
     def test_windows_tool_evidence_needs_no_linux_report(self):
+        self.changed.append('tools/Verification.psm1')
         self.selection['github_scripts'] = 'true'
         for name in ('python', 'pester'):
             filename = name + '.log'
@@ -146,8 +174,13 @@ class LocalEvidenceTests(unittest.TestCase):
             self.doc['files'][filename] = hashlib.sha256(b'passed').hexdigest()
             self.doc['checks'].append(dict(name=name, result='passed', log=filename))
         self.assertEqual(self.validate()['result'], 'passed')
-        self.doc['checks'].pop()
-        with self.assertRaises(ValueError): self.validate()
+        complete = self.doc['checks']
+        for missing in ('python', 'pester'):
+            with self.subTest(missing=missing):
+                self.doc['checks'] = [c for c in complete if c['name'] != missing]
+                self.doc['preview'] = {'required_stages': [c['name'] for c in self.doc['checks']]}
+                with self.assertRaisesRegex(ValueError, 'mandatory check'):
+                    self.validate()
 
     def test_non_windows_or_missing_platform_cannot_authorize_merge(self):
         for platform in ('Linux', None):
@@ -159,8 +192,20 @@ class LocalEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'dirty'): self.validate()
 
     def test_full_requires_tools_and_android(self):
-        selected = dict(self.selection, mode='full')
-        self.assertEqual(gate.required('Full', selected), {'whitespace','python','pester','source-inventory','quality','quality-reports','sonar','android','install-debug','launcher-smoke'})
+        planned = gate.verification_plan(self.root, 'Full', self.doc['head'], self.doc['base'])
+        self.assertEqual(FULL_STAGES, planned['required_stages'])
+        self.assertEqual('full', planned['android_scope'])
+        self.assertEqual('full', planned['jvm_scope'])
+
+    def test_runner_only_pr_rejects_missing_python_or_pester(self):
+        self.changed[:] = ['tools/Invoke-LocalChecks.ps1']
+        self.selection.update(mode='full', ci_scripts='true', windows_release_tools='true')
+        for missing in ('python', 'pester'):
+            with self.subTest(missing=missing):
+                self.doc['checks'] = [dict(name=stage, result='passed', log=stage + '.log')
+                                      for stage in FULL_STAGES if stage != missing]
+                with self.assertRaisesRegex(ValueError, 'mandatory check'):
+                    self.validate()
 
 
 class PromotionStructureTests(unittest.TestCase):
@@ -238,11 +283,11 @@ class PromotionStructureTests(unittest.TestCase):
 
     def test_version_two_validates_copied_full_reports_and_rejects_corruption(self):
         selected = dict(mode='full', android='', jvm='', github_scripts='false',
-                        release_scripts='false', ci_scripts='false', windows_release_tools='false')
+                        release_scripts='false', ci_scripts='false', windows_release_tools='true')
         self.source['selection'] = selected
         identity = 'ru.itoltec.swypent.SmokeTest#launch'
         files = {}
-        for name in gate.required('Full', selected):
+        for name in FULL_STAGES:
             path = self.source_dir / (name + '.log')
             if name == 'quality':
                 path.write_text('\n'.join('> Task ' + task for task in gate.QUALITY_TASKS))
@@ -262,18 +307,29 @@ class PromotionStructureTests(unittest.TestCase):
             files[name] = hashlib.sha256(data).hexdigest()
         self.source['files'] = files
         self.source['checks'] = [dict(name=name, result='passed', log=name + '.log', durationSeconds=1)
-                                 for name in gate.required('Full', selected)]
+                                 for name in FULL_STAGES]
         self.original.write_text(json.dumps(self.source))
         destination = Path(self.temp.name) / 'promoted-full'
-        with patch.object(gate, 'selection', return_value=selected), \
-             patch.object(gate, 'validate_source_inventory'), \
+        with patch.object(gate, 'validate_source_inventory'), \
              patch.object(gate, 'validate_jvm_inventory'), \
              patch('full_regression_proof.validate_quality'), \
              patch.object(gate, 'test_inventory', return_value={identity}):
+            with self.assertRaisesRegex(ValueError, 'scope mismatch'):
+                gate.validate(self.original, self.root, self.source_head, self.base, check_clean=False, expected_mode='PR')
+            with patch.object(gate, 'test_inventory', return_value={identity, 'ru.itoltec.swypent.SmokeTest#resume'}):
+                with self.assertRaisesRegex(ValueError, 'inventory incomplete'):
+                    gate.validate(self.original, self.root, self.source_head, self.base, check_clean=False)
+            legacy_output = gate.promote(self.original, self.root, self.main_head, self.base,
+                                         destination, 42, self.fresh, 3.5)
+            self.assertEqual(gate.validate(legacy_output, self.root, self.main_head, self.base, full=True)['schema'], 2)
+            self.source['selection'] = dict(selected, windows_release_tools='false')
+            self.original.write_text(json.dumps(self.source))
             output = gate.promote(self.original, self.root, self.main_head, self.base,
-                                  destination, 42, self.fresh, 3.5)
+                                  Path(self.temp.name) / 'promoted-current', 42, self.fresh, 3.5)
             self.assertEqual(gate.validate(output, self.root, self.main_head, self.base, full=True)['schema'], 2)
-            (destination / 'source/quality.log').write_text('tampered')
+            self.assertEqual(gate.validate(output, self.root, self.main_head, self.base)['selection'],
+                             self.source['selection'])
+            (output.parent / 'source/quality.log').write_text('tampered')
             with self.assertRaises(ValueError):
                 gate.validate(output, self.root, self.main_head, self.base, full=True)
 

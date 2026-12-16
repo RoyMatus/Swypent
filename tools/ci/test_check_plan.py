@@ -10,7 +10,6 @@ import unittest
 from unittest.mock import patch
 
 from check_plan import build_plan, changed_paths, main
-from local_verification import required
 from select_checks import select
 
 
@@ -64,7 +63,6 @@ class CheckPlanTests(unittest.TestCase):
                     self.assertEqual("full", plan["jvm_scope"])
                     self.assertEqual([], plan["android_classes"])
                     self.assertEqual(APP_STAGES | TOOLS, set(plan["required_stages"]))
-                    self.assertEqual(APP_STAGES | TOOLS, required("PR", select(paths)))
                     self.assertEqual(plan, build_plan(reversed(paths)))
                     self.assertEqual("full", plan["reasons"]["paths"][path]["scope"])
 
