@@ -16,7 +16,8 @@ The existing durable hourly automatic-check interval, rolling 59 manual starts p
 
 ## Verification
 
-`StoreComplianceTest` inspects the installed package permissions and checks that the GitHub action opens a release page instead of an APK installer. `UpdateDeliveryRecoveryTest` checks legacy cleanup without changing game settings. Update-check/persistence tests cover offline launch, postponement, throttling and durable request reservations.
+[UpdateCheckPolicyTest](../app/src/test/java/ru/itoltec/swypent/updates/UpdateCheckPolicyTest.kt) covers throttling and backoff. [UpdatePersistenceTest](../app/src/androidTest/java/ru/itoltec/swypent/UpdatePersistenceTest.kt) exercises durable request reservations, joined checks and failures around persistence. [UpdateFailureTest](../app/src/test/java/ru/itoltec/swypent/updates/UpdateFailureTest.kt) covers failure classification and stream cleanup.
 
+These suites leave installed-package permission inspection, confirmation-to-browser routing, legacy migration with saved game data, and the live RuStore FLEXIBLE flow unverified. Cover the applicable distribution and signed replacement paths under [required release scenarios](../TESTING.md#required-release-scenarios).
 
 With no published release, GitHub's latest-release 404 produces an up-to-date result. The app and its share links work before the first release. For a later signed release, validate the package, same application certificate, upgrade behavior and retained data separately in each supported distribution channel.

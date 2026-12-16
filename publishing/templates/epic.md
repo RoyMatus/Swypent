@@ -8,13 +8,22 @@ Problem/evidence: <confirmed need and dated sources>. Unknowns: <unverified assu
 | ---: | --- | --- | --- |
 | 1 | #N | <scope> | <issue or none> |
 
-Native sub-issue order must match this table. Preparation leaves unstarted children and epic Backlog; actual execution moves the relevant item and epic to In Progress. Keep an explicitly paused item On Hold. Order is a scheduling preference, not a dependency. Run independent children in separate worktrees in parallel; coordinate overlapping ownership and use the exact-head, current-main gate for each merge. Do not manufacture dependency links from schedule order.
+Native sub-issue order must match this table. Preparation leaves unstarted children and epic Backlog; actual execution moves the relevant item and epic to In Progress. Keep an explicitly paused item On Hold. Order is a scheduling preference, not a dependency. Run independent children in separate worktrees in parallel; coordinate overlapping ownership and integrate into the linked epic branch with [scoped evidence](../CI.md#epic-verification). Do not manufacture dependency links from schedule order.
 
 ## Completion and delivery
 
-- [ ] Each required child has its own merged PR, verified closure and concise completion comment based on selected evidence; unrecorded work time is Unknown.
-- [ ] Cross-child behavior and local exact-main release gate pass, when applicable.
+- [ ] Each required child has an integration commit, verified closure and one evidence comment with actual scoped results. Unrecorded work time is Unknown.
+- [ ] The single final PR to `main` comes from the linked epic branch, has `Closes #N` for this epic, and passes the exact-head, current-main `Full` gate.
+- [ ] The local exact-main release gate passes, when applicable.
 - [ ] Published artifact/release and post-publication verification complete, when required.
 - [ ] A concise English summary links real evidence. Add a separate development review for release epics or substantial cross-ticket findings, and a compliance report when applicable. Re-read applicable Project state and native closure.
 
-Report/evidence links: <PRs, ignored local evidence references, published review and release URL>. Remaining unknowns: <limits>. Cancellation of a child: <explicit reason and effect on objective>; do not count it as implemented.
+Report/evidence links: <child integration commits, final PR, retained local evidence references, published review and release URL>. Remaining unknowns: <limits>. Follow the [delivery workflow](../DEVELOPMENT-WORKFLOW.md#delivery-paths).
+
+## Cancelled children
+
+Remove the placeholder row if there are no authorized cancellations. Use the native child's issue number and confirm the `not_planned` closure.
+
+| Child | Decision | Impact |
+| --- | --- | --- |
+| #N | <explicit cancellation reason> | <effect on the epic objective> |

@@ -1,0 +1,42 @@
+{
+  "fruit": "app/src/main/res/drawable-nodpi/board_fruit_apple.webp",
+  "fruitClasses": [
+    "ru.itoltec.swypent.BoardFruitArtTest",
+    "ru.itoltec.swypent.SmokeTest"
+  ],
+  "toolPath": "tools/Verification.psm1",
+  "toolStages": [
+    "whitespace",
+    "python",
+    "pester"
+  ],
+  "toolSelection": {
+    "mode": "none",
+    "jvm": "",
+    "android": "",
+    "github_scripts": "true",
+    "release_scripts": "false",
+    "ci_scripts": "false",
+    "windows_release_tools": "false"
+  },
+  "runnerStages": [
+    "whitespace",
+    "source-inventory",
+    "python",
+    "pester",
+    "quality",
+    "quality-reports",
+    "sonar",
+    "install-debug",
+    "launcher-smoke",
+    "android"
+  ],
+  "recovery": {
+    "blocked": "ResolveDependencies",
+    "stale": "ReconcileEvidence",
+    "commentMissing": "PostMissingCompletionComment",
+    "commentPresent": "Complete",
+    "offline": "ConfirmGitHubState",
+    "conflict": "ResolveHandoffConflict"
+  }
+}

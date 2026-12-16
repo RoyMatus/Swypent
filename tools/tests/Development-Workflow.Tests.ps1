@@ -344,3 +344,33 @@ Describe 'Workflow-run publication provenance' {
         { Get-PublicationProvenance @{} $run $sha } | Should -Throw
     }
 }
+
+
+Describe 'Ticket completion delivery paths' {
+    It 'drafts standalone PR and epic integration completion separately' {
+        $tool = Join-Path $PSScriptRoot '../release/New-TicketCompletion.ps1'
+        $prOutput = Join-Path $TestDrive 'pr-draft'
+        $epicOutput = Join-Path $TestDrive 'epic-draft'
+        $pr = 'https://github.com/RoyMatus/Swypent/pull/42'
+        $repo = 'https://github.com/RoyMatus/Swypent'
+        $source = "$repo/commit/$('a'*40)"
+        $integration = "$repo/commit/$('b'*40)"
+        & $tool -Issue 10 -Behavior Delivered -PullRequestUrl $pr -OutputDirectory $prOutput | Out-Null
+        & $tool -Issue 10 -Behavior Delivered -EpicIssueNumber 1 -EpicBranch codex/epic -SourceCommitUrl $source -IntegrationCommitUrl $integration -OutputDirectory $epicOutput | Out-Null
+        $standalone = Get-Content -Raw (Get-ChildItem -LiteralPath $prOutput -Filter '*.md').FullName
+        $epic = Get-Content -Raw (Get-ChildItem -LiteralPath $epicOutput -Filter '*.md').FullName
+        $standalone | Should -Match ([regex]::Escape("PR: $pr"))
+        $epic | Should -Match ([regex]::Escape("codex/epic for #1 at $integration"))
+        $epic | Should -Match ([regex]::Escape($source))
+        $epic | Should -Match 'Final combined verification is pending'
+        $epic | Should -Not -Match 'PR:'
+    }
+
+    It 'refuses contradictory completion paths before writing a draft' {
+        $tool = Join-Path $PSScriptRoot '../release/New-TicketCompletion.ps1'
+        $output = Join-Path $TestDrive 'invalid-draft'
+        { & $tool -Issue 10 -Behavior Fixture -EpicIssueNumber 1 -PullRequestUrl 'https://github.com/RoyMatus/Swypent/pull/42' -OutputDirectory $output } |
+            Should -Throw '*Epic completion requires*'
+        Test-Path -LiteralPath $output | Should -BeFalse
+    }
+}

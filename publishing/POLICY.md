@@ -12,7 +12,7 @@ Current verification runs locally. [CI.md](CI.md) and `tools/ci/select_checks.py
 | Signed release | Exact-main local full regression and signed verification | Preserve certificates, runtime smoke and artifact hashes; verification never publishes |
 | Publication | Explicit local publisher | Require authorization, compliance and provenance; never overwrite a release/tag |
 | Release tag integrity | GitHub protected v* tags | Preserve no-update/no-delete rules and no bypass actors |
-| Issue closure | Closes #N on merged PR | Confirm closure and add one final evidence comment |
+| Issue closure | GitHub closing reference for standalone/final epic PRs, validated integration via `Update-Issue.ps1` for children | Confirm closure and one evidence comment. Preserve open issues when merging preparatory PRs. See [delivery paths](DEVELOPMENT-WORKFLOW.md#delivery-paths). |
 | Project membership/status | Local Sync-IssueProject.ps1 and observed native automation | Inspect/repair via API; never infer built-in automation is enabled |
 | Product, device and credential decisions | Agent/user | Preserve design/gameplay, explicit emulator selection and private keys |
 
