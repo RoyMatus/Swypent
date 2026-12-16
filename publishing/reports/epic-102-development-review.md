@@ -31,7 +31,7 @@ On Pixel 7 the upgrade retained the prior session, the Monokai theme, Marathon h
 
 A distinct zero-point loss on the phone opened ordinary results directly. At start level 8, a recording captured normal movement, stationary hold, continued swipe and release. In comparable 0.20 s windows the head covered approximately 0.7 cells at normal speed, 2.7 during stationary hold, 0.4 after release, 2.6 during the continued swipe and 0.6 after release. These observations describe what was rendered on the phone. The JVM suite covers exact movement timing. The original theme and configured start level were restored.
 
-The signed archive inspection verified both signers, all 24 approved sound samples, Dracula's castle and the 80 results resources. The original sound ZIP had no remaining branch ancestor when checked. A permanent [sound resource branch](https://github.com/RoyMatus/Swypent/tree/codex/themed-sfx-24-v1) now retains its exact pinned commit. The two original artwork branches were preserved.
+The signed archive inspection verified both signers, all 24 approved sound samples, Dracula's castle and the 80 results resources. The original sound ZIP had no remaining branch ancestor when checked. Three archive tags now preserve the exact originals for [sound](https://github.com/RoyMatus/Swypent/tree/archive/themed-sfx-24-v1), [Dracula's castle](https://github.com/RoyMatus/Swypent/tree/archive/dracula-start-castle-art-v1) and [game-over results](https://github.com/RoyMatus/Swypent/tree/archive/game-over-results-art-v1). See [archive verification](epic-111-development-review.md#archive-verification).
 
 ## Delivery
 
