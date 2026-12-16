@@ -120,7 +120,22 @@ function Invoke-GitHubRest {
     ConvertTo-TaskSummaryJson $other | Set-Content -LiteralPath $different
     $null = Save-TaskHandoff -SourcePath $predecessorPath -StoreRoot $store
     $null = Save-TaskHandoff -SourcePath $manual -StoreRoot $store
-    $python = if ($env:SWYPENT_GUIDANCE_TEST_PYTHON) { $env:SWYPENT_GUIDANCE_TEST_PYTHON } else { 'python' }
+    # The Pester runner can be launched with Python outside PATH. Exercise the
+    # read-only planner adapter here; H2's suite verifies the actual selection.
+    $python = Join-Path $toolRoot 'PreviewFixture.ps1'
+    Set-Content -LiteralPath $python -Value @'
+if ($args.Count -notin 6, 10 -or $args[0] -cne '-B' -or
+    $args[1] -cne (Join-Path $PSScriptRoot 'ci/check_plan.py') -or
+    $args[2] -cne '--root' -or $args[3] -cne (Split-Path $PSScriptRoot) -or $args[4] -cne '--purpose' -or
+    $args[5] -cnotin 'EpicChild','PR','Full' -or ($args.Count -eq 10 -and
+        ($args[6] -cne '--base' -or $args[8] -cne '--head' -or $args[7] -notmatch '^[a-f0-9]{40}$' -or
+        $args[9] -notmatch '^[a-f0-9]{40}$'))) { throw 'Unexpected planner invocation.' }
+$global:GuidanceFixture.Plans.Add([pscustomobject]@{ Purpose = $args[5]; Base = $args[7]; Head = $args[9] })
+@{ schema = 1; purpose = $args[5]; required_stages = @('whitespace'); suggested_stages = @()
+    reasons = @{ scope = 'Fixture scope'; paths = @{ 'child.md' = @{ reason = 'Repository documentation.' } } }
+} | ConvertTo-Json -Depth 6 -Compress
+exit 0
+'@
     function Invoke-FixtureGuidance([hashtable]$Parameters) {
         & $entry @Parameters -Python $python -Format Object
     }
@@ -149,6 +164,7 @@ Describe 'Task guidance read-only entry point' {
             RestReads = [System.Collections.Generic.List[string]]::new()
             IssueReads = [System.Collections.Generic.List[object]]::new()
             PRReads = [System.Collections.Generic.List[object]]::new()
+            Plans = [System.Collections.Generic.List[object]]::new()
             NativeChildren = @(11, 12, 13)
             Refs = @{ main = $mainAfter; 'codex/issue-10-epic' = $integration; 'codex/issue-11-child' = $source }
             Issues = @{
@@ -178,6 +194,8 @@ Describe 'Task guidance read-only entry point' {
         $result.Task.Git.Integration.Base | Should -Be $epicBase
         $result.Task.Git.Integration.Status | Should -Be 'Verified'
         $result.Task.Reports.Report.Checks.Name | Should -Be 'Pester 6.2.0 focused local tool tests'
+        $global:GuidanceFixture.Plans[0].Base | Should -Be $main
+        $global:GuidanceFixture.Plans[0].Head | Should -Be $source
         $result.Task.CheckPlan.purpose | Should -Be 'EpicChild'
         $result.Task.CheckPlan.reasons.paths.'child.md'.reason | Should -Match 'documentation'
     }
