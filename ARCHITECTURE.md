@@ -37,6 +37,8 @@ Dependencies follow the user flow. The Activity and navigation choose screens. S
 | Record artwork, keyboard and ordinary results | `RecordScreensTest`, `NewRecordImeTest`, `ResultsScreenTest` |
 | Licenses, sharing and update persistence | `LegalScreenTest`, `ShareDialogInteractionTest`, `UpdatePersistenceTest` |
 
+The HUD geometry and score semantics are exercised by [GameplayOverlayTest](app/src/androidTest/java/ru/itoltec/swypent/GameplayOverlayTest.kt) and [BoardFruitArtTest](app/src/androidTest/java/ru/itoltec/swypent/BoardFruitArtTest.kt). Physical Pixel 7 appearance in light and dark themes, large font scale and actual TalkBack speech require the manual acceptance in [#68](https://github.com/RoyMatus/Swypent/issues/68).
+
 ## Packaged files and delivery
 
 - [Android resources](app/src/main/res) follow Android resource type and qualifier conventions. Add unscaled game art to `drawable-nodpi`, fonts to `font`, audio and resource-addressed motion data to `raw`, and strings to `values`. Keep resource IDs and theme prefixes used by the loaders.

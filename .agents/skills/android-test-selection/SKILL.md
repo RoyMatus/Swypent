@@ -5,15 +5,9 @@ description: Choose risk-based local checks for Swypent changes and distinguish 
 
 # Android test selection
 
-Map each changed behavior to a plausible failure mode and the smallest useful check:
+Map each changed behavior to a plausible failure mode and choose the smallest check that can detect it. Visual checks need appearance evidence at the affected portrait sizes and font scales.
 
-- Game logic/geometry: affected JVM classes and coupled state rules.
-- Compose/platform/persistence: relevant instrumentation, explicit device serial and affected JVM rules.
-- Visuals: relevant portrait sizes/aspect ratios/font scales and appearance evidence; semantics alone cannot prove rendering.
-- Instructions: diff, links and consistency, no Android build. Local tools: focused tool/contract tests.
-- Cross-system changes or unresolved regression: broaden for the actual risk. Release candidates retain full regression and independent signing/runtime acceptance.
-
-Use [CI.md](../../../publishing/CI.md) for mandatory final scope/commands, `tools/ci/select_checks.py` for conservative path mappings, and [TESTING.md](../../../TESTING.md) for inventory, TDD exceptions and supplemental release scenarios. Development checkpoints do not replace the exact-head PR or exact-main release gate.
+Use [CI.md](../../../publishing/CI.md) for mandatory final scope/commands, `tools/ci/select_checks.py` for conservative path mappings, and [TESTING.md](../../../TESTING.md) for inventory, TDD exceptions and supplemental release scenarios. Follow [Epic verification](../../../publishing/CI.md#epic-verification) for scoped child checks and the final Full PR gate. Preserve exact-head standalone PR and exact-main release evidence.
 
 Run `tools/Verify-Tests.ps1 -Suite FocusedJvm|FocusedAndroid -TestClass <classes>` with `-JavaHome`, explicit `-Serial` for device work and `-MaxWorkers` from the [host profile](../../../publishing/EXECUTION-PROFILES.md). Direct narrower Gradle/adb checks are allowed. Preserve RED logs/XML before GREEN overwrites them; full regression/Sonar/signing is not required for each TDD cycle.
 
