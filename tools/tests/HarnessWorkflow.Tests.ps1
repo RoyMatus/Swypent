@@ -115,6 +115,12 @@ BeforeAll {
 }
 
 AfterAll {
+    # Release only the fixture's modules before other suites mock the real GitHub API.
+    if ($receiverTools) {
+        $prefix = $receiverTools + [IO.Path]::DirectorySeparatorChar
+        Get-Module -All | Where-Object { $_.Path -and $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) } |
+            Remove-Module
+    }
     $env:GH_TOKEN = $previousToken
     $env:PYTHONDONTWRITEBYTECODE = $previousBytecode
     Remove-Variable HarnessWorkflowFixture -Scope Global -ErrorAction SilentlyContinue

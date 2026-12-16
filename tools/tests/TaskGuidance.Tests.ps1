@@ -141,6 +141,12 @@ exit 0
     }
 }
 AfterAll {
+    # Release only the fixture's modules before other suites mock the real GitHub API.
+    if ($toolRoot) {
+        $prefix = $toolRoot + [IO.Path]::DirectorySeparatorChar
+        Get-Module -All | Where-Object { $_.Path -and $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) } |
+            Remove-Module
+    }
     # Git for Windows writes loose objects read-only. Let TestDrive remove the fixture.
     if ($fixtureRoot) {
         Get-ChildItem -LiteralPath (Join-Path $fixtureRoot '.git/objects') -File -Recurse -Force -ErrorAction SilentlyContinue |
