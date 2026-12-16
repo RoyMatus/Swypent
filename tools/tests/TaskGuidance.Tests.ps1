@@ -226,6 +226,19 @@ Describe 'Task guidance read-only entry point' {
         $result.Task.Reports.State | Should -Be 'StaleHead'
         $result.Recommendation.Code | Should -Be 'VerifyCompletionEvidence'
     }
+    It 'recovers the epic branch and child integration from a reciprocal closing PR' {
+        $issue = $global:GuidanceFixture.Issues[10]
+        $issue.LinkedBranches = @()
+        $issue.ClosingPullRequest = @{ number = 55; headRefName = 'codex/issue-10-epic'; headRefOid = $integration }
+        $global:GuidanceFixture.PR = @{ Number = 55; Head = $integration; HeadRef = 'codex/issue-10-epic'; BaseRef = 'main'
+            State = 'open'; RequiredVerificationMode = 'Full'; EpicIssueNumber = 10; ReadyToMerge = $false }
+        $result = Invoke-FixtureGuidance @{ IssueNumber = 10; HandoffPath = $overlapFile; ReportPath = $report }
+        $result.PullRequest.Number | Should -Be 55
+        $result.Task.PullRequestApplies | Should -BeTrue
+        $result.Children[0].Git.TargetBranch.GitHubTip | Should -Be $integration
+        $global:GuidanceFixture.PR.Head = $sourceAfter
+        (Invoke-FixtureGuidance @{ IssueNumber = 10 }).Task.PullRequestApplies | Should -BeFalse
+    }
     It 'shows actual current PR base and rejects stale or PR-mode reports for the final epic' {
         $global:GuidanceFixture.PR = @{ Number = 55; Head = $integration; HeadRef = 'codex/issue-10-epic'; BaseRef = 'main'
             State = 'open'; RequiredVerificationMode = 'Full'; EpicIssueNumber = 10; ReadyToMerge = $false

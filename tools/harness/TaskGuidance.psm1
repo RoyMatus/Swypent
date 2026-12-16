@@ -82,6 +82,7 @@ function Read-GuidanceBranch($Context, [string]$Branch, [bool]$LocalOnly) {
 function Read-GuidancePullRequest($Context, $Issue, [int]$Number, [string]$EvidencePath) {
     if ($Context.NoRemote) { return }
     try {
+        if (!$Number -and $Issue.ClosingPullRequest) { $Number = $Issue.ClosingPullRequest.number }
         if (!$Number) {
             $branch = Get-GuidanceSingleBranch $Issue
             if (!$branch) { return }
@@ -109,6 +110,7 @@ function Read-GuidancePullRequest($Context, $Issue, [int]$Number, [string]$Evide
 function Get-GuidanceSingleBranch($Issue) {
     $branches = @($Issue.LinkedBranches | Where-Object { $_ })
     if ($branches.Count -eq 1) { $branches[0] }
+    elseif (!$branches.Count -and $Issue.ClosingPullRequest) { $Issue.ClosingPullRequest.headRefName }
 }
 
 function Find-GuidanceLocalBranch($Context, [int]$Number) {
@@ -256,6 +258,10 @@ function Get-GuidanceTask($Context, [int]$Number, $Issue, $Snapshot, $Parent, $P
     $sourceRef = if ($Issue) { Read-GuidanceBranch $Context $linkedBranch }
         else { Read-GuidanceBranch $Context (Find-GuidanceLocalBranch $Context $Number) $true }
     $prApplies = $PullRequest -and $linkedBranch -and $PullRequest.HeadRef -ceq $linkedBranch
+    if ($prApplies -and $Issue.ClosingPullRequest) {
+        $prApplies = $PullRequest.Number -eq $Issue.ClosingPullRequest.number -and
+            $PullRequest.Head -ceq $Issue.ClosingPullRequest.headRefOid -and $PullRequest.Head -ceq $sourceRef.GitHubTip
+    }
     $sourceTip = if ($prApplies) { $PullRequest.Head } else { $sourceRef.GitHubTip }
     $head = $sourceTip ?? $sourceRef.TrackingTip ?? $sourceRef.LocalTip ?? $Snapshot.testedCommit
     # Integration proof always uses the linked epic branch, even for a child with a PR.

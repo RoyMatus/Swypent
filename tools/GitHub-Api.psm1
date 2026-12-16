@@ -121,6 +121,20 @@ function Get-GitHubEpicBodySection {
     }
 }
 
+# Once a PR is opened GitHub can replace the issue's linked branch with the
+# closing PR. Only an unambiguous open same-repository head can identify it.
+function Get-GitHubClosingPullRequest {
+    param($Connection, [string]$Repository, [int]$IssueNumber)
+    if ($Connection.totalCount -ne 1 -or $Connection.nodes -isnot [array] -or
+        $Connection.nodes.Count -ne 1 -or $Connection.pageInfo.hasNextPage -isnot [bool] -or
+        $Connection.pageInfo.hasNextPage) { return }
+    $link = $Connection.nodes[0]
+    if ($link.id -and $link.number -match '^[1-9]\d*$' -and $link.state -ceq 'OPEN' -and
+        $link.headRepository.nameWithOwner -eq $Repository -and $link.baseRefName -ceq 'main' -and
+        $link.headRefName -cmatch "^codex/(?:issue|epic)-$IssueNumber(?:[-/]|$)" -and
+        $link.headRefOid -cmatch '^[a-f0-9]{40}$') { $link }
+}
+
 function Get-GitHubPullRequestEpic {
     [CmdletBinding()]
     param([Parameter(Mandatory)]$Client, [Parameter(Mandatory)]$PullRequest)
@@ -203,11 +217,16 @@ query PullRequestEpicCandidate($owner: String!, $repo: String!, $number: Int!) {
     if ($epicNumber -notin $nativeNumbers) { throw "PR #$($PullRequest.number) has no native closing reference to epic #$epicNumber." }
 
     $epicVariables = @{ owner = $parts[0]; repo = $parts[1]; number = $epicNumber }
+    $branchState = @{}
     $branchesQuery = @'
 query EpicLinkedBranches($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
   repository(owner: $owner, name: $repo) {
     issue(number: $number) {
       id
+      closedByPullRequestsReferences(first: 2) {
+        totalCount pageInfo { hasNextPage }
+        nodes { id number state baseRefName headRefName headRefOid headRepository { nameWithOwner } }
+      }
       linkedBranches(first: 100, after: $cursor) {
         totalCount
         nodes { id ref { name repository { nameWithOwner } } }
@@ -222,10 +241,16 @@ query EpicLinkedBranches($owner: String!, $repo: String!, $number: Int!, $cursor
         $epicVariables.cursor = $cursor
         $result = (Invoke-GitHubGraphQL -Client $Client -Query $branchesQuery -Variables $epicVariables).repository.issue
         if ($result.id -cne $epic.id) { throw "Epic #$epicNumber identity changed while reading linked branches." }
+        $branchState.Closing = $result.closedByPullRequestsReferences
         $result.linkedBranches
     })
-    if (!($branches | Where-Object { $_.ref.name -ceq $PullRequest.head.ref -and $_.ref.repository.nameWithOwner -eq $Client.Repository }) -or
-        $PullRequest.head.repo.full_name -ne $Client.Repository) {
+    $linked = $branches | Where-Object { $_.ref.name -ceq $PullRequest.head.ref -and $_.ref.repository.nameWithOwner -eq $Client.Repository }
+    if (!$branches.Count) {
+        $closing = Get-GitHubClosingPullRequest $branchState.Closing $Client.Repository $epicNumber
+        $linked = $closing -and $closing.id -ceq $PullRequest.node_id -and $closing.number -eq $PullRequest.number -and
+            $closing.headRefName -ceq $PullRequest.head.ref -and $closing.headRefOid -ceq $PullRequest.head.sha
+    }
+    if (!$linked -or $PullRequest.head.repo.full_name -ne $Client.Repository) {
         throw "PR #$($PullRequest.number) head '$($PullRequest.head.ref)' is not a linked integration branch for epic #$epicNumber."
     }
 
@@ -441,4 +466,4 @@ function Get-GitHubRequiredChecks {
     $checks | Sort-Object context, app_id -Unique
 }
 
-Export-ModuleMember -Function Get-GitHubRequiredChecks, New-GitHubClient, Invoke-GitHubRest, Invoke-GitHubRestPaged, Invoke-GitHubGraphQL, Get-GitHubPullRequestBlockers, Assert-GitHubPullRequestReady, Assert-GitHubIssuesRemainOpen, Get-GitHubRepositoryCapabilities, Get-GitHubPullRequestEpic
+Export-ModuleMember -Function Get-GitHubClosingPullRequest, Get-GitHubRequiredChecks, New-GitHubClient, Invoke-GitHubRest, Invoke-GitHubRestPaged, Invoke-GitHubGraphQL, Get-GitHubPullRequestBlockers, Assert-GitHubPullRequestReady, Assert-GitHubIssuesRemainOpen, Get-GitHubRepositoryCapabilities, Get-GitHubPullRequestEpic

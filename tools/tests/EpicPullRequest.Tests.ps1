@@ -146,6 +146,55 @@ The epic owner keeps the written queue and native order in sync.
         }
     }
 
+    Context 'when GitHub exposes the open closing PR instead of a branch link' {
+        BeforeEach {
+            $pr | Add-Member -NotePropertyName node_id -NotePropertyValue 'PR_301'
+            $closing = @{ id = 'PR_301'; number = 301; state = 'OPEN'; baseRefName = 'main'
+                headRefName = $pr.head.ref; headRefOid = $pr.head.sha
+                headRepository = @{ nameWithOwner = 'RoyMatus/Swypent' } }
+            $links = $routes['GraphQL EpicLinkedBranches 111 '].data.repository.issue
+            $links.linkedBranches = New-GitHubFixtureConnection
+            $links.closedByPullRequestsReferences = New-GitHubFixtureConnection -Nodes @($closing)
+        }
+
+        It 'requires Full throughout the reciprocal PR link and rejects PR evidence' {
+            (Invoke-PrFixture Inspect).RequiredVerificationMode | Should -BeExactly 'Full'
+            Invoke-PrFixture Merge -WhatIf
+            Set-EvidenceFixture PR
+            { Invoke-PrFixture Merge } | Should -Throw '*evidence rejected*'
+            $global:EpicPrFixture.Calls | Should -Not -Contain 'Put pulls/301/merge'
+        }
+
+        It 'blocks a different or incomplete reciprocal link (<Field>)' -ForEach @(
+            @{ Field = 'id'; Value = 'PR_302' }
+            @{ Field = 'headRefOid'; Value = 'c' * 40 }
+            @{ Field = 'headRefName'; Value = 'codex/issue-111-other' }
+            @{ Field = 'headRepository'; Value = @{ nameWithOwner = 'Fork/Swypent' } }
+            @{ Field = 'state'; Value = 'CLOSED' }
+            @{ Field = 'baseRefName'; Value = 'other' }
+        ) {
+            $closing[$Field] = $Value
+            { Invoke-PrFixture Merge } | Should -Throw '*not a linked integration branch*'
+            $global:EpicPrFixture.Calls | Should -Not -Contain 'Put pulls/301/merge'
+        }
+
+        It 'rejects loss of the reciprocal link on the last read' {
+            $route = 'GraphQL EpicLinkedBranches 111 '
+            $routes[$route] = New-FixtureResponseSequence $routes[$route] (
+                New-FixtureIssuePage 'linkedBranches' (New-GitHubFixtureConnection))
+            { Invoke-PrFixture Merge } | Should -Throw '*not a linked integration branch*'
+            $global:EpicPrFixture.Calls | Should -Not -Contain 'Put pulls/301/merge'
+        }
+
+        It 'never overrides a conflicting linked branch or truncated closing list' {
+            $links.closedByPullRequestsReferences.pageInfo.hasNextPage = $true
+            (Invoke-PrFixture Inspect).ReadyToMerge | Should -BeFalse
+            $links.closedByPullRequestsReferences.pageInfo.hasNextPage = $false
+            $links.linkedBranches = New-GitHubFixtureConnection -Nodes @(@{ id = 'other'; ref = @{ name = 'other' } })
+            (Invoke-PrFixture Inspect).ReadyToMerge | Should -BeFalse
+        }
+    }
+
     It 'rejects PR mode with a full Android selection during Inspect without an epic hint' {
         Set-EvidenceFixture PR
         $result = Invoke-PrFixture Inspect

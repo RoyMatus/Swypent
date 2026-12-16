@@ -235,7 +235,11 @@ query($owner: String!, $repo: String!, $number: Int!) {
   repository(owner: $owner, name: $repo) {
     issue(number: $number) {
       parent { number }
-      linkedBranches(first: 100) { nodes { ref { name } } }
+      linkedBranches(first: 100) { totalCount nodes { ref { name } } }
+      closedByPullRequestsReferences(first: 2) {
+        totalCount pageInfo { hasNextPage }
+        nodes { id number state baseRefName headRefName headRefOid headRepository { nameWithOwner } }
+      }
     }
   }
 }
@@ -259,6 +263,9 @@ query($owner: String!, $repo: String!, $number: Int!) {
         Blocking = @($blocking | Where-Object { $_ } | ForEach-Object { $_.number })
         ParentIssue = $links.parent.number
         LinkedBranches = @($links.linkedBranches.nodes | ForEach-Object { $_.ref.name })
+        ClosingPullRequest = if ($links.linkedBranches.totalCount -eq 0 -and !$links.linkedBranches.nodes.Count) {
+            Get-GitHubClosingPullRequest $links.closedByPullRequestsReferences $Repository $IssueNumber
+        }
         ProjectStatus = $project.Status
         ProjectWorkType = $project.WorkType
         ProjectPriority = $project.Priority
