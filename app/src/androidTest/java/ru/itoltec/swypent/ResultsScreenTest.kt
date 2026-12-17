@@ -14,7 +14,9 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -62,6 +64,9 @@ class ResultsScreenTest {
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         compose.onNodeWithText("Итоги партии").assertIsDisplayed()
         compose.onNodeWithTag("currentResultScore").assertIsDisplayed()
+        compose.onNode(hasAnyAncestor(hasTestTag("currentResultCard")) and hasText("Быстрый старт"),
+            useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("currentResultCard").assertIsDisplayed()
         compose.onNodeWithText("8 400").assertIsDisplayed()
         compose.onNodeWithText("очков").assertIsDisplayed()
         compose.onNodeWithTag("currentResultMetrics").assertIsDisplayed()
@@ -85,6 +90,8 @@ class ResultsScreenTest {
         val model = showGame(wall(9_600), listOf(best))
         finishGame(model)
         compose.onNodeWithTag("currentResultScore").assertIsDisplayed()
+        compose.onNode(hasAnyAncestor(hasTestTag("currentResultCard")) and hasText("Марафон"),
+            useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("recordPage").assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(GameScreen.GAME_OVER, model.screen)

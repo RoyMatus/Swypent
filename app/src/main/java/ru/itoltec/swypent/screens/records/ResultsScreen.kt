@@ -93,8 +93,6 @@ private fun LatestResultCard(theme: RecordScreenTheme, result: GameResult, best:
     RecordSurface(theme, part, Modifier.fillMaxWidth().testTag("currentResultCard")) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).insideResultsArt(SCORE_ART_VERTICAL_INSET),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(gameString(result.modeLabel), color = ink, fontFamily = theme.typography.heading, fontSize = 12.sp,
-                textAlign = TextAlign.Center)
             Text(resultsScore(result.score), Modifier.fillMaxWidth().testTag("currentResultScore"), color = ink,
                 fontFamily = theme.typography.score, fontSize = 40.sp, lineHeight = 44.sp,
                 textAlign = TextAlign.Center)
