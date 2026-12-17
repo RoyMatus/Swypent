@@ -1,6 +1,10 @@
 package ru.itoltec.swypent
 
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.os.Build
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -10,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import kotlin.math.abs
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -90,11 +95,43 @@ class SecondaryEdgeTest {
     private fun captureIfRequested(label: String) {
         if (InstrumentationRegistry.getArguments().getString("captureEdges") != "true") return
         val directory = File(compose.activity.cacheDir, "ticket-108").apply { check(isDirectory || mkdirs()) }
-        val bitmap = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { "Screenshot export needs PixelCopy on API 26+" }
+        // Compose waits for a new frame and reads the app window with PixelCopy. The display
+        // compositor can still show the preceding page, so check the interior before saving bars.
+        val expected = compose.onRoot().captureToImage().asAndroidBitmap()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         try {
-            File(directory, "$label.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            compose.waitUntil(5_000) {
+                val frame = automation.takeScreenshot() ?: return@waitUntil false
+                try {
+                    if (!frame.matchesWindow(expected)) return@waitUntil false
+                    File(directory, "$label.png").outputStream().use {
+                        check(frame.compress(Bitmap.CompressFormat.PNG, 100, it))
+                    }
+                    true
+                } finally {
+                    frame.recycle()
+                }
+            }
         } finally {
-            bitmap.recycle()
+            expected.recycle()
         }
+    }
+
+    private fun Bitmap.matchesWindow(expected: Bitmap): Boolean {
+        if (width != expected.width || height != expected.height) return false
+        // Sample away from system icons. Allow minor color conversion and animated controls.
+        var matches = 0
+        for (row in 1..10) for (column in 1..10) {
+            val x = width * column / 11
+            val y = height * row / 11
+            val actual = getPixel(x, y)
+            val reference = expected.getPixel(x, y)
+            if (abs(Color.red(actual) - Color.red(reference)) <= 4 &&
+                abs(Color.green(actual) - Color.green(reference)) <= 4 &&
+                abs(Color.blue(actual) - Color.blue(reference)) <= 4
+            ) matches++
+        }
+        return matches >= 90
     }
 }
