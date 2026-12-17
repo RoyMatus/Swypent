@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.LocalGamePalette
 import ru.itoltec.swypent.appearance.ThemedFieldBackground
 import ru.itoltec.swypent.background.BackgroundImageLayer
@@ -40,6 +41,7 @@ import ru.itoltec.swypent.board.playfieldInsets
 import ru.itoltec.swypent.board.playfieldTopPadding
 import ru.itoltec.swypent.game.Direction
 import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.gameResources
 import ru.itoltec.swypent.session.GameScreen
 import ru.itoltec.swypent.session.GameViewModel
 
@@ -47,6 +49,7 @@ import ru.itoltec.swypent.session.GameViewModel
 internal fun GameContent(model: GameViewModel, state: GameState) {
     val palette = LocalGamePalette.current
     val resources = LocalContext.current.resources
+    val strings = gameResources()
     val fruitSprites = remember(resources) { BoardFruitSprites.load(resources) }
     val food = state.food
     val fruitSprite = food?.let { fruitSprites[palette.id, it.fruit] }
@@ -70,15 +73,24 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
                 .gamePointerInput(model, playing, density.density)
                 .semantics {
                     val head = state.body.first()
-                    contentDescription = "Игровое поле. Голова: ${head.x + 1}, ${head.y + 1}." +
-                        if (food == null) "" else " ${food.fruit.title}: ${food.cell.x + 1}, ${food.cell.y + 1}."
+                    contentDescription = strings.getString(R.string.game_board, head.x + 1, head.y + 1) +
+                        if (food == null) "" else " ${strings.getString(food.fruit.title)}: " +
+                            "${food.cell.x + 1}, ${food.cell.y + 1}."
                     if (playing) customActions = listOf(
-                        CustomAccessibilityAction("Вверх") { model.input.turn(Direction.UP) },
-                        CustomAccessibilityAction("Вниз") { model.input.turn(Direction.DOWN) },
-                        CustomAccessibilityAction("Влево") { model.input.turn(Direction.LEFT) },
-                        CustomAccessibilityAction("Вправо") { model.input.turn(Direction.RIGHT) },
-                        CustomAccessibilityAction("Шаг") { model.input.tap(); true },
-                        CustomAccessibilityAction("Пауза") { model.pause(); true }
+                        CustomAccessibilityAction(strings.getString(R.string.up)) {
+                            model.input.turn(Direction.UP)
+                        },
+                        CustomAccessibilityAction(strings.getString(R.string.down)) {
+                            model.input.turn(Direction.DOWN)
+                        },
+                        CustomAccessibilityAction(strings.getString(R.string.left)) {
+                            model.input.turn(Direction.LEFT)
+                        },
+                        CustomAccessibilityAction(strings.getString(R.string.right)) {
+                            model.input.turn(Direction.RIGHT)
+                        },
+                        CustomAccessibilityAction(strings.getString(R.string.step)) { model.input.tap(); true },
+                        CustomAccessibilityAction(strings.getString(R.string.pause)) { model.pause(); true }
                     )
                 }) {
                 GameGridBackground()

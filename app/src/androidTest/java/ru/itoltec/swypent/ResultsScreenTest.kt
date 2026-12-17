@@ -71,7 +71,7 @@ class ResultsScreenTest {
         compose.onNodeWithTag("currentBestScore", useUnmergedTree = true).assertIsDisplayed().assertTextEquals("9 600")
         compose.runOnIdle {
             assertEquals(GameScreen.GAME_OVER, model.screen)
-            assertEquals("Быстрый старт", model.latestResult?.modeLabel)
+            assertEquals(R.string.mode_quick, model.latestResult?.modeLabel)
         }
         compose.onNodeWithTag("recordPage").assertDoesNotExist()
         val saved = store.read()

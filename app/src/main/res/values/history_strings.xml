@@ -1,0 +1,15 @@
+<resources>
+    <string name="default_player">Игрок</string>
+    <string name="record_unknown">Награды и круги для этой записи неизвестны</string>
+    <string name="record_rounds_missing">Круги в этой записи не сохранены</string>
+    <string name="record_rounds">Круги</string>
+    <string name="share_record">Поделиться рекордом</string>
+    <string name="share_failed">Не удалось поделиться</string>
+    <string name="try_again">Попробуйте ещё раз.</string>
+    <string name="postcard_caption">Мой рекорд в Swypent!</string>
+    <string name="postcard_title">НОВЫЙ\nРЕКОРД</string>
+    <string name="postcard_score">Счёт</string>
+    <string name="victory_art">Кубок из блоков и восемь фруктов</string>
+    <string name="fruit_unearned">%1$s: ещё не получен</string>
+    <string name="fruit_earned">%1$s: собрано %2$d</string>
+</resources>

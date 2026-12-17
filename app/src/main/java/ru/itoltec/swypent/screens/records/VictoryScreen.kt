@@ -15,8 +15,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.LocalGamePalette
 import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.gameString
 
 private const val UNEARNED_FRUIT_OPACITY = .22f
 
@@ -33,8 +35,11 @@ internal fun RoundFruitCollection(counts: List<Long>, iconSize: Dp = 28.dp) {
 
 @Composable
 private fun RoundFruit(fruit: Fruit, count: Long, iconSize: Dp, quantityColor: Color) {
+    val label = gameString(fruit.title)
+    val description = if (count == 0L) gameString(R.string.fruit_unearned, label)
+        else gameString(R.string.fruit_earned, label, count)
     Row(Modifier.clearAndSetSemantics {
-        contentDescription = "${fruit.title}: ${if (count == 0L) "ещё не получен" else "собрано $count"}"
+        contentDescription = description
     }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(1.dp)) {
         if (count > 1) Text("$count ×", fontSize = 10.sp, color = quantityColor)
         FruitIcon(fruit, Modifier.size(iconSize).alpha(if (count > 0) 1f else UNEARNED_FRUIT_OPACITY))

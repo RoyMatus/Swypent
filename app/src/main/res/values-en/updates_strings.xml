@@ -1,0 +1,16 @@
+<resources>
+    <string name="update_available">Update available</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_now">Update</string>
+    <string name="update_release">Open release page</string>
+    <string name="install">Install</string>
+    <string name="later">Later</string>
+    <string name="update_versions">You have version %1$s. Version %2$s is available.</string>
+    <string name="update_ready">RuStore downloaded version %1$s. Installation will save your game and restart the app.</string>
+    <string name="update_installing">Saving your game. RuStore is installing the update.</string>
+    <string name="update_current">You have the latest version (%1$s).</string>
+    <string name="update_failed">Could not complete the update. Check your connection and try again later.</string>
+    <string name="update_rate_limited">GitHub has temporarily limited update checks. Try again after %1$s (device time). You can keep playing.</string>
+    <string name="update_manual_limited">You have reached the limit of 59 manual checks in 60 minutes. Try again in %1$d min. Automatic checks run separately.</string>
+    <string name="update_store_backoff">RuStore is temporarily unavailable. Try again in %1$d min. You can keep playing.</string>
+</resources>

@@ -1,13 +1,17 @@
 package ru.itoltec.swypent.game
 
 import android.content.SharedPreferences
+import androidx.annotation.StringRes
 import org.json.JSONArray
 import org.json.JSONObject
+import ru.itoltec.swypent.R
 
 /** Fruit awards cycle through the collection; the first two follow Brick Game, the rest Swypent. */
-enum class Fruit(val title: String) {
-    CHERRY("Вишня"), BANANA("Банан"), GRAPES("Виноград"), STRAWBERRY("Клубника"),
-    APPLE("Яблоко"), PEAR("Груша"), PINEAPPLE("Ананас"), WATERMELON("Арбуз")
+enum class Fruit(@StringRes val title: Int) {
+    CHERRY(R.string.fruit_cherry), BANANA(R.string.fruit_banana),
+    GRAPES(R.string.fruit_grapes), STRAWBERRY(R.string.fruit_strawberry),
+    APPLE(R.string.fruit_apple), PEAR(R.string.fruit_pear),
+    PINEAPPLE(R.string.fruit_pineapple), WATERMELON(R.string.fruit_watermelon)
 }
 
 private const val MIN_KNOWN_RESULT_RULES_VERSION = 2
@@ -50,10 +54,11 @@ data class GameResult(
     val difficulty: Difficulty? = null,
     val startingLevel: Int = GameRules.MIN_STARTING_LEVEL
 ) {
-    internal val modeLabel: String get() = when {
-        rulesVersion != GameRules.VERSION -> "Прежние правила"
-        quickStart -> "Быстрый старт"
-        else -> "Марафон"
+    @get:StringRes
+    internal val modeLabel: Int get() = when {
+        rulesVersion != GameRules.VERSION -> R.string.mode_legacy
+        quickStart -> R.string.mode_quick
+        else -> R.string.mode_marathon
     }
     internal val quickStart: Boolean get() = rulesVersion == GameRules.VERSION && startingLevel > 1
 }

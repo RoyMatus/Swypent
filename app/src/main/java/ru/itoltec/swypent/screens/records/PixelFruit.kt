@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import kotlin.math.round
 import ru.itoltec.swypent.appearance.LocalGamePalette
 import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.gameString
 
 /** A 16 × 16 pixel sprite with an outline, three body tones, a highlight, and green foliage. */
 private data class FruitSprite(val rows: List<String>, val shadow: Color, val body: Color, val light: Color)
@@ -174,7 +175,8 @@ private val fruitSprites = mapOf(
 fun FruitIcon(fruit: Fruit, modifier: Modifier = Modifier) {
     val sprite = fruitSprites.getValue(fruit)
     val palette = LocalGamePalette.current
-    Canvas(modifier.graphicsLayer().semantics { contentDescription = fruit.title }) {
+    val label = gameString(fruit.title)
+    Canvas(modifier.graphicsLayer().semantics { contentDescription = label }) {
         val cell = minOf(size.width, size.height) / 16f
         val origin = Offset((size.width - cell * 16) / 2, (size.height - cell * 16) / 2)
         sprite.rows.forEachIndexed { y, row ->

@@ -67,6 +67,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The in-game language switch must work offline, even on single-language devices.
+    bundle {
+        language { enableSplit = false }
+    }
+
     val signingFile = System.getenv("SWYPENT_STORE_FILE")
     val signingPassword = System.getenv("SWYPENT_STORE_PASSWORD")
     val signingAlias = System.getenv("SWYPENT_KEY_ALIAS")

@@ -1,0 +1,26 @@
+<resources>
+    <string name="contacts_hint">Связаться с разработчиком</string>
+    <string name="contact_unavailable">Нет приложения для открытия. Скопируйте адрес.</string>
+    <string name="address_copied">Адрес скопирован</string>
+    <string name="about">О ПРИЛОЖЕНИИ</string>
+    <string name="about_credits">SWYPENT\n\n© Первачук Александр Юрьевич aka Roy Matus\nСоздано с использованием ChatGPT</string>
+    <string name="link_unavailable">Нет приложения для открытия ссылки.</string>
+    <string name="legal">Лицензии и права</string>
+    <string name="privacy">Конфиденциальность</string>
+    <string name="open">Открыть</string>
+    <string name="copy">Копировать</string>
+    <string name="website">Сайт</string>
+    <string name="share_app">ПОДЕЛИТЬСЯ ПРИЛОЖЕНИЕМ</string>
+    <string name="share_swypent">Поделиться Swypent</string>
+    <string name="rustore_title">Swypent в RuStore</string>
+    <string name="github_title">Swypent на GitHub</string>
+    <string name="rustore_scan">Отсканируйте код, чтобы открыть страницу Swypent в RuStore</string>
+    <string name="github_scan">Отсканируйте код, чтобы открыть проект Swypent</string>
+    <string name="rustore_qr">QR-код страницы Swypent в RuStore</string>
+    <string name="github_qr">QR-код ссылки на Swypent на GitHub</string>
+    <string name="share_link">Поделиться ссылкой</string>
+    <string name="share_unavailable">Нет приложения для передачи ссылки.</string>
+    <string name="legal_intro">Логотип, значок и музыка меню созданы для Swypent. Иллюстрация кубка, звуки и игровые аранжировки перенесены из Swypetris. Источники и лицензии приведены ниже.</string>
+    <string name="source">Источник</string>
+    <string name="license">Лицензия</string>
+</resources>

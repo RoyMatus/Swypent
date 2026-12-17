@@ -3,6 +3,7 @@ package ru.itoltec.swypent.screens.records
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -60,12 +61,12 @@ private val POSTCARD_BURSTS = listOf(Offset(.15f, .51f), Offset(.84f, .51f), Off
 
 /** A fixed-size image is independent of device size, animation phase, and screenshot permissions. */
 internal object AbsolutePostcard {
-    fun create(context: Context, name: String, score: Long): Bitmap {
+    fun create(resources: Resources, name: String, score: Long): Bitmap {
         require(name.isNotBlank() && name.length <= MAX_PLAYER_NAME_LENGTH)
         require(score >= 0)
         val result = createBitmap(POSTCARD_WIDTH, POSTCARD_HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(result)
-        val artwork = BitmapFactory.decodeResource(context.resources, R.drawable.victory_foreground)
+        val artwork = BitmapFactory.decodeResource(resources, R.drawable.victory_foreground)
         try {
             CanvasDrawScope().draw(Density(POSTCARD_DENSITY), LayoutDirection.Ltr,
                 androidx.compose.ui.graphics.Canvas(canvas),
@@ -77,10 +78,10 @@ internal object AbsolutePostcard {
             }
         } finally { artwork.recycle() }
         frame(canvas)
-        text(canvas, "Мой рекорд в Swypent!", CAPTION_SIZE, CAPTION_TOP, Color.WHITE)
+        text(canvas, resources.getString(R.string.postcard_caption), CAPTION_SIZE, CAPTION_TOP, Color.WHITE)
         text(canvas, name.trim(), NAME_SIZE, NAME_TOP, POSTCARD_GOLD, NAME_HEIGHT)
-        text(canvas, "НОВЫЙ\nРЕКОРД", TITLE_SIZE, TITLE_TOP, POSTCARD_GOLD, TITLE_HEIGHT)
-        text(canvas, "Счёт", SCORE_LABEL_SIZE, SCORE_LABEL_TOP, Color.WHITE)
+        text(canvas, resources.getString(R.string.postcard_title), TITLE_SIZE, TITLE_TOP, POSTCARD_GOLD, TITLE_HEIGHT)
+        text(canvas, resources.getString(R.string.postcard_score), SCORE_LABEL_SIZE, SCORE_LABEL_TOP, Color.WHITE)
         text(canvas, groupedRecordScore(score), SCORE_SIZE, SCORE_TOP, POSTCARD_GOLD)
         return result
     }
