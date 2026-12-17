@@ -3,6 +3,8 @@ package ru.itoltec.swypent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
@@ -74,7 +76,10 @@ class SecondaryEdgeTest {
             else -> "secondaryArtwork"
         }
         val bounds = compose.onAllNodes(hasTestTag(art)).fetchSemanticsNodes().singleOrNull()?.boundsInWindow
-        if (bounds != root) return "artwork $bounds, window $root"
+        return if (bounds == root) checkControls(page, root) else "artwork $bounds, window $root"
+    }
+
+    private fun checkControls(page: GameScreen, root: Rect): String? {
         val target = when (page) {
             GameScreen.GAME_OVER, GameScreen.RESULTS -> "resultsPage"
             GameScreen.LEGAL -> "legalPage"
@@ -87,15 +92,20 @@ class SecondaryEdgeTest {
             checkNotNull(ViewCompat.getRootWindowInsets(compose.activity.window.decorView))
                 .getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
         }
-        return if (!controls.isEmpty && controls.left >= bars.left && controls.top >= bars.top &&
-            controls.right <= root.right - bars.right && controls.bottom <= root.bottom - bars.bottom
-        ) null else "unsafe controls $controls, insets $bars"
+        val horizontal = controls.left >= bars.left && controls.right <= root.right - bars.right
+        val vertical = controls.top >= bars.top && controls.bottom <= root.bottom - bars.bottom
+        return if (!controls.isEmpty && horizontal && vertical) null else "unsafe controls $controls, insets $bars"
     }
 
     private fun captureIfRequested(label: String) {
         if (InstrumentationRegistry.getArguments().getString("captureEdges") != "true") return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) error("Screenshot export needs PixelCopy on API 26+")
+        captureEdges(label)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun captureEdges(label: String) {
         val directory = File(compose.activity.cacheDir, "ticket-108").apply { check(isDirectory || mkdirs()) }
-        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { "Screenshot export needs PixelCopy on API 26+" }
         // Compose waits for a new frame and reads the app window with PixelCopy. The display
         // compositor can still show the preceding page, so check the interior before saving bars.
         val expected = compose.onRoot().captureToImage().asAndroidBitmap()

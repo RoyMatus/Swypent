@@ -82,6 +82,7 @@ SOURCE_GROUPS = {
 FULL_SOURCES = {
     "AppNavigation.kt",
     "MainActivity.kt",
+    "PageArtwork.kt",
     "PostcardProvider.kt",
     "appearance/BlockAppearance.kt",
     "appearance/BlockMaterial.kt",
