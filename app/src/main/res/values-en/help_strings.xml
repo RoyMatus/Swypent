@@ -1,0 +1,13 @@
+<resources>
+    <string name="help_hint">One-finger controls</string>
+    <string name="swipe">Swipe</string>
+    <string name="swipe_hint">Swipe in the direction you want to turn. The snake turns on the next step. You cannot turn 180°.</string>
+    <string name="tap">Quick tap</string>
+    <string name="tap_hint">Take one step immediately. You score points for eating fruit.</string>
+    <string name="speed_up">Speed up</string>
+    <string name="speed_up_hint">Hold still for %1$d ms or keep swiping in the same direction for a burst of speed. Holding still for %1$d ms after a swipe gives a smaller boost. Lift your finger to return to normal speed.</string>
+    <string name="fruit">Fruit</string>
+    <string name="fruit_hint">Each fruit makes the snake longer and earns %1$d points × your level. Every %2$d points adds a fruit to your collection.</string>
+    <string name="marathon_hint">The snake grows until it crashes or fills the board. Hitting a wall or your own body ends the game.</string>
+    <string name="pause_hint">Use the system Back button to return to the menu. Tap Continue to resume the game.</string>
+</resources>

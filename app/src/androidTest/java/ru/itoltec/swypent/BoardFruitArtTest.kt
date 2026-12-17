@@ -317,7 +317,8 @@ class BoardFruitArtTest {
             } finally {
                 expected.recycle()
             }
-            compose.onNodeWithTag("food", useUnmergedTree = true).assertContentDescriptionEquals(fruit.title)
+            compose.onNodeWithTag("food", useUnmergedTree = true).assertContentDescriptionEquals(
+                GameLanguage.RU.resources(app).getString(fruit.title))
         } finally {
             actual.recycle()
             board.recycle()

@@ -31,7 +31,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.res.stringResource
+import ru.itoltec.swypent.gameString
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -43,7 +43,7 @@ internal fun MenuAlertDialog(onDismissRequest: () -> Unit, confirmButton: @Compo
     if (skin == null) {
         AlertDialog(onDismissRequest, confirmButton, modifier, dismissButton, icon, title, text)
     } else {
-        val paneDescription = stringResource(androidx.compose.material3.R.string.m3c_dialog)
+        val paneDescription = gameString(androidx.compose.material3.R.string.m3c_dialog)
         Dialog(onDismissRequest, properties = DialogProperties(usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false)) {
             val window = (LocalView.current.parent as DialogWindowProvider).window

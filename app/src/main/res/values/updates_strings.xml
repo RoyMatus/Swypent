@@ -1,0 +1,16 @@
+<resources>
+    <string name="update_available">Доступно обновление</string>
+    <string name="update_check">Проверка обновлений</string>
+    <string name="update_now">Обновить</string>
+    <string name="update_release">Открыть страницу версии</string>
+    <string name="install">Установить</string>
+    <string name="later">Позже</string>
+    <string name="update_versions">Установлена версия %1$s. Доступна %2$s.</string>
+    <string name="update_ready">RuStore загрузил версию %1$s. Установка сохранит партию и перезапустит приложение.</string>
+    <string name="update_installing">Сохраняем партию. RuStore устанавливает обновление.</string>
+    <string name="update_current">Установлена актуальная версия %1$s.</string>
+    <string name="update_failed">Не удалось завершить обновление. Проверьте подключение и повторите проверку позже.</string>
+    <string name="update_rate_limited">GitHub временно ограничил проверку обновлений. Повторить можно после %1$s (время устройства). Игру можно продолжить.</string>
+    <string name="update_manual_limited">Достигнут лимит ручных проверок: 59 за 60 минут. Повторите через %1$d мин. Автоматическая проверка выполняется отдельно.</string>
+    <string name="update_store_backoff">RuStore временно недоступен. Повторите через %1$d мин; игру можно продолжить.</string>
+</resources>

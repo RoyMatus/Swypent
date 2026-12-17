@@ -44,9 +44,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.MosaicShape
 import ru.itoltec.swypent.audio.MAX_VIBRATION_STRENGTH
 import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.LocalMenuSkin
 import ru.itoltec.swypent.menu.MenuAlertDialog
 import ru.itoltec.swypent.menu.MenuOutlinedButton
@@ -72,37 +74,41 @@ internal fun SettingsScreen(model: GameViewModel) {
     val appearance = skin?.role("settings") ?: lerp(palette.piece(MosaicShape.T), palette.piece(MosaicShape.Z), .35f)
     Column(Modifier.fillMaxSize().safeDrawingPadding()
         .verticalScroll(rememberScrollState())) {
-        ScreenArtHeader("Настройки", "Настрой игру под себя", model.navigation::menu)
+        ScreenArtHeader(gameString(R.string.settings), gameString(R.string.settings_hint), model.navigation::menu)
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SettingsPanel("ИГРОВОЙ ПРОЦЕСС", "Основные параметры игры", Icons.Outlined.SportsEsports, gameplay) {
+            SettingsPanel(gameString(R.string.gameplay), gameString(R.string.gameplay_hint),
+                Icons.Outlined.SportsEsports, gameplay) {
                 SettingsDivider(gameplay)
                 StartingLevelSetting(model)
             }
-            SettingsPanel("ЗВУК И ВИБРАЦИЯ", "Аудио и тактильная обратная связь",
+            SettingsPanel(gameString(R.string.audio), gameString(R.string.audio_hint),
                 Icons.AutoMirrored.Outlined.VolumeUp, audio) {
                 MusicPicker(model)
                 SettingsDivider(audio)
-                SettingsToggle("Звуковые эффекты", "Звуки ручного шага и фруктов", "sound",
+                SettingsToggle(gameString(R.string.effects), gameString(R.string.effects_hint), "sound",
                     model.soundEnabled, model.options::setSound)
                 SettingsDivider(audio)
-                SettingsToggle("Вибрация", "Тактильная обратная связь", "vibration",
+                SettingsToggle(gameString(R.string.vibration), gameString(R.string.vibration_hint), "vibration",
                     model.vibrationEnabled, model.options::setVibration)
                 VibrationStrengthSetting(model)
             }
-            SettingsPanel("ВНЕШНИЙ ВИД", "Цветовая тема и оформление", Icons.Outlined.Palette, appearance) {
+            SettingsPanel(gameString(R.string.appearance), gameString(R.string.appearance_hint),
+                Icons.Outlined.Palette, appearance) {
                 RandomThemeSetting(model)
                 PalettePicker(model)
             }
-            SettingsPanel("ВЫБРАТЬ ФОН", "Изображение игрового поля", Icons.Outlined.Palette, appearance) {
+            SettingsPanel(gameString(R.string.background), gameString(R.string.background_hint),
+                Icons.Outlined.Palette, appearance) {
                 BackgroundPicker(model.background)
             }
-            SettingsPanel("ДАННЫЕ", "История игр и рекорды", Icons.Outlined.DeleteOutline,
+            SettingsPanel(gameString(R.string.data), gameString(R.string.data_hint),
+                Icons.Outlined.DeleteOutline,
                 MaterialTheme.colorScheme.error) {
                 MenuOutlinedButton(onClick = { confirmReset = true }, role = "destructive",
                     modifier = Modifier.fillMaxWidth()
                     .testTag("resetStatistics")) {
-                    Text("Сбросить статистику")
+                    Text(gameString(R.string.reset_statistics))
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -140,9 +146,9 @@ private fun SettingsPanel(title: String, subtitle: String, icon: ImageVector, ac
 private fun StartingLevelSetting(model: GameViewModel) {
     val sliderInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        val mode = if (model.startingLevel == 1) "Марафон" else "Быстрый старт"
-        SettingsLabel("$mode · Начальный уровень: ${model.startingLevel}",
-            "Чем выше начальный уровень, тем быстрее движется змейка. Применяется к новой игре.",
+        val mode = if (model.startingLevel == 1) gameString(R.string.mode_marathon) else gameString(R.string.mode_quick)
+        SettingsLabel(gameString(R.string.starting_level, mode, model.startingLevel),
+            gameString(R.string.starting_level_hint),
             subtitleMaxLines = Int.MAX_VALUE)
         Slider(value = model.startingLevel.toFloat(),
             interactionSource = sliderInteraction,
@@ -153,7 +159,7 @@ private fun StartingLevelSetting(model: GameViewModel) {
             valueRange = GameRules.MIN_STARTING_LEVEL.toFloat()..GameRules.MAX_STARTING_LEVEL.toFloat(),
             steps = GameRules.MAX_STARTING_LEVEL - GameRules.MIN_STARTING_LEVEL - 1,
             modifier = Modifier.fillMaxWidth().testTag("startingLevel"))
-        Text("Следующий уровень после ${GameRules.fruitsUntilNextLevel(0, model.startingLevel)} фруктов",
+        Text(gameString(R.string.next_level, GameRules.fruitsUntilNextLevel(0, model.startingLevel)),
             color = menuUiPalette().muted, fontSize = 11.sp)
     }
 }
@@ -165,7 +171,7 @@ private fun RandomThemeSetting(model: GameViewModel) {
         .toggleable(model.randomThemeEnabled, interactionSource = interaction, indication = null,
             role = Role.Switch, onValueChange = model.options::setRandomTheme),
         verticalAlignment = Alignment.CenterVertically) {
-        Text("Менять тему в новой партии", Modifier.weight(1f), color = menuUiPalette().text,
+        Text(gameString(R.string.random_theme), Modifier.weight(1f), color = menuUiPalette().text,
             fontSize = 14.sp, fontWeight = FontWeight.Medium)
         MenuSwitch(model.randomThemeEnabled, onCheckedChange = null,
             modifier = Modifier.testTag("randomThemeBox"), interactionSource = interaction)
@@ -177,7 +183,8 @@ private fun RandomThemeSetting(model: GameViewModel) {
 private fun VibrationStrengthSetting(model: GameViewModel) {
     val sliderInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        SettingsLabel("Сила вибрации: ${model.vibrationStrength}%", "0% отключает все виброэффекты")
+        SettingsLabel(gameString(R.string.vibration_strength, model.vibrationStrength),
+            gameString(R.string.vibration_strength_hint))
         Slider(value = model.vibrationStrength.toFloat(),
             interactionSource = sliderInteraction,
             colors = menuSliderColors(),
@@ -217,22 +224,21 @@ internal fun SettingsLabel(title: String, subtitle: String, subtitleMaxLines: In
 private fun ResetStatisticsDialog(model: GameViewModel, onDismiss: () -> Unit) {
     MenuAlertDialog(
         onDismissRequest = { onDismiss() },
-        title = { Text("Сбросить статистику?") },
+        title = { Text(gameString(R.string.confirm_reset)) },
         text =
             { Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Будут удалены вся история результатов и рекорды, включая старые. " +
-                    "Настройки и текущая партия сохранятся.")
+                Text(gameString(R.string.reset_warning))
             } },
         confirmButton = {
             MenuTextButton(onClick = { model.statistics.resetStatistics(); onDismiss() },
                 role = "destructive",
                 modifier = Modifier.testTag("confirmResetStatistics")) {
-                Text("Сбросить статистику")
+                Text(gameString(R.string.reset_statistics))
             }
         },
         dismissButton = {
             MenuTextButton(onClick = { onDismiss() }, modifier = Modifier.testTag("cancelResetStatistics")) {
-                Text("Отмена")
+                Text(gameString(R.string.cancel))
             }
         }
     )

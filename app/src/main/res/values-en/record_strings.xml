@@ -1,0 +1,12 @@
+<resources>
+    <string name="record_screen_new">NEW RECORD</string>
+    <string name="record_screen_all">ALL RECORDS</string>
+    <string name="record_screen_previous">Previous: %1$s</string>
+    <string name="record_screen_name">Player name</string>
+    <string name="record_screen_save">Save</string>
+    <string name="record_screen_play_again">Play again</string>
+    <string name="record_screen_back">Back</string>
+    <string name="record_screen_empty">Your new records will appear here.</string>
+    <string name="record_screen_other_games">Other games</string>
+    <string name="record_screen_legacy">Archived record: %1$s points</string>
+</resources>

@@ -35,7 +35,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.MosaicShape
+import ru.itoltec.swypent.gameResources
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.ActionStyle
 import ru.itoltec.swypent.menu.AppActionButton
 import ru.itoltec.swypent.menu.LocalMenuSkin
@@ -60,6 +63,7 @@ internal fun openContact(context: Context, contact: DeveloperContact): Boolean =
 @OptIn(ExperimentalLayoutApi::class)
 fun ContactsScreen(model: GameViewModel) {
     val context = LocalContext.current
+    val strings = gameResources()
     val clipboard = LocalClipboardManager.current
     val messages = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -69,16 +73,16 @@ fun ContactsScreen(model: GameViewModel) {
     Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxSize().testTag("contactsPage"),
             contentPadding = PaddingValues(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { ScreenArtHeader("Контакты", "Связаться с разработчиком") }
+            item { ScreenArtHeader(gameString(R.string.contacts), gameString(R.string.contacts_hint)) }
             DeveloperContact.entries.forEachIndexed { index, contact ->
                 item {
                     ContactCard(contact, index, onOpen = {
                         if (!openContact(context, contact)) scope.launch {
-                            messages.showSnackbar("Нет приложения для открытия. Скопируйте адрес.")
+                            messages.showSnackbar(strings.getString(R.string.contact_unavailable))
                         }
                     }, onCopy = {
                         clipboard.setText(AnnotatedString(contact.address))
-                        scope.launch { messages.showSnackbar("Адрес скопирован") }
+                        scope.launch { messages.showSnackbar(strings.getString(R.string.address_copied)) }
                     })
                 }
             }
@@ -87,24 +91,23 @@ fun ContactsScreen(model: GameViewModel) {
                 val accent = palette.piece(MosaicShape.T)
                 ThemedCard(accent, Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("О ПРИЛОЖЕНИИ", color = LocalMenuSkin.current?.text ?: accent,
+                        Text(gameString(R.string.about), color = LocalMenuSkin.current?.text ?: accent,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                         SettingsDivider(accent)
-                        Text("SWYPENT\n\n© Первачук Александр Юрьевич aka Roy Matus\n" +
-                            "Создано с использованием ChatGPT", color = palette.text,
+                        Text(gameString(R.string.about_credits), color = palette.text,
                             style = MaterialTheme.typography.bodyMedium)
                         val repository = "https://github.com/RoyMatus/Swypent"
                         AppActionButton(repository, ActionStyle.TEXT,
                             Modifier.fillMaxWidth().testTag("aboutRepository"), accent) {
                             if (!openAppDownload(context, repository)) scope.launch {
-                                messages.showSnackbar("Нет приложения для открытия ссылки.")
+                                messages.showSnackbar(strings.getString(R.string.link_unavailable))
                             }
                         }
-                        AppActionButton("Лицензии и права", ActionStyle.SECONDARY,
+                        AppActionButton(gameString(R.string.legal), ActionStyle.SECONDARY,
                             Modifier.fillMaxWidth().testTag("legal"), palette.piece(MosaicShape.J),
                                 model.navigation::legal)
-                        AppActionButton("Конфиденциальность", ActionStyle.SECONDARY,
+                        AppActionButton(gameString(R.string.privacy), ActionStyle.SECONDARY,
                             Modifier.fillMaxWidth().testTag("privacy"), accent, model.navigation::privacy)
                     }
                 }
@@ -124,17 +127,17 @@ private fun ContactCard(contact: DeveloperContact, index: Int, onOpen: () -> Uni
     ThemedCard(accent, Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
         Column(Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(contact.title.uppercase(), color = LocalMenuSkin.current?.text ?: accent,
+            Text(gameString(contact.title).uppercase(), color = LocalMenuSkin.current?.text ?: accent,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             SettingsDivider(accent)
             Text(contact.address, color = palette.text, style = MaterialTheme.typography.bodyLarge)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppActionButton("Открыть", ActionStyle.TEXT,
+                AppActionButton(gameString(R.string.open), ActionStyle.TEXT,
                     Modifier.testTag("open${contact.name}"), accent) {
                     onOpen()
                 }
-                AppActionButton("Копировать", ActionStyle.TEXT, Modifier.testTag("copy${contact.name}"),
+                AppActionButton(gameString(R.string.copy), ActionStyle.TEXT, Modifier.testTag("copy${contact.name}"),
                     menuUiPalette().piece(MosaicShape.J)) {
                     onCopy()
                 }
@@ -149,7 +152,7 @@ private fun ShareAppSection(onGitHub: () -> Unit, onRuStore: () -> Unit) {
     val accent = palette.piece(MosaicShape.S)
     ThemedCard(accent, Modifier.fillMaxWidth().padding(horizontal = 12.dp).testTag("shareAppSection")) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("ПОДЕЛИТЬСЯ ПРИЛОЖЕНИЕМ", color = LocalMenuSkin.current?.text ?: accent,
+            Text(gameString(R.string.share_app), color = LocalMenuSkin.current?.text ?: accent,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             SettingsDivider(accent)

@@ -18,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.ScreenArtHeader
 import ru.itoltec.swypent.menu.menuUiPalette
 import ru.itoltec.swypent.session.GameViewModel
@@ -27,24 +29,16 @@ import ru.itoltec.swypent.session.GameViewModel
 internal fun HelpScreen(model: GameViewModel) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()
         .verticalScroll(rememberScrollState())) {
-        ScreenArtHeader("Как играть", "Управление одним пальцем", model.navigation::menu)
+        ScreenArtHeader(gameString(R.string.how_to_play), gameString(R.string.help_hint), model.navigation::menu)
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            HelpGesture("↑ ← ↓ →", "Свайп", "Веди палец в сторону поворота. " +
-                "Змейка повернёт на ближайшем шаге. Разворот на 180° запрещён.")
-            HelpGesture("●", "Короткий тап", "Сделай один немедленный шаг. Очки начисляются за съеденный фрукт.")
-            HelpGesture("→ ━", "Ускорение",
-                "Удерживай палец на месте ${GameRules.HOLD_DELAY_MILLIS} мс " +
-                "или продолжи свайп в ту же сторону для быстрого ускорения. " +
-                "Если задержать палец после свайпа на ${GameRules.HOLD_DELAY_MILLIS} мс, ускорение будет слабее. " +
-                "Отпусти палец, чтобы вернуть обычный темп.")
-            HelpGesture("✦", "Фрукты",
-                "Фрукт удлиняет змейку и приносит ${GameRules.fruitPoints(1)} очков × уровень. " +
-                "Каждые ${GameRules.FRUIT_STEP} очков дают коллекционный фрукт.")
-            HelpGesture("♜", "Марафон",
-                "Змейка растёт в одной партии до столкновения или заполнения поля. " +
-                "Стена или тело заканчивают партию.")
-            HelpGesture("Ⅱ", "Пауза", "Нажми системную кнопку «Назад», чтобы вернуться в меню. " +
-                "Для возврата к партии выбери «Продолжить».")
+            HelpGesture("↑ ← ↓ →", gameString(R.string.swipe), gameString(R.string.swipe_hint))
+            HelpGesture("●", gameString(R.string.tap), gameString(R.string.tap_hint))
+            HelpGesture("→ ━", gameString(R.string.speed_up),
+                gameString(R.string.speed_up_hint, GameRules.HOLD_DELAY_MILLIS))
+            HelpGesture("✦", gameString(R.string.fruit),
+                gameString(R.string.fruit_hint, GameRules.fruitPoints(1), GameRules.FRUIT_STEP))
+            HelpGesture("♜", gameString(R.string.mode_marathon), gameString(R.string.marathon_hint))
+            HelpGesture("Ⅱ", gameString(R.string.pause), gameString(R.string.pause_hint))
         }
     }
 }

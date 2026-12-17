@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -34,6 +33,8 @@ import kotlin.math.roundToInt
 import ru.itoltec.swypent.R
 import ru.itoltec.swypent.game.GameResult
 import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.gameResources
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.session.GameViewModel
 
 private const val SECONDS_PER_MINUTE = 60
@@ -52,15 +53,15 @@ fun ResultsScreen(model: GameViewModel) {
         item { ResultsHeading(theme) }
         if (latest != null) item { LatestResultCard(theme, latest, model.record) }
         if (model.legacyRecord > 0) item {
-            ResultsLabel(theme, stringResource(R.string.record_screen_legacy, resultsScore(model.legacyRecord)),
+            ResultsLabel(theme, gameString(R.string.record_screen_legacy, resultsScore(model.legacyRecord)),
                 Modifier.testTag("legacyGameOverRecord"))
         }
         if (records.isEmpty()) item {
-            ResultsLabel(theme, stringResource(R.string.record_screen_empty))
+            ResultsLabel(theme, gameString(R.string.record_screen_empty))
         }
         groups.forEach { (mode, entries) ->
             if (groups.size > 1 || latest?.modeLabel != mode) {
-                item { ResultsLabel(theme, mode, Modifier.semantics { heading() }) }
+                item { ResultsLabel(theme, gameString(mode), Modifier.semantics { heading() }) }
             }
             itemsIndexed(entries, key = { _, result -> result.id }) { index, result ->
                 ResultsHistoryCard(theme, result, isBest = index == 0 && result.rulesVersion == GameRules.VERSION)
@@ -76,10 +77,10 @@ private fun ResultsHeading(theme: RecordScreenTheme) {
     RecordSurface(theme, part, Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp).insideResultsArt(TITLE_ART_VERTICAL_INSET),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.results_screen_game_over), Modifier.semantics { heading() }, color = ink,
+            Text(gameString(R.string.results_screen_game_over), Modifier.semantics { heading() }, color = ink,
                 fontFamily = theme.typography.heading, fontSize = 21.sp, lineHeight = 24.sp,
                 textAlign = TextAlign.Center)
-            Text(stringResource(R.string.results_screen_title), color = ink, fontFamily = theme.typography.body,
+            Text(gameString(R.string.results_screen_title), color = ink, fontFamily = theme.typography.body,
                 fontSize = 12.sp, lineHeight = 14.sp, textAlign = TextAlign.Center)
         }
     }
@@ -92,16 +93,16 @@ private fun LatestResultCard(theme: RecordScreenTheme, result: GameResult, best:
     RecordSurface(theme, part, Modifier.fillMaxWidth().testTag("currentResultCard")) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).insideResultsArt(SCORE_ART_VERTICAL_INSET),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(result.modeLabel, color = ink, fontFamily = theme.typography.heading, fontSize = 12.sp,
+            Text(gameString(result.modeLabel), color = ink, fontFamily = theme.typography.heading, fontSize = 12.sp,
                 textAlign = TextAlign.Center)
             Text(resultsScore(result.score), Modifier.fillMaxWidth().testTag("currentResultScore"), color = ink,
                 fontFamily = theme.typography.score, fontSize = 40.sp, lineHeight = 44.sp,
                 textAlign = TextAlign.Center)
-            Text(stringResource(R.string.results_screen_score_unit), color = ink, fontFamily = theme.typography.body,
+            Text(gameString(R.string.results_screen_score_unit), color = ink, fontFamily = theme.typography.body,
                 fontSize = 12.sp)
             HorizontalDivider(Modifier.padding(vertical = 5.dp), color = ink.copy(alpha = .35f))
             ResultMetrics(theme, ink, resultMetrics(result) +
-                ResultMetric(stringResource(R.string.results_screen_best), resultsScore(best), "currentBestScore"),
+                ResultMetric(gameString(R.string.results_screen_best), resultsScore(best), "currentBestScore"),
                 Modifier.testTag("currentResultMetrics"))
         }
     }
@@ -121,7 +122,7 @@ private fun ResultsLabel(theme: RecordScreenTheme, label: String, modifier: Modi
 private fun ResultsHistoryCard(theme: RecordScreenTheme, result: GameResult, isBest: Boolean) {
     val part = if (isBest) RecordPart.ROW_BEST else RecordPart.ROW
     val ink = theme.ink(part)
-    val locale = Locale.getDefault()
+    val locale = gameResources().configuration.locales[0]
     val date = remember(result.dateMillis, locale) {
         SimpleDateFormat("dd MMM yyyy · HH:mm", locale).format(Date(result.dateMillis))
     }
@@ -129,7 +130,7 @@ private fun ResultsHistoryCard(theme: RecordScreenTheme, result: GameResult, isB
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)) {
             if (isBest) {
-                Text(stringResource(R.string.results_screen_best_result), Modifier.semantics { heading() },
+                Text(gameString(R.string.results_screen_best_result), Modifier.semantics { heading() },
                     color = ink, fontFamily = theme.typography.heading, fontSize = 12.sp, lineHeight = 14.sp)
             }
             ResultHistoryIdentity(theme, ink, result)
@@ -138,7 +139,7 @@ private fun ResultsHistoryCard(theme: RecordScreenTheme, result: GameResult, isB
             val details = resultMetrics(result).joinToString(" · ") { "${it.label} ${it.value}" }
             Text(details, color = ink, fontFamily = theme.typography.body, fontSize = 11.sp, lineHeight = 14.sp)
             result.difficulty?.let {
-                Text(it.title, color = ink, fontFamily = theme.typography.body, fontSize = 12.sp)
+                Text(gameString(it.title), color = ink, fontFamily = theme.typography.body, fontSize = 12.sp)
             }
         }
     }
@@ -152,8 +153,8 @@ private fun ResultHistoryIdentity(theme: RecordScreenTheme, ink: Color, result: 
     val density = LocalDensity.current
     val scoreWidth = with(density) { measurer.measure(score, style = scoreStyle).size.width.toDp() }
     val name: @Composable (Modifier) -> Unit = {
-        Text(result.name, it.testTag("recordName-${result.id}"), color = ink, fontFamily = theme.typography.heading,
-            fontSize = 16.sp, lineHeight = 20.sp)
+        Text(result.displayName(), it.testTag("recordName-${result.id}"), color = ink,
+            fontFamily = theme.typography.heading, fontSize = 16.sp, lineHeight = 20.sp)
     }
     val scoreText: @Composable () -> Unit = {
         Text(score, Modifier.testTag("recordScore-${result.id}"), color = ink, style = scoreStyle,
@@ -179,9 +180,9 @@ private data class ResultMetric(val label: String, val value: String, val tag: S
 
 @Composable
 private fun resultMetrics(result: GameResult): List<ResultMetric> = listOf(
-    ResultMetric(stringResource(R.string.results_screen_eaten), result.eaten.toString()),
-    ResultMetric(stringResource(R.string.results_screen_level), result.level.toString()),
-    ResultMetric(stringResource(R.string.results_screen_duration), formatDuration(result.durationMillis)),
+    ResultMetric(gameString(R.string.results_screen_eaten), result.eaten.toString()),
+    ResultMetric(gameString(R.string.results_screen_level), result.level.toString()),
+    ResultMetric(gameString(R.string.results_screen_duration), formatDuration(result.durationMillis)),
 )
 
 @Composable
@@ -241,5 +242,5 @@ private fun resultsScore(score: Long): String = groupedRecordScore(score).replac
 /** Formats elapsed duration independently of the time zone. */
 internal fun formatDuration(millis: Long): String {
     val seconds = millis.coerceAtLeast(0) / 1000
-    return "%d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
+    return "%d:%02d".format(Locale.ROOT, seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
 }

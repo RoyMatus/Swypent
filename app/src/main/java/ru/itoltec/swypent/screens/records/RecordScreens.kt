@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collectLatest
 import ru.itoltec.swypent.R
 import ru.itoltec.swypent.game.GameResult
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.session.GameViewModel
 
 private const val RECORD_NAME_MAX_LENGTH = 40
@@ -69,11 +69,11 @@ internal fun NewRecordScreen(model: GameViewModel, previousBest: Long) {
     val keyboard = LocalSoftwareKeyboardController.current
     val listState = rememberLazyListState()
     RecordPage(theme, theme.drawables.newRecord, "recordPage", listState) {
-        item { RecordHeading(theme, stringResource(R.string.record_screen_new)) }
+        item { RecordHeading(theme, gameString(R.string.record_screen_new)) }
         item { NewRecordScore(theme, result.score, previousBest) }
         item { RecordNameField(theme, result.id, name, listState) { name = it } }
         item {
-            RecordButton(theme, RecordPart.PRIMARY, stringResource(R.string.record_screen_save),
+            RecordButton(theme, RecordPart.PRIMARY, gameString(R.string.record_screen_save),
                 Modifier.testTag("saveRecord")) {
                 focus.clearFocus()
                 keyboard?.hide()
@@ -81,7 +81,7 @@ internal fun NewRecordScreen(model: GameViewModel, previousBest: Long) {
             }
         }
         item {
-            RecordButton(theme, RecordPart.SECONDARY, stringResource(R.string.record_screen_play_again),
+            RecordButton(theme, RecordPart.SECONDARY, gameString(R.string.record_screen_play_again),
                 Modifier.testTag("playAgainRecord")) {
                 focus.clearFocus()
                 keyboard?.hide()
@@ -102,7 +102,7 @@ private fun NewRecordScore(theme: RecordScreenTheme, score: Long, previousBest: 
                 textAlign = TextAlign.Center)
         }
         if (previousBest > 0) {
-            RecordLabel(theme, stringResource(R.string.record_screen_previous, recordScoreText(previousBest)),
+            RecordLabel(theme, gameString(R.string.record_screen_previous, recordScoreText(previousBest)),
                 Modifier.testTag("previousRecordScore"))
         }
     }
@@ -117,7 +117,7 @@ private fun RecordNameField(
     listState: LazyListState,
     onChange: (String) -> Unit,
 ) {
-    val label = stringResource(R.string.record_screen_name)
+    val label = gameString(R.string.record_screen_name)
     val ink = theme.ink(RecordPart.FIELD)
     val autofill = LocalAutofill.current
     val autofillTree = LocalAutofillTree.current
@@ -177,27 +177,27 @@ internal fun AllRecordsScreen(model: GameViewModel) {
         model.results.filterNot { it.id in recordIds }
     }
     RecordPage(theme, theme.drawables.allRecords, "resultsPage") {
-        item { RecordHeading(theme, stringResource(R.string.record_screen_all)) }
+        item { RecordHeading(theme, gameString(R.string.record_screen_all)) }
         if (model.legacyRecord > 0) item {
-            RecordLabel(theme, stringResource(R.string.record_screen_legacy, recordScoreText(model.legacyRecord)))
+            RecordLabel(theme, gameString(R.string.record_screen_legacy, recordScoreText(model.legacyRecord)))
         }
-        if (records.isEmpty()) item { RecordLabel(theme, stringResource(R.string.record_screen_empty)) }
+        if (records.isEmpty()) item { RecordLabel(theme, gameString(R.string.record_screen_empty)) }
         groups.forEach { (category, entries) ->
-            item { RecordLabel(theme, category, Modifier.semantics { heading() }) }
+            item { RecordLabel(theme, gameString(category), Modifier.semantics { heading() }) }
             itemsIndexed(entries, key = { _, result -> result.id }) { index, result ->
                 RankedRecordRow(theme, result, rank = index + 1)
             }
         }
         if (otherResults.isNotEmpty()) {
             item {
-                RecordLabel(theme, stringResource(R.string.record_screen_other_games), Modifier.semantics { heading() })
+                RecordLabel(theme, gameString(R.string.record_screen_other_games), Modifier.semantics { heading() })
             }
             itemsIndexed(otherResults, key = { _, result -> result.id }) { _, result ->
                 RankedRecordRow(theme, result, rank = null)
             }
         }
         item {
-            RecordButton(theme, RecordPart.SECONDARY, stringResource(R.string.record_screen_back),
+            RecordButton(theme, RecordPart.SECONDARY, gameString(R.string.record_screen_back),
                 Modifier.testTag("backFromRecords"), model.navigation::back)
         }
     }
@@ -220,7 +220,7 @@ private fun RankedRecordRow(theme: RecordScreenTheme, result: GameResult, rank: 
     val stacked = LocalDensity.current.fontScale >= RECORD_ROW_STACKED_FONT_SCALE ||
         score.length > RECORD_SCORE_SINGLE_LINE_LENGTH
     val nameText: @Composable (Modifier) -> Unit = { modifier ->
-        Text(result.name, modifier.testTag("recordName-${result.id}"), color = ink,
+        Text(result.displayName(), modifier.testTag("recordName-${result.id}"), color = ink,
             fontFamily = theme.typography.body, fontSize = 16.sp)
     }
     val scoreText: @Composable () -> Unit = {
@@ -247,5 +247,8 @@ private fun RankedRecordRow(theme: RecordScreenTheme, result: GameResult, rank: 
         }
     }
 }
+
+@Composable
+internal fun GameResult.displayName(): String = name.ifBlank { gameString(R.string.default_player) }
 
 private fun recordScoreText(score: Long): String = groupedRecordScore(score).replace('\u202F', ' ')

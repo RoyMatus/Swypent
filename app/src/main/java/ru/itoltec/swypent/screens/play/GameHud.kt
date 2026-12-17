@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.LocalGamePalette
 import ru.itoltec.swypent.board.DigitalScore
 import ru.itoltec.swypent.board.SCORE_MAX_SCALE
@@ -28,6 +29,7 @@ import ru.itoltec.swypent.board.digitalScoreAspect
 import ru.itoltec.swypent.board.displayScore
 import ru.itoltec.swypent.board.gameplayScoreMaxHeight
 import ru.itoltec.swypent.game.GameState
+import ru.itoltec.swypent.gameString
 
 private const val SCORE_PULSE_LEG_MILLIS = 110
 private const val SCORE_PULSE_PIVOT_X = .5f
@@ -40,6 +42,7 @@ internal val ScorePulseScale = androidx.compose.ui.semantics.SemanticsPropertyKe
 @Composable
 internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
     val displayed = remember(state.score) { displayScore(state.score) }
+    val scoreDescription = gameString(R.string.game_score, displayed)
     val scale = rememberScorePulse(state)
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 20.dp),
         contentAlignment = Alignment.TopCenter) {
@@ -52,7 +55,7 @@ internal fun GameHud(state: GameState, modifier: Modifier = Modifier) {
                 scaleY = scale.value
             }.semantics {
                 this[ScorePulseScale] = scale.value
-                contentDescription = "Очки $displayed"
+                contentDescription = scoreDescription
             }.testTag("score"))
     }
 }

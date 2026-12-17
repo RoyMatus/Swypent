@@ -27,11 +27,17 @@ import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ru.itoltec.swypent.R
+import ru.itoltec.swypent.gameResources
+import ru.itoltec.swypent.gameString
 
 /** Exports only an image; the ongoing run and its result journal are untouched. */
 @Composable
 internal fun RecordShareAction(score: Long, playerName: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val strings = gameResources()
+    val name = playerName.ifBlank { gameString(R.string.default_player) }
+    val label = gameString(R.string.share_record)
     val scope = rememberCoroutineScope()
     var sharing by remember(score) { mutableStateOf(false) }
     var failed by remember(score) { mutableStateOf(false) }
@@ -43,19 +49,19 @@ internal fun RecordShareAction(score: Long, playerName: String, modifier: Modifi
                 var image: Bitmap? = null
                 try {
                     val postcard = withContext(Dispatchers.Default) {
-                        AbsolutePostcard.create(context, playerName.ifBlank { "Игрок" }, score).also { image = it }
+                        AbsolutePostcard.create(strings, name, score).also { image = it }
                     }
                     val send = withContext(Dispatchers.IO) { AbsolutePostcard.shareIntent(context, postcard) }
-                    context.startActivity(Intent.createChooser(send, "Поделиться рекордом"))
+                    context.startActivity(Intent.createChooser(send, label))
                 } catch (_: IOException) { failed = true }
                 catch (_: ActivityNotFoundException) { failed = true }
                 finally { image?.recycle(); sharing = false }
             }
         }) {
-            Icon(Icons.AutoMirrored.Outlined.Send, "Поделиться рекордом", tint = Color.White)
+            Icon(Icons.AutoMirrored.Outlined.Send, label, tint = Color.White)
         }
         if (failed) AlertDialog(onDismissRequest = { failed = false },
-            title = { Text("Не удалось поделиться") }, text = { Text("Попробуйте ещё раз.") },
-            confirmButton = { TextButton(onClick = { failed = false }) { Text("Понятно") } })
+            title = { Text(gameString(R.string.share_failed)) }, text = { Text(gameString(R.string.try_again)) },
+            confirmButton = { TextButton(onClick = { failed = false }) { Text(gameString(R.string.acknowledge)) } })
     }
 }

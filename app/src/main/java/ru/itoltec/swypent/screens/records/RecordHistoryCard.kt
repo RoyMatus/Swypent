@@ -29,13 +29,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.max
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.GamePalette
 import ru.itoltec.swypent.game.GameResult
 import ru.itoltec.swypent.game.GameRules
 import ru.itoltec.swypent.game.ROUND_COLLECTION_RULES_VERSION
 import ru.itoltec.swypent.game.recordFruitQuantities
+import ru.itoltec.swypent.gameResources
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.SettingsDivider
 import ru.itoltec.swypent.menu.ThemedCard
 import ru.itoltec.swypent.menu.menuUiPalette
@@ -48,7 +50,8 @@ private const val SCORE_DIGITS_PER_GROUP = 3
 internal fun RecordHistoryCard(result: GameResult, isBest: Boolean) {
     val palette = menuUiPalette()
     val quantities = recordFruitQuantities(result)
-    val date = SimpleDateFormat("dd MMM yyyy · HH:mm", Locale.getDefault()).format(Date(result.dateMillis))
+    val locale = gameResources().configuration.locales[0]
+    val date = SimpleDateFormat("dd MMM yyyy · HH:mm", locale).format(Date(result.dateMillis))
     val circlesKnown = result.rulesVersion in ROUND_COLLECTION_RULES_VERSION..GameRules.VERSION
     Box(Modifier.fillMaxWidth().then(if (isBest) Modifier.testTag("bestRecordCard") else Modifier)) {
         ThemedCard(palette.secondary, Modifier.fillMaxWidth().padding(horizontal = 12.dp)
@@ -66,7 +69,7 @@ internal fun RecordHistoryCard(result: GameResult, isBest: Boolean) {
                     RecordFruitRow(quantities, result.id, Modifier.padding(top = 8.dp))
                 }
                 RecordHistoryNote(result.id, circlesKnown, quantities == null, palette)
-                result.difficulty?.let { Text(it.title, color = palette.muted, fontSize = 12.sp) }
+                result.difficulty?.let { Text(gameString(it.title), color = palette.muted, fontSize = 12.sp) }
             }
         }
     }
@@ -125,7 +128,7 @@ private fun CompactRecordIdentity(result: GameResult, date: String, palette: Gam
         val wrappedScore = breakableRecordScore(score, maxWidth, scoreSize)
         if (stacked) {
             Column(Modifier.fillMaxWidth()) {
-                Text(result.name, Modifier.fillMaxWidth().testTag("recordName-${result.id}"),
+                Text(result.displayName(), Modifier.fillMaxWidth().testTag("recordName-${result.id}"),
                     fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = palette.text)
                 Text(wrappedScore,
                     Modifier.fillMaxWidth().testTag("recordScore-${result.id}"),
@@ -134,7 +137,7 @@ private fun CompactRecordIdentity(result: GameResult, date: String, palette: Gam
             }
         } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.Top) {
-            Text(result.name, Modifier.weight(1f).testTag("recordName-${result.id}"),
+            Text(result.displayName(), Modifier.weight(1f).testTag("recordName-${result.id}"),
                 fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = palette.text)
             Text(score, Modifier.width(scoreWidth).testTag("recordScore-${result.id}"),
                 fontSize = scoreSize, lineHeight = 30.sp, fontWeight = FontWeight.Bold,
@@ -148,8 +151,8 @@ private fun CompactRecordIdentity(result: GameResult, date: String, palette: Gam
 @Composable
 private fun RecordHistoryNote(id: String, circlesKnown: Boolean, awardsUnknown: Boolean, palette: GamePalette) {
     val message = when {
-        awardsUnknown -> "Награды и круги для этой записи неизвестны"
-        !circlesKnown -> "Круги в этой записи не сохранены"
+        awardsUnknown -> gameString(R.string.record_unknown)
+        !circlesKnown -> gameString(R.string.record_rounds_missing)
         else -> return
     }
     Text(message, color = palette.muted, fontSize = 12.sp, lineHeight = 16.sp,
@@ -166,16 +169,17 @@ private fun BestRecordIdentity(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth().heightIn(min = 188.dp), verticalArrangement = Arrangement.Center) {
-        Text("Лучший результат", fontSize = 12.sp, lineHeight = 16.sp,
+        Text(gameString(R.string.results_screen_best_result), fontSize = 12.sp, lineHeight = 16.sp,
             fontWeight = FontWeight.SemiBold, color = palette.secondary,
             modifier = Modifier.testTag("bestRecordEyebrow"))
         Text(breakableRecordScore(groupedScore, availableWidthDp.dp, 34.sp),
             Modifier.width(availableWidthDp.dp).testTag("recordScore-${result.id}"),
             fontSize = 34.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold,
             color = palette.accent)
-        Text("очков", color = palette.muted, fontSize = 12.sp, lineHeight = 16.sp)
+        Text(gameString(R.string.results_screen_score_unit), color = palette.muted,
+            fontSize = 12.sp, lineHeight = 16.sp)
         Spacer(Modifier.height(8.dp))
-        Text(result.name, Modifier.fillMaxWidth().testTag("recordName-${result.id}"),
+        Text(result.displayName(), Modifier.fillMaxWidth().testTag("recordName-${result.id}"),
             fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = palette.text)
         Text(date, Modifier.fillMaxWidth().testTag("recordDate-${result.id}"),
             color = palette.muted, fontSize = 12.sp, lineHeight = 16.sp)
@@ -196,7 +200,8 @@ private fun breakableRecordScore(score: String, width: Dp, fontSize: TextUnit): 
 private fun HistoryMetrics(result: GameResult, circlesKnown: Boolean, palette: GamePalette) {
     val values = listOf(result.eaten.toString(), result.level.toString(), formatDuration(result.durationMillis),
         if (circlesKnown) result.completedRounds.toString() else "—")
-    val labels = listOf("Съедено", "Уровень", "Время", "Круги")
+    val labels = listOf(gameString(R.string.results_screen_eaten), gameString(R.string.results_screen_level),
+        gameString(R.string.results_screen_duration), gameString(R.string.record_rounds))
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {

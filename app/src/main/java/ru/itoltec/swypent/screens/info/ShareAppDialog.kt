@@ -41,6 +41,8 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.QRCodeWriter
 import ru.itoltec.swypent.R
+import ru.itoltec.swypent.gameResources
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.ActionStyle
 import ru.itoltec.swypent.menu.AppActionButton
 import ru.itoltec.swypent.menu.LocalMenuSkin
@@ -81,12 +83,12 @@ internal fun openAppDownload(context: Context, url: String): Boolean = try {
     false
 }
 
-internal fun shareAppDownload(context: Context, url: String): Boolean = try {
+internal fun shareAppDownload(context: Context, url: String, title: String): Boolean = try {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, url)
     }
-    context.startActivity(Intent.createChooser(send, "Поделиться Swypent"))
+    context.startActivity(Intent.createChooser(send, title))
     true
 } catch (_: ActivityNotFoundException) {
     false
@@ -103,6 +105,7 @@ internal fun RuStoreShareDialog(onDismiss: () -> Unit) = DownloadLinkDialog(onDi
 @Composable
 private fun DownloadLinkDialog(onDismiss: () -> Unit, ruStore: Boolean) {
     val context = LocalContext.current
+    val strings = gameResources()
     val url = context.getString(if (ruStore) R.string.rustore_download_url else R.string.app_download_url)
     val qr = remember(url) { downloadQrBitmap(url).asImageBitmap() }
     var actionUnavailable by remember { mutableStateOf(false) }
@@ -116,26 +119,28 @@ private fun DownloadLinkDialog(onDismiss: () -> Unit, ruStore: Boolean) {
                 .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .9f)
                 .menuSurfaceArt("dialog")
                 .testTag("shareLinkDialog")
-                .semantics { onClick("Закрыть") { onDismiss(); true } }
+                .semantics { onClick(strings.getString(R.string.close)) { onDismiss(); true } }
                 .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }) {
             Column(Modifier.padding(24.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (ruStore) "Swypent в RuStore" else "Swypent на GitHub",
+                Text(if (ruStore) gameString(R.string.rustore_title) else gameString(R.string.github_title),
                     style = MaterialTheme.typography.headlineSmall)
-                Text(if (ruStore) "Отсканируйте код, чтобы открыть страницу Swypent в RuStore"
-                    else "Отсканируйте код, чтобы открыть проект Swypent")
+                Text(if (ruStore) gameString(R.string.rustore_scan)
+                    else gameString(R.string.github_scan))
                 Image(qr, contentDescription = null,
                     modifier = Modifier.fillMaxWidth().aspectRatio(1f)
                         .testTag(if (ruStore) "apkQr" else "downloadQr")
-                        .semantics { contentDescription = if (ruStore) "QR-код страницы Swypent в RuStore"
-                            else "QR-код ссылки на Swypent на GitHub" },
+                        .semantics {
+                            contentDescription = strings.getString(if (ruStore) R.string.rustore_qr
+                                else R.string.github_qr)
+                        },
                     filterQuality = FilterQuality.None)
                 Text(url, style = MaterialTheme.typography.bodySmall)
-                AppActionButton("Поделиться ссылкой", ActionStyle.SECONDARY,
+                AppActionButton(gameString(R.string.share_link), ActionStyle.SECONDARY,
                     Modifier.fillMaxWidth().testTag(if (ruStore) "shareApk" else "shareDownload")) {
-                    actionUnavailable = !shareAppDownload(context, url)
+                    actionUnavailable = !shareAppDownload(context, url, strings.getString(R.string.share_swypent))
                 }
-                if (actionUnavailable) Text("Нет приложения для передачи ссылки.",
+                if (actionUnavailable) Text(gameString(R.string.share_unavailable),
                     color = MaterialTheme.colorScheme.error)
             }
         }

@@ -27,7 +27,7 @@ internal class CustomBackground(private val store: BackgroundStore, private val 
         private set
     var busy by mutableStateOf(true)
         private set
-    var error by mutableStateOf<String?>(null)
+    var failed by mutableStateOf(false)
         private set
 
     init {
@@ -47,15 +47,15 @@ internal class CustomBackground(private val store: BackgroundStore, private val 
     fun choose(resolver: ContentResolver, uri: Uri?) {
         if (uri == null || busy) return
         busy = true
-        error = null
+        failed = false
         scope.launch {
             try {
                 draft = withContext(ioDispatcher) { store.importImage(resolver, uri) }
                 draftCrop = BackgroundCrop()
-            } catch (_: IOException) { failed() }
-            catch (_: SecurityException) { failed() }
-            catch (_: IllegalArgumentException) { failed() }
-            catch (_: IllegalStateException) { failed() }
+            } catch (_: IOException) { failed = true }
+            catch (_: SecurityException) { failed = true }
+            catch (_: IllegalArgumentException) { failed = true }
+            catch (_: IllegalStateException) { failed = true }
             finally { busy = false }
         }
     }
@@ -78,8 +78,8 @@ internal class CustomBackground(private val store: BackgroundStore, private val 
                 crop = adjusted
                 enabled = true
                 draft = null
-            } catch (_: IOException) { failed() }
-            catch (_: IllegalStateException) { failed() }
+            } catch (_: IOException) { failed = true }
+            catch (_: IllegalStateException) { failed = true }
             finally { busy = false }
         }
     }
@@ -90,6 +90,4 @@ internal class CustomBackground(private val store: BackgroundStore, private val 
         draft = null
         scope.launch { withContext(ioDispatcher) { discarded?.file?.let(::deleteBackgroundCopy) } }
     }
-
-    private fun failed() { error = "Не удалось открыть или сохранить изображение. Прежний фон сохранён." }
 }

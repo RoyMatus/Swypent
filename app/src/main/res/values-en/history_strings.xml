@@ -1,0 +1,15 @@
+<resources>
+    <string name="default_player">Player</string>
+    <string name="record_unknown">Awards and rounds are unknown for this entry</string>
+    <string name="record_rounds_missing">Rounds were not saved for this entry</string>
+    <string name="record_rounds">Rounds</string>
+    <string name="share_record">Share record</string>
+    <string name="share_failed">Could not share</string>
+    <string name="try_again">Please try again.</string>
+    <string name="postcard_caption">My Swypent record!</string>
+    <string name="postcard_title">NEW\nRECORD</string>
+    <string name="postcard_score">Score</string>
+    <string name="victory_art">Trophy made of blocks with eight pieces of fruit</string>
+    <string name="fruit_unearned">%1$s: not collected yet</string>
+    <string name="fruit_earned">%1$s: collected %2$d</string>
+</resources>

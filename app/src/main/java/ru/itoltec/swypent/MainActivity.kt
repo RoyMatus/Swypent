@@ -149,7 +149,7 @@ internal fun SwypentApp(model: GameViewModel, updates: AppUpdates? = null, onExi
     BackHandler(enabled = model.launchIntroPending || model.screen != GameScreen.MENU) {
         if (model.background.draft != null) model.background.cancel() else model.navigation.back()
     }
-    SwypentScreens(model, updates, onExit)
+    GameLanguageProvider(model.language) { SwypentScreens(model, updates, onExit) }
 }
 
 /** Applies menu presentation only to the screens owned by the menu. */
