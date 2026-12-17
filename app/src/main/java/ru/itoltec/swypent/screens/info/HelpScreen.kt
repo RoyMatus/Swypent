@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -25,8 +25,7 @@ import ru.itoltec.swypent.session.GameViewModel
 
 @Composable
 internal fun HelpScreen(model: GameViewModel) {
-    val palette = menuUiPalette()
-    Column(Modifier.fillMaxSize().background(palette.background).navigationBarsPadding()
+    Column(Modifier.fillMaxSize().safeDrawingPadding()
         .verticalScroll(rememberScrollState())) {
         ScreenArtHeader("Как играть", "Управление одним пальцем", model.navigation::menu)
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
