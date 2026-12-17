@@ -36,12 +36,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.GamePalette
 import ru.itoltec.swypent.appearance.GamePalettes
 import ru.itoltec.swypent.appearance.LocalGamePalette
 import ru.itoltec.swypent.appearance.MosaicShape
 import ru.itoltec.swypent.appearance.bevelBlock
 import ru.itoltec.swypent.appearance.blockMaterial
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.session.GameViewModel
 
 private val CardBorder = Color(0xFF354059)
@@ -58,7 +60,7 @@ private const val PALETTE_SIZE = 7
 /** Approved full-width theme cards; the settings screen remains the sole scroll owner. */
 @Composable
 internal fun WidePalettePicker(palette: GamePalette, onSelect: (String) -> Unit) {
-    SettingsLabel("Расцветка", "Выбери стиль игры")
+    SettingsLabel(gameString(R.string.color_scheme), gameString(R.string.color_scheme_hint))
     Spacer(Modifier.height(8.dp))
     Column(Modifier.fillMaxWidth().testTag("paletteGrid").selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -111,7 +113,8 @@ private fun WidePaletteCard(item: GamePalette, selected: Boolean, accent: Color,
 /** Unlimited wrapping preserves complete theme names at large accessibility font scales. */
 @Composable
 private fun PaletteCardTitle(item: GamePalette, stacked: Boolean, modifier: Modifier) {
-    Text(item.title, modifier.testTag("palette_${item.id}_label"), color = item.text,
+    val title = if (item.id == "classic") gameString(R.string.classic) else item.title
+    Text(title, modifier.testTag("palette_${item.id}_label"), color = item.text,
         fontSize = if (stacked) 18.sp else 19.sp, lineHeight = if (stacked) 26.sp else 27.sp,
         fontWeight = FontWeight.SemiBold)
 }

@@ -1,0 +1,26 @@
+<resources>
+    <string name="contacts_hint">Contact the developer</string>
+    <string name="contact_unavailable">No app can open this address. Copy it instead.</string>
+    <string name="address_copied">Address copied</string>
+    <string name="about">ABOUT</string>
+    <string name="about_credits">SWYPENT\n\n© Aleksandr Yuryevich Pervachuk aka Roy Matus\nCreated with ChatGPT</string>
+    <string name="link_unavailable">No app can open this link.</string>
+    <string name="legal">Licenses and rights</string>
+    <string name="privacy">Privacy</string>
+    <string name="open">Open</string>
+    <string name="copy">Copy</string>
+    <string name="website">Website</string>
+    <string name="share_app">SHARE THE APP</string>
+    <string name="share_swypent">Share Swypent</string>
+    <string name="rustore_title">Swypent on RuStore</string>
+    <string name="github_title">Swypent on GitHub</string>
+    <string name="rustore_scan">Scan the code to open Swypent on RuStore</string>
+    <string name="github_scan">Scan the code to open the Swypent project</string>
+    <string name="rustore_qr">QR code for Swypent on RuStore</string>
+    <string name="github_qr">QR code for Swypent on GitHub</string>
+    <string name="share_link">Share link</string>
+    <string name="share_unavailable">No app can share this link.</string>
+    <string name="legal_intro">The logo, icon and menu music were created for Swypent. The trophy artwork, sounds and in-game arrangements come from Swypetris. Sources and licenses are listed below.</string>
+    <string name="source">Source</string>
+    <string name="license">License</string>
+</resources>

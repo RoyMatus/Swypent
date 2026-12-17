@@ -2,61 +2,83 @@
   "sections": [
     {
       "title": "Музыка",
+      "titleEn": "Music",
       "introduction": "Игровая музыка — синтезированные аранжировки из Swypetris. В меню звучит отдельная синтезированная тема Swypent.",
+      "introductionEn": "The in-game music consists of synthesized arrangements from Swypetris. The menu plays a separate synthesized theme for Swypent.",
       "items": [
         {
           "title": "Тема меню Swypent",
+          "titleEn": "Swypent menu theme",
           "credit": "Оригинальная синтезированная запись для Swypent.",
+          "creditEn": "Original synthesized recording for Swypent.",
           "source": "https://github.com/RoyMatus/Swypent"
         },
         {
           "title": "Калинка",
+          "titleEn": "Kalinka",
           "credit": "Музыка Ивана Ларионова. Нотный источник: Free Sheet Music.",
+          "creditEn": "Music by Ivan Larionov. Sheet music from Free Sheet Music.",
           "source": "https://www.freesheetmusic.net/music/worldfolk/russian/kalinka.pdf"
         },
         {
           "title": "Камаринская",
+          "titleEn": "Kamarinskaya",
           "credit": "Русская народная мелодия. Нотный источник: Free Sheet Music.",
+          "creditEn": "Russian folk tune. Sheet music from Free Sheet Music.",
           "source": "https://www.freesheetmusic.net/music/worldfolk/russian/kamarynska.pdf"
         },
         {
           "title": "Барыня",
+          "titleEn": "Barynya",
           "credit": "Русская народная мелодия. Нотный источник: Free Sheet Music.",
+          "creditEn": "Russian folk tune. Sheet music from Free Sheet Music.",
           "source": "https://www.freesheetmusic.net/music/worldfolk/russian/barinya.pdf"
         },
         {
           "title": "Светит месяц",
+          "titleEn": "The Moon Shines",
           "credit": "Русская народная мелодия. Использована только народная тема из опубликованных нот.",
+          "creditEn": "Russian folk tune. Only the folk theme from the published score is used.",
           "source": "https://balalaika.org.ru/svetit-mesyac.htm"
         },
         {
           "title": "Во саду ли, в огороде",
+          "titleEn": "In the Garden",
           "credit": "Русская народная мелодия. Нотный источник: Free Sheet Music.",
+          "creditEn": "Russian folk tune. Sheet music from Free Sheet Music.",
           "source": "https://www.freesheetmusic.net/music/worldfolk/russian/vo%20sadu%20ly%20v%20ohorode.pdf"
         },
         {
           "title": "Трепак",
+          "titleEn": "Trepak",
           "credit": "Музыка П. И. Чайковского; нотная редакция George Luft. Источник MusicXML: ScoreBase / PDMX.",
+          "creditEn": "Music by P. I. Tchaikovsky. Score edited by George Luft. MusicXML from ScoreBase / PDMX.",
           "source": "https://scorebase.org/scores/194750"
         },
         {
           "title": "Танец Феи Драже",
+          "titleEn": "Dance of the Sugar Plum Fairy",
           "credit": "Музыка П. И. Чайковского. Источник MusicXML: ScoreBase / PDMX, Partition originale.",
+          "creditEn": "Music by P. I. Tchaikovsky. MusicXML from ScoreBase / PDMX, Partition originale.",
           "source": "https://scorebase.org/scores/1441"
         },
         {
           "title": "PDMX",
           "credit": "Корпус нотных файлов: Phillip Long, Zachary Novack, Taylor Berg-Kirkpatrick, Julian McAuley. PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing, ICASSP 2025.",
+          "creditEn": "Sheet music collection by Phillip Long, Zachary Novack, Taylor Berg-Kirkpatrick and Julian McAuley. PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing, ICASSP 2025.",
           "source": "https://github.com/pnlong/PDMX"
         }
       ]
     },
     {
       "title": "Цветовые схемы",
+      "titleEn": "Color schemes",
       "introduction": "Палитры адаптированы для игры; код тем редакторов не используется. Тексты лицензий доступны без подключения к сети.",
+      "introductionEn": "The game adapts color palettes without using editor theme code. License texts are available offline.",
       "items": [
         {
           "title": "Monokai и VS Code Dark+",
+          "titleEn": "Monokai and VS Code Dark+",
           "credit": "Microsoft Corporation · MIT",
           "source": "https://github.com/microsoft/vscode",
           "licenseAsset": "vscode-monokai.txt"
@@ -64,6 +86,7 @@
         {
           "title": "Gruvbox Dark",
           "credit": "morhetz · MIT/X11; использованы значения цветов палитры",
+          "creditEn": "morhetz · MIT/X11. Uses the palette color values.",
           "source": "https://github.com/morhetz/gruvbox"
         },
         {
@@ -112,10 +135,13 @@
     },
     {
       "title": "Программные компоненты",
+      "titleEn": "Software components",
       "introduction": "Приложение использует библиотеки AndroidX, Jetpack Compose и Kotlin. Ниже приведены проекты и тексты основных лицензий.",
+      "introductionEn": "The app uses AndroidX, Jetpack Compose and Kotlin libraries. The projects and their main licenses are listed below.",
       "items": [
         {
           "title": "AndroidX и Jetpack Compose",
+          "titleEn": "AndroidX and Jetpack Compose",
           "credit": "Android Open Source Project / Google · Apache License 2.0",
           "source": "https://github.com/androidx/androidx",
           "licenseAsset": "tokyo-night.txt"
@@ -123,18 +149,21 @@
         {
           "title": "Kotlin",
           "credit": "JetBrains и участники проекта Kotlin · Apache License 2.0",
+          "creditEn": "JetBrains and Kotlin contributors · Apache License 2.0",
           "source": "https://github.com/JetBrains/kotlin/blob/master/license/README.md",
           "licenseAsset": "tokyo-night.txt"
         },
         {
           "title": "ZXing Core",
           "credit": "ZXing authors · Apache License 2.0; создание QR-кода",
+          "creditEn": "ZXing authors · Apache License 2.0. QR code generation.",
           "source": "https://github.com/zxing/zxing",
           "licenseAsset": "tokyo-night.txt"
         },
         {
           "title": "RuStore In-app updates SDK 10.5.1",
           "credit": "RuStore · MIT. Обновления для установок из RuStore; SDK включает технические модули analytics и metrics.",
+          "creditEn": "RuStore · MIT. Updates for installations from RuStore. The SDK includes analytics and metrics modules.",
           "source": "https://www.rustore.ru/help/sdk/updates/kotlin-java/10-5-1",
           "licenseAsset": "rustore-sdk.txt"
         }

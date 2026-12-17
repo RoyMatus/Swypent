@@ -1,11 +1,9 @@
 package ru.itoltec.swypent
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -44,44 +42,44 @@ internal fun AppScreen(model: GameViewModel, updates: AppUpdates?, onExit: () ->
 internal fun AppUpdateDialogs(model: GameViewModel, updates: AppUpdates) {
     updates.notice?.let { notice ->
         MenuAlertDialog(onDismissRequest = { if (notice != UpdateNotice.StoreInstalling) updates.dismiss() },
-            title = { Text(if (notice is UpdateNotice.Available) "Доступно обновление" else "Проверка обновлений") },
+            title = { Text(if (notice is UpdateNotice.Available) gameString(R.string.update_available)
+                else gameString(R.string.update_check)) },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(updateNoticeMessage(notice)) } },
             confirmButton = {
                 if (notice is UpdateNotice.Available) MenuTextButton(onClick = { updates.open(notice.update) },
                     modifier = Modifier.testTag("confirmUpdate")) {
-                    Text(if (notice.update.fromRuStore) "Обновить" else "Открыть страницу версии") }
+                    Text(if (notice.update.fromRuStore) gameString(R.string.update_now)
+                        else gameString(R.string.update_release)) }
                 else if (notice is UpdateNotice.StoreReady) MenuTextButton(onClick = { updates
-                    .installStore(model) }) { Text("Установить") }
+                    .installStore(model) }) { Text(gameString(R.string.install)) }
                 else if (notice != UpdateNotice.StoreInstalling) MenuTextButton(onClick = updates::dismiss) {
-                    Text("Понятно") }
+                    Text(gameString(R.string.acknowledge)) }
             },
             dismissButton = if (notice is UpdateNotice.Available || notice is UpdateNotice.StoreReady) ({
-                MenuTextButton(onClick = updates::dismiss, modifier = Modifier.testTag("laterUpdate")) { Text("Позже") }
+                MenuTextButton(onClick = updates::dismiss, modifier = Modifier.testTag("laterUpdate")) {
+                    Text(gameString(R.string.later))
+                }
             }) else null)
     }
 
 }
 
-private fun updateNoticeMessage(notice: UpdateNotice): String =
-    when (notice) {
-    is UpdateNotice.Available -> "Установлена версия ${BuildConfig.VERSION_NAME}. Доступна " +
-        "${notice.update.versionName}."
-    is UpdateNotice.StoreReady -> "RuStore загрузил версию ${notice.update.versionName}. Установка " +
-        "сохранит партию и перезапустит приложение."
-    UpdateNotice.StoreInstalling -> "Сохраняем партию. RuStore устанавливает обновление."
-    UpdateNotice.Current -> "Установлена актуальная версия ${BuildConfig.VERSION_NAME}."
-    UpdateNotice.Failed -> "Не удалось завершить обновление. Проверьте подключение и повторите " +
-        "проверку позже."
-    is UpdateNotice.RateLimited -> "GitHub временно ограничил проверку обновлений. Повторить можно после " +
-        java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.MEDIUM)
-                    .format(java.util.Date(notice.retryAtMillis)) + " (время устройства). Игру можно продолжить."
-    is UpdateNotice.ManualLimited -> "Достигнут лимит ручных проверок: 59 за 60 минут. " +
-        "Повторите через ${retryMinutes(notice.retryAfterMillis)} мин. " +
-        "Автоматическая проверка выполняется отдельно."
-    is UpdateNotice.StoreBackoff -> "RuStore временно недоступен. Повторите через " +
-        "${retryMinutes(notice.retryAfterMillis)} мин; " +
-        "игру можно продолжить."
+@Composable
+private fun updateNoticeMessage(notice: UpdateNotice): String = when (notice) {
+    is UpdateNotice.Available -> gameString(R.string.update_versions, BuildConfig.VERSION_NAME,
+        notice.update.versionName)
+    is UpdateNotice.StoreReady -> gameString(R.string.update_ready, notice.update.versionName)
+    UpdateNotice.StoreInstalling -> gameString(R.string.update_installing)
+    UpdateNotice.Current -> gameString(R.string.update_current, BuildConfig.VERSION_NAME)
+    UpdateNotice.Failed -> gameString(R.string.update_failed)
+    is UpdateNotice.RateLimited -> {
+        val format = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,
+            java.text.DateFormat.MEDIUM, gameResources().configuration.locales[0])
+        gameString(R.string.update_rate_limited, format.format(java.util.Date(notice.retryAtMillis)))
     }
+    is UpdateNotice.ManualLimited -> gameString(R.string.update_manual_limited, retryMinutes(notice.retryAfterMillis))
+    is UpdateNotice.StoreBackoff -> gameString(R.string.update_store_backoff, retryMinutes(notice.retryAfterMillis))
+}
 
 private const val MILLIS_PER_MINUTE = 60_000L
 

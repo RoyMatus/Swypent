@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.LocalGamePalette
 import ru.itoltec.swypent.background.BackgroundImageLayer
 import ru.itoltec.swypent.background.BackgroundTransform
@@ -39,6 +40,7 @@ import ru.itoltec.swypent.background.CustomBackground
 import ru.itoltec.swypent.board.GameGridBackground
 import ru.itoltec.swypent.board.playfieldInsets
 import ru.itoltec.swypent.board.playfieldTopPadding
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.MenuOutlinedButton
 import ru.itoltec.swypent.menu.MenuSwitch
 import ru.itoltec.swypent.menu.menuUiPalette
@@ -55,16 +57,16 @@ internal fun BackgroundPicker(background: CustomBackground) {
             .toggleable(background.enabled, interactionSource = interaction, indication = null,
                 role = Role.Switch, onValueChange = background::changeEnabled),
             verticalAlignment = Alignment.CenterVertically) {
-            Text("Использовать свой фон", Modifier.weight(1f), color = menuUiPalette().text,
+            Text(gameString(R.string.custom_background), Modifier.weight(1f), color = menuUiPalette().text,
                 fontSize = 14.sp, fontWeight = FontWeight.Medium)
             MenuSwitch(background.enabled, onCheckedChange = null,
                 modifier = Modifier.testTag("customBackgroundSwitch"), interactionSource = interaction)
         }
         MenuOutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !background.busy,
             modifier = Modifier.fillMaxWidth().testTag("chooseBackground")) {
-            Text(if (background.busy) "Загрузка…" else "Выбрать файл (до 16 Мб)")
+            Text(if (background.busy) gameString(R.string.loading) else gameString(R.string.choose_file))
         }
-        background.error?.let { Text(it, Modifier.testTag("backgroundError")) }
+        if (background.failed) Text(gameString(R.string.background_error), Modifier.testTag("backgroundError"))
     }
 }
 
@@ -91,14 +93,16 @@ internal fun BackgroundCropPreview(background: CustomBackground) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp),
             verticalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.background(palette.background.copy(alpha = .9f)).padding(8.dp)) {
-                Text("Двумя пальцами — масштаб, одним — положение", color = palette.text)
-                background.error?.let { Text(it, color = palette.text) }
+                Text(gameString(R.string.crop_hint), color = palette.text)
+                if (background.failed) Text(gameString(R.string.background_error), color = palette.text)
             }
             Row(Modifier.fillMaxWidth().background(palette.background.copy(alpha = .9f)),
                 horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = background::cancel, enabled = !background.busy) { Text("Отмена") }
+                TextButton(onClick = background::cancel, enabled = !background.busy) {
+                    Text(gameString(R.string.cancel))
+                }
                 TextButton(onClick = background::save, enabled = !background.busy,
-                    modifier = Modifier.testTag("saveBackground")) { Text("Готово") }
+                    modifier = Modifier.testTag("saveBackground")) { Text(gameString(R.string.done)) }
             }
         }
     }

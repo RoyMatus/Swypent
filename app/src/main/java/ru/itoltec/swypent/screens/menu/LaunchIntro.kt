@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.game.GameRules
+import ru.itoltec.swypent.gameResources
 import ru.itoltec.swypent.session.GameViewModel
 
 private const val WORDMARK_BANDS = 8
@@ -61,9 +63,10 @@ internal fun LaunchIntroClock(model: GameViewModel) {
 /** Consumes skip gestures above the menu while the title and controls animate in place. */
 @Composable
 internal fun LaunchIntroOverlay(model: GameViewModel, modifier: Modifier = Modifier) {
+    val strings = gameResources()
     Spacer(modifier.testTag("launchIntro").semantics {
-        contentDescription = "Заставка SWYPENT. Коснитесь, чтобы пропустить"
-        onClick("Пропустить заставку") { model.navigation.finishLaunchIntro(); true }
+        contentDescription = strings.getString(R.string.intro_description)
+        onClick(strings.getString(R.string.skip_intro)) { model.navigation.finishLaunchIntro(); true }
     }.pointerInput(model) { detectTapGestures { model.navigation.finishLaunchIntro() } })
 }
 

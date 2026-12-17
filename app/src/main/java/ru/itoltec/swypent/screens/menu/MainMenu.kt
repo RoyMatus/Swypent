@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
@@ -56,9 +57,11 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import kotlin.math.abs
 import ru.itoltec.swypent.BuildConfig
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.GamePalette
 import ru.itoltec.swypent.appearance.LocalGamePalette
 import ru.itoltec.swypent.appearance.MosaicShape
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.ActionStyle
 import ru.itoltec.swypent.menu.LocalMenuSkin
 import ru.itoltec.swypent.menu.MenuNativeControl
@@ -116,7 +119,7 @@ internal fun MainMenu(model: GameViewModel, onExit: () -> Unit, onCheckUpdates: 
                         horizontalArrangement = Arrangement.spacedBy(gap)) {
                         row.forEach { item ->
                             Box(Modifier.weight(1f)) {
-                                MenuTile(item.label, item.color, item.tag, item.icon, ActionStyle.SECONDARY,
+                                MenuTile(gameString(item.label), item.color, item.tag, item.icon, ActionStyle.SECONDARY,
                                     secondaryHeight,
                                     enabled = !intro, onClick = item.action)
                             }
@@ -124,19 +127,28 @@ internal fun MainMenu(model: GameViewModel, onExit: () -> Unit, onCheckUpdates: 
                     }
                 }
                 Box(Modifier.fillMaxWidth(MENU_COLUMN_FRACTION).then(reveal)) {
-                    MenuTile("Выход", palette.piece(MosaicShape.Z), "exitGame",
+                    MenuTile(gameString(R.string.exit_game), palette.piece(MosaicShape.Z), "exitGame",
                         Icons.Outlined.ExitToApp, ActionStyle.SECONDARY, MENU_EXIT_HEIGHT,
                         enabled = !intro, destructive = true, onClick = onExit)
                 }
             }
-            MenuTextButton(onClick = onCheckUpdates, enabled = !intro, role = "link",
-                modifier = Modifier.align(Alignment.BottomStart).heightIn(min = 48.dp).testTag("versionCheck")) {
-                Text(BuildConfig.VERSION_NAME,
-                    color = if (LocalMenuSkin.current == null) palette.muted else Color.Unspecified,
-                    style = MaterialTheme.typography.labelSmall)
-            }
+            MenuFooterButton(BuildConfig.VERSION_NAME, !intro, onCheckUpdates,
+                Modifier.align(Alignment.BottomStart).testTag("versionCheck"))
+            val switchLabel = gameString(R.string.switch_language)
+            MenuFooterButton(model.language.other.name, !intro, model.options::switchLanguage,
+                Modifier.align(Alignment.BottomEnd).testTag("languageSwitch")
+                    .semantics { contentDescription = switchLabel })
         }
         if (intro) LaunchIntroOverlay(model, Modifier.matchParentSize())
+    }
+}
+
+@Composable
+private fun MenuFooterButton(label: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    MenuTextButton(onClick = onClick, enabled = enabled, role = "link",
+        modifier = modifier.heightIn(min = 48.dp)) {
+        Text(label, color = if (LocalMenuSkin.current == null) menuUiPalette().muted else Color.Unspecified,
+            style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -228,21 +240,22 @@ internal fun MenuTile(label: String, accent: Color, tag: String,
 
 private fun primaryMenuActions(model: GameViewModel, palette: GamePalette): List<MenuAction> {
     return buildList {
-        add(MenuAction("Новая игра", palette.piece(MosaicShape.I), "newGame",
+        add(MenuAction(R.string.new_game, palette.piece(MosaicShape.I), "newGame",
             Icons.Outlined.PlayArrow, model::newGame))
-        if (model.game?.gameOver == false) add(MenuAction("Продолжить", palette.piece(MosaicShape.S),
+        if (model.game?.gameOver == false) add(MenuAction(R.string.resume_game, palette.piece(MosaicShape.S),
             "resumeGame", Icons.Outlined.PlayArrow, model::resume))
     }
 }
 
 private fun secondaryMenuActions(model: GameViewModel, palette: GamePalette): List<MenuAction> {
     return listOf(
-        MenuAction("Настройки", palette.piece(MosaicShape.T), "settings", Icons.Outlined.Settings,
+        MenuAction(R.string.settings, palette.piece(MosaicShape.T), "settings", Icons.Outlined.Settings,
             model.navigation::settings),
-        MenuAction("Как играть", palette.piece(MosaicShape.J), "help", Icons.Outlined.MenuBook, model.navigation::help),
-        MenuAction("Результаты", palette.piece(MosaicShape.O), "results", Icons.Outlined.EmojiEvents,
+        MenuAction(R.string.how_to_play, palette.piece(MosaicShape.J), "help", Icons.Outlined.MenuBook,
+            model.navigation::help),
+        MenuAction(R.string.results, palette.piece(MosaicShape.O), "results", Icons.Outlined.EmojiEvents,
             model.navigation::showResults),
-        MenuAction("Контакты", palette.piece(MosaicShape.L), "contacts", Icons.Outlined.MailOutline,
+        MenuAction(R.string.contacts, palette.piece(MosaicShape.L), "contacts", Icons.Outlined.MailOutline,
             model.navigation::contacts)
     )
 }
@@ -253,7 +266,7 @@ private fun PrimaryMenuActions(actions: List<MenuAction>, height: Dp, gap: Dp, i
         horizontalArrangement = Arrangement.spacedBy(gap)) {
         actions.forEach { item ->
             Box(Modifier.weight(1f)) {
-                MenuTile(item.label, item.color, item.tag, item.icon, ActionStyle.PRIMARY, height,
+                MenuTile(gameString(item.label), item.color, item.tag, item.icon, ActionStyle.PRIMARY, height,
                     enabled = !intro, onClick = item.action)
             }
         }

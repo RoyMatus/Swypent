@@ -11,16 +11,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -34,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import ru.itoltec.swypent.ui.theme.SwypentTheme
@@ -45,6 +38,7 @@ import ru.itoltec.swypent.menu.LocalMenuSkin
 import ru.itoltec.swypent.menu.MenuSkin
 import ru.itoltec.swypent.menu.ThemeBackdrop
 import ru.itoltec.swypent.menu.motion.LaunchIntroMotion
+import ru.itoltec.swypent.menu.menuArtworkResources
 import ru.itoltec.swypent.menu.rememberMenuSkin
 import ru.itoltec.swypent.menu.usesMenuSkin
 import ru.itoltec.swypent.screens.menu.LaunchIntroClock
@@ -155,7 +149,7 @@ internal fun SwypentApp(model: GameViewModel, updates: AppUpdates? = null, onExi
     BackHandler(enabled = model.launchIntroPending || model.screen != GameScreen.MENU) {
         if (model.background.draft != null) model.background.cancel() else model.navigation.back()
     }
-    SwypentScreens(model, updates, onExit)
+    GameLanguageProvider(model.language) { SwypentScreens(model, updates, onExit) }
 }
 
 /** Applies menu presentation only to the screens owned by the menu. */
@@ -167,20 +161,16 @@ private fun SwypentScreens(model: GameViewModel, updates: AppUpdates?, onExit: (
         MaterialTheme(colorScheme = menuSkin?.scheme() ?: palette.scheme(), typography = MaterialTheme.typography) {
             Surface(color = menuSkin?.background ?: palette.background,
                 contentColor = menuSkin?.text ?: palette.text, modifier = Modifier.fillMaxSize()) {
-                val safeInsets = if (model.screen == GameScreen.RECORD) {
-                    // RecordPage fits the artwork to this viewport and applies the IME inset only to its controls.
-                    WindowInsets.systemBars.union(WindowInsets.displayCutout)
-                } else {
-                    WindowInsets.safeDrawing
-                }
                 val gameplay = model.screen == GameScreen.PLAYING || model.screen == GameScreen.COLLISION
-                val fullBleed = model.screen == GameScreen.MENU || gameplay ||
-                    model.background.draft != null
-                Box(Modifier.fillMaxSize().then(
-                    if (fullBleed) Modifier else Modifier.windowInsetsPadding(safeInsets))) {
+                Box(Modifier.fillMaxSize()) {
                     if (model.background.draft != null) BackgroundCropPreview(model.background) else {
-                        if (model.screen == GameScreen.MENU) ThemeBackdrop(palette,
-                            LaunchIntroMotion.approachProgress(model.launchIntroMillis))
+                        if (model.screen == GameScreen.MENU) {
+                            ThemeBackdrop(palette, LaunchIntroMotion.approachProgress(model.launchIntroMillis))
+                        } else if (menuSkin != null && model.screen != GameScreen.RESULTS) {
+                            val reading = model.screen == GameScreen.LEGAL || model.screen == GameScreen.PRIVACY
+                            PageArtwork(painterResource(menuArtworkResources(palette.id).header),
+                                "secondaryArtwork", reading)
+                        }
                         key(if (gameplay) GameScreen.PLAYING else model.screen) {
                             AppScreen(model, updates, onExit)
                         }

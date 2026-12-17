@@ -42,6 +42,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import ru.itoltec.swypent.R
 import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.gameResources
 
 private const val RECORD_LAYOUT_ASSET = "record_artwork_layout_v1.json"
 private const val BADGE_GAP_DP = 1f
@@ -84,7 +85,8 @@ internal data class RecordArtworkContract(
 @Composable
 internal fun rememberRecordArtworkContract(): RecordArtworkContract {
     val context = LocalContext.current
-    return remember(context.applicationContext) {
+    val strings = gameResources()
+    return remember(context.applicationContext, strings) {
         val json = context.assets.open(RECORD_LAYOUT_ASSET).bufferedReader().use { JSONObject(it.readText()) }
         fun rect(array: JSONArray) = ArtworkRect(array.getDouble(0).toFloat(), array.getDouble(1).toFloat(),
             array.getDouble(2).toFloat(), array.getDouble(RECT_HEIGHT_INDEX).toFloat())
@@ -97,7 +99,8 @@ internal fun rememberRecordArtworkContract(): RecordArtworkContract {
             repeat(fruits.length()) { index ->
                 val fruit = fruits.getJSONObject(index)
                 val center = fruit.getJSONArray("badgeCenter")
-                add(RecordFruitArtwork(Fruit.valueOf(fruit.getString("id")), fruit.getString("label"),
+                val type = Fruit.valueOf(fruit.getString("id"))
+                add(RecordFruitArtwork(type, strings.getString(type.title),
                     rect(fruit.getJSONArray("rect")), fruit.getDouble("opacity").toFloat(),
                     fruit.getInt("zIndex").toFloat(), center.getDouble(0).toFloat(), center.getDouble(1).toFloat()))
             }

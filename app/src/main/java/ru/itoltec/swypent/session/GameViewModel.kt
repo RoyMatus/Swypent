@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.core.content.edit
 import androidx.lifecycle.viewModelScope
+import ru.itoltec.swypent.GameLanguage
 import ru.itoltec.swypent.appearance.GamePalettes
 import ru.itoltec.swypent.appearance.systemAnimationsEnabled
 import ru.itoltec.swypent.audio.AndroidGameFeedback
@@ -88,6 +89,8 @@ class GameViewModel internal constructor(
     private var sessionId = restored?.id ?: java.util.UUID.randomUUID().toString()
     internal val armorTextureSeed: Long get() = snakeArmorSeed(sessionId)
     private var finishedAt = restored?.finishedAt ?: 0L
+    internal var language by mutableStateOf(GameLanguage.restore(preferences.getString("language", null)))
+        private set
     var startingLevel by mutableStateOf(preferences.getInt("starting_level", 1)
         .coerceIn(GameRules.MIN_STARTING_LEVEL, GameRules.MAX_STARTING_LEVEL))
         private set
@@ -525,6 +528,11 @@ class GameViewModel internal constructor(
 
     /** Options operations use the model's state; they do not keep a second copy. */
     internal inner class Options {
+        fun switchLanguage() {
+            language = language.other
+            preferences.edit { putString("language", language.locale.language) }
+        }
+
         /** Applies only to future games; a resumed session keeps its own starting level. */
         fun chooseStartingLevel(value: Int) {
             require(value in GameRules.MIN_STARTING_LEVEL..GameRules.MAX_STARTING_LEVEL)
@@ -621,7 +629,7 @@ class GameViewModel internal constructor(
         fun saveResult(state: GameState) {
             if (currentResultId != null) return
             val existing = results.firstOrNull { it.id == sessionId }
-            val result = existing ?: GameResult(sessionId, finishedAt, playerName.ifBlank { "Игрок" }, state.score,
+            val result = existing ?: GameResult(sessionId, finishedAt, playerName, state.score,
                 state.eaten, state.level, playedMillis, rulesVersion = state.rulesVersion,
                 completedRounds = state.completedRounds, startingLevel = state.startingLevel)
             latestResult = result
@@ -635,16 +643,15 @@ class GameViewModel internal constructor(
             record = bestFor(state)
         }
 
-        /** Updates a record holder's name, replacing blank input with a neutral label. */
+        /** Store blank input as such so the UI can translate its placeholder without changing real names. */
         fun saveRecordName(name: String) {
             val entered = name.trim().take(40)
             if (entered.isNotEmpty()) {
                 playerName = entered
                 preferences.edit().putString("player_name", entered).apply()
             }
-            val resultName = entered.ifEmpty { "Игрок" }
-            results = results.map { if (it.id == currentResultId) it.copy(name = resultName) else it }
-            latestResult = latestResult?.copy(name = resultName)
+            results = results.map { if (it.id == currentResultId) it.copy(name = entered) else it }
+            latestResult = latestResult?.copy(name = entered)
             resultStore.write(results)
             requestRecordName = false
             music?.setPlaying(false)

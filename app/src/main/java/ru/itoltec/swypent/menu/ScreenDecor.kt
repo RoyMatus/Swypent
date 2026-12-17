@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.LocalGamePalette
+import ru.itoltec.swypent.gameString
 
 private const val DARK_SUBTITLE_COLOR = 0xFFADB9E3
 private const val LIGHT_PANEL_TINT = .045f
@@ -77,7 +78,7 @@ internal fun ScreenArtHeader(title: String, subtitle: String, onBack: (() -> Uni
                     colors = IconButtonDefaults.outlinedIconButtonColors(
                         containerColor = if (skin != null) Color.Transparent else palette.background.copy(alpha = .75f),
                         contentColor = if (skin != null || palette.light) palette.text else Color.White)) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Вернуться в меню")
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = gameString(R.string.back_to_menu))
                 } }
                 Spacer(Modifier.width(18.dp))
             }

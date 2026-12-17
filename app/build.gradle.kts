@@ -61,10 +61,15 @@ android {
         applicationId = "ru.itoltec.swypent"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
+        versionCode = 7
         versionName = providers.gradleProperty("swypentVersion").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // The in-game language switch must work offline, even on single-language devices.
+    bundle {
+        language { enableSplit = false }
     }
 
     val signingFile = System.getenv("SWYPENT_STORE_FILE")

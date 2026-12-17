@@ -81,7 +81,9 @@ SOURCE_GROUPS = {
 # Shared rendering, state and navigation changes require full regression.
 FULL_SOURCES = {
     "AppNavigation.kt",
+    "GameLanguage.kt",
     "MainActivity.kt",
+    "PageArtwork.kt",
     "PostcardProvider.kt",
     "appearance/BlockAppearance.kt",
     "appearance/BlockMaterial.kt",

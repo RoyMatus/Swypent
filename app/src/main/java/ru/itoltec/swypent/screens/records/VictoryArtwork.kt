@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.roundToInt
 import ru.itoltec.swypent.R
+import ru.itoltec.swypent.gameString
 
 private const val STAR_COUNT = 48
 private const val STAR_CROSS_PIXELS = 3
@@ -92,8 +93,9 @@ internal fun DrawScope.drawVictoryBackdrop(layout: VictoryLayout) {
 @Composable
 internal fun VictoryForeground(layout: VictoryLayout) {
     val artwork = ImageBitmap.imageResource(R.drawable.victory_foreground)
+    val label = gameString(R.string.victory_art)
     Canvas(Modifier.fillMaxSize().graphicsLayer().testTag("victoryArtwork").semantics {
-        contentDescription = "Кубок из блоков и восемь фруктов"
+        contentDescription = label
     }) { drawVictoryForeground(artwork, layout) }
 }
 

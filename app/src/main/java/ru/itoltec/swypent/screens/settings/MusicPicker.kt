@@ -27,9 +27,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
+import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.MosaicShape
 import ru.itoltec.swypent.audio.MusicSelection
 import ru.itoltec.swypent.audio.Song
+import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.MenuOutlinedButton
 import ru.itoltec.swypent.menu.menuUiPalette
 import ru.itoltec.swypent.session.GameViewModel
@@ -52,14 +54,14 @@ internal fun MusicPicker(model: GameViewModel) {
     val palette = menuUiPalette()
     val accent = palette.piece(MosaicShape.J)
     val description = when (model.musicSelection) {
-        MusicSelection.Off -> "Музыка выключена"
-        MusicSelection.ShuffleAll -> "${Song.entries.size} песен по кругу"
-        is MusicSelection.Track -> "Повтор выбранной песни"
+        MusicSelection.Off -> gameString(R.string.music_off)
+        MusicSelection.ShuffleAll -> gameString(R.string.music_cycle, Song.entries.size)
+        is MusicSelection.Track -> gameString(R.string.music_repeat)
     }
     val selectionLabel = when (model.musicSelection) {
-        MusicSelection.Off -> "Выключена"
-        MusicSelection.ShuffleAll -> "Включена"
-        is MusicSelection.Track -> model.musicSelection.title
+        MusicSelection.Off -> gameString(R.string.off)
+        MusicSelection.ShuffleAll -> gameString(R.string.on)
+        is MusicSelection.Track -> gameString(model.musicSelection.title)
     }
     @Composable fun selector() {
         Box {
@@ -79,7 +81,8 @@ internal fun MusicPicker(model: GameViewModel) {
             Modifier.heightIn(max = 360.dp)) {
             MusicPopupWindowFocus(model, host)
             MusicSelection.all.forEach { selection ->
-                DropdownMenuItem(text = { Text(selection.title) }, modifier = Modifier.testTag("music_${selection.id}"),
+                DropdownMenuItem(text = { Text(gameString(selection.title)) },
+                    modifier = Modifier.testTag("music_${selection.id}"),
                     onClick = {
                         model.options.chooseMusic(selection)
                         model.musicPopup.dismiss()
@@ -90,12 +93,12 @@ internal fun MusicPicker(model: GameViewModel) {
         }
     }
     if (LocalDensity.current.fontScale >= WRAPPED_ACTION_FONT_SCALE) {
-        SettingsLabel("Музыка", description)
+        SettingsLabel(gameString(R.string.music), description)
         Spacer(Modifier.height(6.dp))
         selector()
     } else {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { SettingsLabel("Музыка", description) }
+            Box(Modifier.weight(1f)) { SettingsLabel(gameString(R.string.music), description) }
             Box(Modifier.width(158.dp)) { selector() }
         }
     }

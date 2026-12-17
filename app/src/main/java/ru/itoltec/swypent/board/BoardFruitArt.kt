@@ -29,6 +29,7 @@ import ru.itoltec.swypent.game.BoardGeometry
 import ru.itoltec.swypent.game.Cell
 import ru.itoltec.swypent.game.Food
 import ru.itoltec.swypent.game.Fruit
+import ru.itoltec.swypent.gameString
 
 private const val BOARD_FRUIT_SPAN = 1.16f
 private const val FRUIT_MANIFEST = "swypent_fruits/manifest.json"
@@ -141,7 +142,7 @@ internal fun BoardFruitArt(food: Food, sprite: BoardFruitSprite, cellSize: Size)
             .testTag("food")
     }
     Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = AbsoluteAlignment.TopLeft) {
-        Image(bitmap = bitmap, contentDescription = food.fruit.title, modifier = modifier)
+        Image(bitmap = bitmap, contentDescription = gameString(food.fruit.title), modifier = modifier)
     }
 }
 
