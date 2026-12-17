@@ -1,6 +1,7 @@
 package ru.itoltec.swypent
 
 import android.app.Application
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,7 +16,7 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,12 +33,13 @@ import org.junit.Test
 import ru.itoltec.swypent.game.GameResult
 import ru.itoltec.swypent.game.GameStorage
 import ru.itoltec.swypent.game.ResultStore
+import ru.itoltec.swypent.session.GameScreen
 import ru.itoltec.swypent.session.GameViewModel
 import java.util.Locale
 
 class LanguageSwitchTest {
     @get:Rule(order = 0) val storage = IsolatedStorageRule()
-    @get:Rule(order = 1) val compose = createComposeRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun menuSwitchesImmediatelyAndRestoresWithoutChangingGameOrDeviceLanguage() {
         val app = ApplicationProvider.getApplicationContext<Application>()
@@ -94,7 +96,10 @@ class LanguageSwitchTest {
         compose.onNodeWithTag("resetStatistics").performScrollTo().performClick()
         compose.onNodeWithText("Reset statistics?").assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()
-        compose.runOnIdle { model.navigation.back() }
+        compose.onNodeWithText("Reset statistics?").assertDoesNotExist()
+        // The test host forwards focus through the settings listener only while this page is mounted.
+        compose.waitUntil(5_000) { compose.runOnUiThread { compose.activity.hasWindowFocus() } }
+        compose.onNodeWithTag("settingsBack").performScrollTo().performClick()
 
         compose.onNodeWithText("How to play").performClick()
         compose.onNodeWithText("Swipe").assertIsDisplayed()
@@ -115,6 +120,7 @@ class LanguageSwitchTest {
         compose.runOnIdle { model.navigation.menu() }
 
         compose.onNodeWithText("New game").performClick()
+        compose.runOnIdle { assertEquals(GameScreen.PLAYING, model.screen) }
         compose.onNodeWithTag("score").assertContentDescriptionEquals("Score 0")
         val actions = compose.onNodeWithTag("gameArea").fetchSemanticsNode().config[SemanticsActions.CustomActions]
         assertEquals(listOf("Up", "Down", "Left", "Right", "Step", "Pause"), actions.map { it.label })

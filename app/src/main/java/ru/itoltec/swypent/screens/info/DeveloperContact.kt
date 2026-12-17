@@ -6,7 +6,8 @@ import androidx.annotation.StringRes
 import ru.itoltec.swypent.R
 
 /** Developer contact with a display address, copyable text, and an external URI. */
-internal enum class DeveloperContact(@StringRes val title: Int, val address: String, val uri: String) {
+internal enum class DeveloperContact(@param:StringRes @get:StringRes val title: Int,
+    val address: String, val uri: String) {
     EMAIL(R.string.contact_email, "piligrim18@gmail.com", "mailto:piligrim18@gmail.com"),
     TELEGRAM(R.string.contact_telegram, "@RoyMatus", "https://t.me/RoyMatus"),
     WEBSITE(R.string.website, "https://itoltec.ru/", "https://itoltec.ru/");

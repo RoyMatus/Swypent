@@ -7,7 +7,7 @@ import org.json.JSONObject
 import ru.itoltec.swypent.R
 
 /** Fruit awards cycle through the collection; the first two follow Brick Game, the rest Swypent. */
-enum class Fruit(@StringRes val title: Int) {
+enum class Fruit(@param:StringRes @get:StringRes val title: Int) {
     CHERRY(R.string.fruit_cherry), BANANA(R.string.fruit_banana),
     GRAPES(R.string.fruit_grapes), STRAWBERRY(R.string.fruit_strawberry),
     APPLE(R.string.fruit_apple), PEAR(R.string.fruit_pear),

@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import ru.itoltec.swypent.R
 
 /** Stable IDs and names for the seven full tracks. */
-enum class Song(val id: String, @StringRes val title: Int, val resource: Int) {
+enum class Song(val id: String, @param:StringRes @get:StringRes val title: Int, val resource: Int) {
     KALINKA("kalinka", R.string.song_kalinka, R.raw.kalinka),
     KAMARINSKAYA("kamarinskaya", R.string.song_kamarinskaya, R.raw.kamarinskaya),
     BARYNYA("barynya", R.string.song_barynya, R.raw.barynya),
@@ -16,7 +16,7 @@ enum class Song(val id: String, @StringRes val title: Int, val resource: Int) {
 }
 
 /** Persisted music selection, independent of a temporary player pause. */
-sealed class MusicSelection(val id: String, @StringRes val title: Int) {
+sealed class MusicSelection(val id: String, @param:StringRes @get:StringRes val title: Int) {
     /** Disables music playback without affecting game sound effects. */
     data object Off : MusicSelection("off", R.string.off)
     /** Plays all bundled tracks in rounds with randomized order. */

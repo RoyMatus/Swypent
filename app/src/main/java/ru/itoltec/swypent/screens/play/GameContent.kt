@@ -1,5 +1,6 @@
 package ru.itoltec.swypent.screens.play
 
+import android.content.res.Resources
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -71,28 +72,7 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(playfieldInsets())) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(top = playfieldTopPadding).testTag("gameArea")
                 .gamePointerInput(model, playing, density.density)
-                .semantics {
-                    val head = state.body.first()
-                    contentDescription = strings.getString(R.string.game_board, head.x + 1, head.y + 1) +
-                        if (food == null) "" else " ${strings.getString(food.fruit.title)}: " +
-                            "${food.cell.x + 1}, ${food.cell.y + 1}."
-                    if (playing) customActions = listOf(
-                        CustomAccessibilityAction(strings.getString(R.string.up)) {
-                            model.input.turn(Direction.UP)
-                        },
-                        CustomAccessibilityAction(strings.getString(R.string.down)) {
-                            model.input.turn(Direction.DOWN)
-                        },
-                        CustomAccessibilityAction(strings.getString(R.string.left)) {
-                            model.input.turn(Direction.LEFT)
-                        },
-                        CustomAccessibilityAction(strings.getString(R.string.right)) {
-                            model.input.turn(Direction.RIGHT)
-                        },
-                        CustomAccessibilityAction(strings.getString(R.string.step)) { model.input.tap(); true },
-                        CustomAccessibilityAction(strings.getString(R.string.pause)) { model.pause(); true }
-                    )
-                }) {
+                .boardSemantics(model, state, playing, strings)) {
                 GameGridBackground()
                 SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
                     fruitSprite = fruitSprite,
@@ -113,6 +93,32 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
         }
     }
 }
+
+private fun Modifier.boardSemantics(model: GameViewModel, state: GameState, playing: Boolean,
+    strings: Resources): Modifier =
+    semantics {
+        val food = state.food
+        val head = state.body.first()
+        contentDescription = strings.getString(R.string.game_board, head.x + 1, head.y + 1) +
+            if (food == null) "" else " ${strings.getString(food.fruit.title)}: " +
+                "${food.cell.x + 1}, ${food.cell.y + 1}."
+        if (playing) customActions = listOf(
+            CustomAccessibilityAction(strings.getString(R.string.up)) {
+                model.input.turn(Direction.UP)
+            },
+            CustomAccessibilityAction(strings.getString(R.string.down)) {
+                model.input.turn(Direction.DOWN)
+            },
+            CustomAccessibilityAction(strings.getString(R.string.left)) {
+                model.input.turn(Direction.LEFT)
+            },
+            CustomAccessibilityAction(strings.getString(R.string.right)) {
+                model.input.turn(Direction.RIGHT)
+            },
+            CustomAccessibilityAction(strings.getString(R.string.step)) { model.input.tap(); true },
+            CustomAccessibilityAction(strings.getString(R.string.pause)) { model.pause(); true }
+        )
+    }
 
 @Composable
 private fun rememberMovementFrame(model: GameViewModel, playing: Boolean): LongState {
