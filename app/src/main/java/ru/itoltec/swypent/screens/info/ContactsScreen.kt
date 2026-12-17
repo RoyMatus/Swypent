@@ -2,7 +2,6 @@ package ru.itoltec.swypent.screens.info
 
 import android.content.ActivityNotFoundException
 import android.content.Context
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -71,8 +70,8 @@ fun ContactsScreen(model: GameViewModel) {
     val palette = menuUiPalette()
     var showGitHubShare by remember { mutableStateOf(false) }
     var showRuStoreShare by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(palette.background), contentAlignment = Alignment.TopCenter) {
-        LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxSize().navigationBarsPadding().testTag("contactsPage"),
+    Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxSize().testTag("contactsPage"),
             contentPadding = PaddingValues(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { ScreenArtHeader(gameString(R.string.contacts), gameString(R.string.contacts_hint)) }
             DeveloperContact.entries.forEachIndexed { index, contact ->
@@ -114,7 +113,7 @@ fun ContactsScreen(model: GameViewModel) {
                 }
             }
         }
-        SnackbarHost(messages, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        SnackbarHost(messages, Modifier.align(Alignment.BottomCenter))
     }
     if (showGitHubShare) ShareAppDialog(onDismiss = { showGitHubShare = false })
     if (showRuStoreShare) RuStoreShareDialog(onDismiss = { showRuStoreShare = false })

@@ -45,7 +45,6 @@ import ru.itoltec.swypent.game.GameResult
 import ru.itoltec.swypent.game.GameState
 import ru.itoltec.swypent.game.GameStorage
 import ru.itoltec.swypent.game.ResultStore
-import ru.itoltec.swypent.screens.records.loadRecordScreenTheme
 import ru.itoltec.swypent.session.GameScreen
 import ru.itoltec.swypent.session.GameViewModel
 
@@ -64,7 +63,8 @@ class NewRecordImeTest {
             compose.runOnIdle { model.options.setPalette(palette.id) }
             val before = artworkHeader()
             val artwork = artworkBounds()
-            assertArtworkFillsItsPortraitFrame(palette.id, artwork.width)
+            val viewport = compose.onNodeWithTag("recordViewport").fetchSemanticsNode().boundsInWindow
+            assertEquals("${palette.id}: artwork must fill the window", viewport, artwork)
             openKeyboard()
             assertEquals("${palette.id}: artwork geometry changed", artwork, artworkBounds())
             assertTrue("${palette.id}: artwork changed with the keyboard open",
@@ -170,19 +170,6 @@ class NewRecordImeTest {
 
     private fun artworkBounds() = compose.onNodeWithTag("recordPageArtwork")
         .fetchSemanticsNode().boundsInWindow
-
-    private fun assertArtworkFillsItsPortraitFrame(themeId: String, artworkWidth: Float) {
-        val viewport = compose.onNodeWithTag("recordViewport").fetchSemanticsNode().size
-        val theme = loadRecordScreenTheme(app.resources, themeId)
-        val art = app.resources.getDrawable(theme.drawables.newRecord, null)
-        val aspectRatio = art.intrinsicWidth.toFloat() / art.intrinsicHeight
-        val insets = compose.runOnIdle { safeDrawingInsets() }
-        val safeWidth = viewport.width - insets.left - insets.right
-        val safeHeight = viewport.height - insets.top - insets.bottom
-        val cap = 560 * app.resources.displayMetrics.density
-        val expected = minOf(safeWidth.toFloat(), safeHeight * aspectRatio, cap)
-        assertEquals("$themeId must fill the safe width when the portrait artwork fits", expected, artworkWidth, 1f)
-    }
 
     private fun artworkHeader(): Bitmap {
         val (top, height) = compose.runOnIdle {

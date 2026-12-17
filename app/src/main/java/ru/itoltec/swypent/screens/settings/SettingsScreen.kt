@@ -1,6 +1,5 @@
 package ru.itoltec.swypent.screens.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -73,7 +72,7 @@ internal fun SettingsScreen(model: GameViewModel) {
     val gameplay = skin?.control ?: palette.piece(MosaicShape.I)
     val audio = skin?.control ?: palette.piece(MosaicShape.I)
     val appearance = skin?.role("settings") ?: lerp(palette.piece(MosaicShape.T), palette.piece(MosaicShape.Z), .35f)
-    Column(Modifier.fillMaxSize().background(palette.background).navigationBarsPadding()
+    Column(Modifier.fillMaxSize().safeDrawingPadding()
         .verticalScroll(rememberScrollState())) {
         ScreenArtHeader(gameString(R.string.settings), gameString(R.string.settings_hint), model.navigation::menu)
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp),
