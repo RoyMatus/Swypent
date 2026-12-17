@@ -2,20 +2,23 @@ package ru.itoltec.swypent.screens.records
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -35,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.itoltec.swypent.PageArtwork
 import ru.itoltec.swypent.appearance.LocalGamePalette
 
 @Composable
@@ -44,7 +48,7 @@ internal fun rememberRecordScreenTheme(): RecordScreenTheme {
     return remember(resources, paletteId) { loadRecordScreenTheme(resources, paletteId) }
 }
 
-/** Fits the uncropped portrait art in the safe drawing area and scrolls the live controls separately. */
+/** Crop only the backdrop. Keep the original safe portrait frame for the live controls. */
 @Composable
 internal fun RecordPage(
     theme: RecordScreenTheme,
@@ -55,15 +59,27 @@ internal fun RecordPage(
 ) {
     val painter = painterResource(artwork)
     val ratio = painter.intrinsicSize.width / painter.intrinsicSize.height
-    BoxWithConstraints(Modifier.fillMaxSize().background(theme.outerBackground),
+    Box(Modifier.fillMaxSize()) {
+        PageArtwork(painter, "${tag}Artwork")
+        RecordControls(theme, ratio, tag, listState, content)
+    }
+}
+
+@Composable
+private fun RecordControls(
+    theme: RecordScreenTheme,
+    ratio: Float,
+    tag: String,
+    listState: LazyListState,
+    content: LazyListScope.() -> Unit,
+) {
+    val safe = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(safe),
         contentAlignment = Alignment.TopCenter) {
         val artworkWidth = minOf(maxWidth, maxHeight * ratio, 560.dp)
         val artworkHeight = artworkWidth / ratio
         val contentWidth = maxOf(artworkWidth, minOf(maxWidth, 280.dp))
         val sideInset = (contentWidth * theme.layout.sideInset).coerceIn(12.dp, 40.dp)
-        Image(painter, contentDescription = null,
-            modifier = Modifier.size(artworkWidth, artworkHeight).testTag("${tag}Artwork"),
-            contentScale = ContentScale.Fit)
         BoxWithConstraints(Modifier.width(contentWidth).fillMaxHeight().imePadding()) {
             val top = minOf(artworkHeight * theme.layout.contentTop, maxHeight * theme.layout.contentTop)
             val artBottomInset = artworkHeight * (1f - theme.layout.artBottom)
