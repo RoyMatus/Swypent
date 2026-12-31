@@ -64,6 +64,10 @@ SOURCE_GROUPS = {
     "audio/AndroidGameFeedback.kt": ("feedback",),
     "audio/GameFeedback.kt": ("feedback",),
     "audio/HapticPulse.kt": ("feedback",),
+    "audio/AndroidSnakeVoice.kt": ("chatter",),
+    "chatter/ChatterController.kt": ("chatter",),
+    "chatter/SnakeChatter.kt": ("chatter",),
+    "screens/play/ChatterCaption.kt": ("chatter",),
     "menu/ActionStyle.kt": ("navigation",),
     "menu/AppActionButton.kt": ("navigation",),
     "screens/info/HelpScreen.kt": ("navigation",),
@@ -161,6 +165,8 @@ GROUP_TESTS = {
     "settings": (('appearance.PaletteCycleTest', 'audio.PlaylistClockTest'), ('StartingLevelTest', 'VibrationSettingsTest')),
     "lifecycle": (('game.control.GestureControllerTest',), ('SnakeLifecycleTest', 'StartingLevelTest')),
     "feedback": (('audio.ThemeSoundGainTest',), ('SnakeLifecycleTest', 'MusicIntegrationTest')),
+    "chatter": (('chatter.ChatterCorpusTest', 'chatter.SnakeChatterTest'),
+                ('AndroidSnakeVoiceTest', 'ChatterLayoutTest', 'SnakeChatterIntegrationTest')),
     "navigation": (('menu.MenuPresentationTest',), ('SmokeTest', 'LaunchIntroTest')),
     "intro": (('menu.motion.LaunchIntroMotionTest',), ('LaunchIntroTest',)),
     "legal": ((), ('LegalScreenTest', 'ShareDialogInteractionTest', 'ContactsShareLinksTest')),
@@ -244,6 +250,7 @@ GROUP_REASONS = {
     "settings": "Settings, palette and starting-level interaction.",
     "lifecycle": "Timer, startup and saved-session lifecycle.",
     "feedback": "Playback gain and gameplay sound/vibration behavior.",
+    "chatter": "Generated reactions, offline speech, captions and session lifecycle.",
     "navigation": "Navigation and launch presentation.",
     "intro": "Intro motion and launch presentation.",
     "legal": "Legal text, contacts and sharing.",
@@ -337,6 +344,8 @@ def classify(path: str, root: Path) -> PathRule:
     if path.startswith(RES + "drawable"):
         return PathRule("selected", "App drawable with general visual coverage.", ("visual", "intro"))
     if path.startswith(ASSETS):
+        if path.startswith(ASSETS + "chatter/"):
+            return PathRule("selected", "Local snake dialogue corpus.", ("chatter",))
         if "privacy" in name or "license" in path or "legal" in name:
             return PathRule("selected", "Packaged notices and licenses.", ("legal",))
         if "music" in name:
