@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -40,6 +41,7 @@ import ru.itoltec.swypent.board.boardCellSize
 import ru.itoltec.swypent.board.gameplayScoreTopPadding
 import ru.itoltec.swypent.board.playfieldInsets
 import ru.itoltec.swypent.board.playfieldTopPadding
+import ru.itoltec.swypent.chatter.ChatterMode
 import ru.itoltec.swypent.game.Direction
 import ru.itoltec.swypent.game.GameState
 import ru.itoltec.swypent.gameResources
@@ -70,23 +72,26 @@ internal fun GameContent(model: GameViewModel, state: GameState) {
         if (model.background.enabled) BackgroundImageLayer(model.background.image, model.background.crop)
         else ThemedFieldBackground(palette)
         Box(Modifier.fillMaxSize().windowInsetsPadding(playfieldInsets())) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(top = playfieldTopPadding).testTag("gameArea")
-                .gamePointerInput(model, playing, density.density)
-                .boardSemantics(model, state, playing, strings)) {
-                GameGridBackground()
-                SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
-                    fruitSprite = fruitSprite,
-                    faceTime = { faceClock.value },
-                    biteCue = { model.snakeBiteCue },
-                    lightingTime = { model.snakeFaceTimeMs ?: -1L },
-                    sampleMovement = {
-                        // Read frame invalidation inside Canvas draw, not in composition. This never steps the engine.
-                        visualFrame.longValue
-                        model.sampledMovement
-                    }, armorSeed = model.armorTextureSeed)
-                if (food != null && fruitSprite != null) {
-                    val cell = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()).boardCellSize()
-                    BoardFruitArt(food, fruitSprite, cell)
+            Column(Modifier.fillMaxSize().padding(top = playfieldTopPadding)) {
+                if (model.chatter.mode != ChatterMode.OFF) ChatterCaption(model.chatter.line)
+                BoxWithConstraints(Modifier.fillMaxSize().testTag("gameArea")
+                    .gamePointerInput(model, playing, density.density)
+                    .boardSemantics(model, state, playing, strings)) {
+                    GameGridBackground()
+                    SnakeBoard(state, palette, impact = impact, impactElapsedMs = model.collisionElapsedMs,
+                        fruitSprite = fruitSprite,
+                        faceTime = { faceClock.value },
+                        biteCue = { model.snakeBiteCue },
+                        lightingTime = { model.snakeFaceTimeMs ?: -1L },
+                        sampleMovement = {
+                            // Invalidate only the draw pass. The simulation owns movement.
+                            visualFrame.longValue
+                            model.sampledMovement
+                        }, armorSeed = model.armorTextureSeed)
+                    if (food != null && fruitSprite != null) {
+                        val cell = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()).boardCellSize()
+                        BoardFruitArt(food, fruitSprite, cell)
+                    }
                 }
             }
             GameHud(state, Modifier.padding(top = gameplayScoreTopPadding))

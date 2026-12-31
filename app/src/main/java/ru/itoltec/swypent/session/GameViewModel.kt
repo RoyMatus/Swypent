@@ -13,6 +13,7 @@ import ru.itoltec.swypent.GameLanguage
 import ru.itoltec.swypent.appearance.GamePalettes
 import ru.itoltec.swypent.appearance.systemAnimationsEnabled
 import ru.itoltec.swypent.audio.AndroidGameFeedback
+import ru.itoltec.swypent.audio.AndroidSnakeVoice
 import ru.itoltec.swypent.audio.FeedbackEvent
 import ru.itoltec.swypent.audio.GameFeedback
 import ru.itoltec.swypent.audio.GameMusic
@@ -21,6 +22,7 @@ import ru.itoltec.swypent.audio.MusicMode
 import ru.itoltec.swypent.audio.MusicPlayback
 import ru.itoltec.swypent.audio.MusicSelection
 import ru.itoltec.swypent.audio.SilentFeedback
+import ru.itoltec.swypent.audio.SnakeVoice
 import ru.itoltec.swypent.background.BackgroundStore
 import ru.itoltec.swypent.background.CustomBackground
 import ru.itoltec.swypent.board.CollisionImpactPose
@@ -28,6 +30,9 @@ import ru.itoltec.swypent.board.CommittedSnakeMotion
 import ru.itoltec.swypent.board.MovementSlice
 import ru.itoltec.swypent.board.SnakeBiteCue
 import ru.itoltec.swypent.board.snakeArmorSeed
+import ru.itoltec.swypent.chatter.ChatterController
+import ru.itoltec.swypent.chatter.ChatterMode
+import ru.itoltec.swypent.chatter.Reaction
 import ru.itoltec.swypent.game.Direction
 import ru.itoltec.swypent.game.Food
 import ru.itoltec.swypent.game.GameEngine
@@ -69,6 +74,7 @@ class GameViewModel internal constructor(
     showLaunchIntro: Boolean = autoTick && initialState == null,
     timer: GameTimer? = null,
     private val paletteRandom: kotlin.random.Random = kotlin.random.Random(System.nanoTime()),
+    snakeVoice: () -> SnakeVoice = { AndroidSnakeVoice(application) },
     private val animationsEnabled: () -> Boolean = { systemAnimationsEnabled(application.contentResolver) }
 ) : AndroidViewModel(application) {
     internal val input = Input()
@@ -81,6 +87,7 @@ class GameViewModel internal constructor(
     /** The standard Android constructor uses a monotonic clock and an automatic game loop. */
     constructor(application: Application) : this(application, null, SystemClock::uptimeMillis, true)
     private val preferences = GameStorage.preferences(application)
+    internal val chatter = ChatterController(application, preferences, clock, snakeVoice)
     internal val background = CustomBackground(BackgroundStore(java.io.File(application.filesDir, "backgrounds"),
         preferences, java.io.File(application.cacheDir, "background-import")), viewModelScope)
     private val resultStore = ResultStore(preferences)
@@ -160,6 +167,7 @@ class GameViewModel internal constructor(
     private var scheduledAt: Long? = null
 
     init {
+        if (screen == GameScreen.PLAYING) chatter.prepare(language)
         this.feedback.setVibrationStrength(vibrationStrength)
         this.feedback.setPalette(paletteId)
         if (restored?.state?.gameOver == true) {
@@ -201,6 +209,7 @@ class GameViewModel internal constructor(
     }
 
     private fun startPlaying(state: GameState, freshBoard: Boolean, remaining: Long = state.stepMillis) {
+        chatter.prepare(language)
         gestures.cancel()
         movement.reset()
         feedback.stop()
@@ -217,9 +226,10 @@ class GameViewModel internal constructor(
 
     /** Freeze the current movement interval and release the held swipe. */
     fun pause() {
+        chatter.silence()
         movement.reset()
         if (screen == GameScreen.COLLISION) {
-            simulation.finishCollision()
+            simulation.finishCollision(announce = false)
             simulation.scheduleNextEvent()
             return
         }
@@ -311,6 +321,7 @@ class GameViewModel internal constructor(
 
     /** Closes audio resources when the Activity's model is finally destroyed. */
     override fun onCleared() {
+        chatter.release()
         musicPopup.close()
         timer?.cancel()
         scheduledAt = null
@@ -475,12 +486,16 @@ class GameViewModel internal constructor(
                     feedback.play(FeedbackEvent.FRUIT, soundEnabled, vibrationAllowed)
                 }
             }
-            if (next != previous && !next.gameOver) saveSession()
+            if (next != previous && !next.gameOver) {
+                saveSession()
+                chatter.step(previous, next, at)
+            }
             if (next.gameOver) syncOrdinaryMusic()
         }
 
         private fun commitTerminalStep(previous: GameState, next: GameState) {
             val contactAt = clock()
+            chatter.silence()
             finishedAt = System.currentTimeMillis()
             gestures.cancel()
             feedback.stop()
@@ -492,7 +507,7 @@ class GameViewModel internal constructor(
                 next.body.size > previous.body.size -> feedback.play(FeedbackEvent.FRUIT, soundEnabled, false)
             }
             val impact = contact?.takeIf { animationsEnabled() }
-            if (impact == null) screen = terminalResultScreen()
+            if (impact == null) showResult(announce = true)
             else {
                 collisionStartedAt = contactAt
                 collisionElapsedMs = 0L
@@ -509,15 +524,18 @@ class GameViewModel internal constructor(
             else finishCollision()
         }
 
-        fun finishCollision() {
+        fun finishCollision(announce: Boolean = true) {
             feedback.stopCollisionCascade()
             collisionImpact = null
             collisionElapsedMs = 0L
-            screen = terminalResultScreen()
+            showResult(announce)
             syncOrdinaryMusic()
         }
 
-        private fun terminalResultScreen() = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
+        private fun showResult(announce: Boolean) {
+            screen = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
+            if (requestRecordName && announce && activeForeground) chatter.announce(Reaction.RECORD)
+        }
 
         fun saveSession() {
             val state = game ?: return
@@ -531,7 +549,10 @@ class GameViewModel internal constructor(
         fun switchLanguage() {
             language = language.other
             preferences.edit { putString("language", language.locale.language) }
+            chatter.prepare(language)
         }
+
+        fun chooseChatter(mode: ChatterMode) = chatter.select(mode, language)
 
         /** Applies only to future games; a resumed session keeps its own starting level. */
         fun chooseStartingLevel(value: Int) {
@@ -645,6 +666,7 @@ class GameViewModel internal constructor(
 
         /** Store blank input as such so the UI can translate its placeholder without changing real names. */
         fun saveRecordName(name: String) {
+            chatter.silence()
             val entered = name.trim().take(40)
             if (entered.isNotEmpty()) {
                 playerName = entered

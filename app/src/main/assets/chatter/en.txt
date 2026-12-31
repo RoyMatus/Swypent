@@ -1,0 +1,32 @@
+FRUIT|One more bite and I'll need extra space.|One more snack and I'll reach next week.|Another nibble and I'll be a scarf.|Another crunch and I'll need two screens.
+FRUIT|Yum! Now I'm a little longer.|Crunch! Now I'm full of sunshine.|Sweet! Now my tail tastes fruity.|Delicious! Now I'm wearing dessert.
+FRUIT|Hey, do seeds tickle on the way down?|Wait, do seeds count as snacks?|Tell me, do seeds sprout inside snakes?|So, do seeds go straight to my tail?
+FRUIT|Chef, can I get seconds?|Please, can I see the dessert menu?|Hey, can I have this to go?|So, can I order more of that?
+WALL|Any closer and I'd be a sticker.|One more step and I'd be wallpaper.|Another inch and I'd need new scales.|One more wiggle and I'd be toast.
+WALL|Phew! I nearly kissed that wall.|Whoa! I almost ironed my scales flat.|Yikes! I nearly lost a freckle.|Wow! I almost parked nose first.
+WALL|Hey, do we have brakes?|Quick, do we have spare noses?|Wait, do we have airbags?|So, do we have a driving licence?
+WALL|Phew! My heart skipped a beat.|Yikes! My knees are shaking. Wait, what?|Whoa! My scales stood on end.|Eek! My tail just turned grey.
+TAIL|Who's that behind us? Oh, it's me!|What's that behind us? My tail!|Who's sneaking up on us? A friend!|What's creeping up on us? My other end!
+TAIL|Tail, we agreed to take turns!|Hey, we promised to stay in line!|Buddy, we agreed to leave some room!|Look, we promised to play nice!
+TAIL|Wait, I know those scales!|Hey, I grew this tail myself!|Aha, I recognise that wiggle!|Oh, I know that little curl!
+TAIL|So that's who's following me!|Now I know who's rustling back there!|Guess who's hot on my trail!|Look who's trying to overtake!
+RECORD|New record! Quick, call the press!|Yes! Quick, call my mum!|We did it! Quick, call a photographer!|Wow! Quick, call the whole zoo!
+RECORD|Finally! Time to practise waving.|Oh wow! Time to try on a crown.|We did it! Time to strut.|Hooray! Time to polish my trophy.
+RECORD|Tell everyone I always believed in us.|Tell Mum I barely broke a sweat.|Write down that I made history.|Remember, I did it without legs!
+RECORD|Say, where do I put the trophy?|Now, where do I sign autographs?|Hey, where do I hang my medal?|So, where do I collect a crown?
+FRUIT_WALL|Is this how we make juice?|Wait, is that how we shake out seeds?|Is that how we blend smoothies?|Tell me, is this how we mash fruit?
+FRUIT_WALL|Phew! I nearly turned into jam.|Whoa! I almost fed the wall.|Yikes! I nearly dropped dessert.|Eek! I almost spilled my lunch.
+FRUIT_WALL|That turn just shook lunch loose!|That swerve just peeled my snack!|That bend just sent dessert flying!|That dodge just squeezed out juice!
+FRUIT_WALL|Easy, I'm still chewing!|Hey, I'm still counting seeds!|Careful, I'm still tasting dessert!|Wait, I'm still digesting lunch!
+WALL_WALL|Again? Let's give these walls names.|Another one? Let's try the middle.|Oh dear! Let's be nice to walls.|Really? Let's wave as we pass.
+WALL_WALL|Be honest, are we testing the brakes?|Wait, are we aiming for walls?|Hey, are we playing tag with bricks?|So, are we making friends here?
+WALL_WALL|Soon the walls will know my name.|At this rate, the walls will wave back.|One day the walls will miss me.|Next time the walls will ask for hugs.
+WALL_WALL|Again? I need a helmet.|Really? I want a spare nose.|Yikes! I need driving lessons.|Oh dear! I want better brakes.
+FRUIT_FRUIT|Another one? Where do I put it?|More? Where do I store all this?|Again? Where do I hide the seeds?|Wow! Where do I stash dessert?
+FRUIT_FRUIT|Look, I'm basically a fruit salad.|Oops, I'm starting to rattle.|Wow, I'm half smoothie already.|Well, I'm officially a buffet.
+FRUIT_FRUIT|A few more and I'll grow leaves.|Another bite and I'll need bigger pants.|One more and I'll start selling juice.|Much more and I'll roll home.
+FRUIT_FRUIT|Easy, I'm saving some for later!|Hang on, I'm still chewing the last one!|Slow down, I'm running out of tail!|Wait, I'm still sorting seeds!
+WALL_FRUIT|Fine, I forgive that turn.|Okay, I trust your steering again.|Yum! I forgot about the wall.|Well, I believe in brakes again.
+WALL_FRUIT|Is this for bravery?|Oh, is this for good steering?|Wait, is this for dodging walls?|So, is this for keeping my cool?
+WALL_FRUIT|For that, I'd risk another turn.|For dessert, I'd do a loop.|For snacks, I'd take the scenic route.|For more, I'd try it again.
+WALL_FRUIT|So, first a scare, then dessert?|Wait, first a race, then lunch?|Oh, first a stunt, then snacks?|Right, first a turn, then treats?

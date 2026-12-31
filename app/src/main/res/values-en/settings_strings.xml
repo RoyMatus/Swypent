@@ -4,6 +4,11 @@
     <string name="gameplay_hint">Game options</string>
     <string name="audio">SOUND AND VIBRATION</string>
     <string name="audio_hint">Audio and haptic feedback</string>
+    <string name="snake_chatter">Snake chatter</string>
+    <string name="chatter_hint">The snake uses a female voice in Russian. Without a matching offline voice, you will still see the text.</string>
+    <string name="chatter_off">Off</string>
+    <string name="chatter_text">Text only</string>
+    <string name="chatter_voice">Text and voice</string>
     <string name="effects">Sound effects</string>
     <string name="effects_hint">Sounds for steps and fruit</string>
     <string name="vibration">Vibration</string>

@@ -14,6 +14,8 @@ If you enable the relevant features, Android may back up settings and game histo
 
 You can choose an image as your playfield background. The system file picker grants access only to the selected image. The game does not request access to your entire photo library. It saves a smaller copy and crop settings in private storage. The image is not sent to the developer or network services and is excluded from the game’s system backup. If you choose a file from a cloud provider, that provider manages the download. Turning off the background keeps the copy for later use. Saving a new background deletes the previous copy. Drafts are stored in the local cache. Clearing app data or uninstalling the game removes its copies without affecting the original files.
 
+If you enable snake chatter, the game creates remarks on your device from events in the current run. It keeps recent events and lines for this feature only in memory. In Text and voice mode the game passes only the generated line to the installed Android speech engine, without player names or other personal data. It selects a voice that works offline. If no such voice is available, the text remains on screen. You can turn chatter off in Settings.
+
 The app uses vibration permission only for game effects and to preview the Vibration setting. It does not request access to contacts, location, the camera, the microphone or the advertising ID.
 
 Contact buttons open your chosen email app, browser or Telegram. No message is sent automatically. The respective service’s rules govern further processing. If you write to the developer, your address and the contents of your message are used to reply and resolve your request. You can ask the developer to delete your correspondence by emailing the address above.

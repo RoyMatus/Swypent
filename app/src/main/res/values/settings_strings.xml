@@ -4,6 +4,11 @@
     <string name="gameplay_hint">Основные параметры игры</string>
     <string name="audio">ЗВУК И ВИБРАЦИЯ</string>
     <string name="audio_hint">Аудио и тактильная обратная связь</string>
+    <string name="snake_chatter">Реплики змейки</string>
+    <string name="chatter_hint">По-русски змейка говорит женским голосом. Без подходящего офлайн-голоса останется текст.</string>
+    <string name="chatter_off">Выключены</string>
+    <string name="chatter_text">Только текст</string>
+    <string name="chatter_voice">Текст и голос</string>
     <string name="effects">Звуковые эффекты</string>
     <string name="effects_hint">Звуки ручного шага и фруктов</string>
     <string name="vibration">Вибрация</string>

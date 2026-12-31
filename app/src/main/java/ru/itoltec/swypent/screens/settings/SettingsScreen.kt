@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Palette
@@ -47,11 +49,13 @@ import kotlin.math.roundToInt
 import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.MosaicShape
 import ru.itoltec.swypent.audio.MAX_VIBRATION_STRENGTH
+import ru.itoltec.swypent.chatter.ChatterMode
 import ru.itoltec.swypent.game.GameRules
 import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.LocalMenuSkin
 import ru.itoltec.swypent.menu.MenuAlertDialog
 import ru.itoltec.swypent.menu.MenuOutlinedButton
+import ru.itoltec.swypent.menu.MenuRadioButton
 import ru.itoltec.swypent.menu.MenuSliderThumb
 import ru.itoltec.swypent.menu.MenuSliderTrack
 import ru.itoltec.swypent.menu.MenuSwitch
@@ -92,6 +96,8 @@ internal fun SettingsScreen(model: GameViewModel) {
                 SettingsToggle(gameString(R.string.vibration), gameString(R.string.vibration_hint), "vibration",
                     model.vibrationEnabled, model.options::setVibration)
                 VibrationStrengthSetting(model)
+                SettingsDivider(audio)
+                ChatterSetting(model)
             }
             SettingsPanel(gameString(R.string.appearance), gameString(R.string.appearance_hint),
                 Icons.Outlined.Palette, appearance) {
@@ -161,6 +167,27 @@ private fun StartingLevelSetting(model: GameViewModel) {
             modifier = Modifier.fillMaxWidth().testTag("startingLevel"))
         Text(gameString(R.string.next_level, GameRules.fruitsUntilNextLevel(0, model.startingLevel)),
             color = menuUiPalette().muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun ChatterSetting(model: GameViewModel) {
+    SettingsLabel(gameString(R.string.snake_chatter), gameString(R.string.chatter_hint), Int.MAX_VALUE)
+    Column(Modifier.fillMaxWidth().selectableGroup()) {
+        ChatterMode.entries.forEach { choice ->
+            val label = when (choice) {
+                ChatterMode.OFF -> R.string.chatter_off
+                ChatterMode.TEXT -> R.string.chatter_text
+                ChatterMode.VOICE -> R.string.chatter_voice
+            }
+            val selected = model.chatter.mode == choice
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("chatter_$choice")
+                .selectable(selected, role = Role.RadioButton, onClick = { model.options.chooseChatter(choice) }),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MenuRadioButton(selected, onClick = null)
+                Text(gameString(label), color = menuUiPalette().text, fontSize = 14.sp)
+            }
+        }
     }
 }
 
