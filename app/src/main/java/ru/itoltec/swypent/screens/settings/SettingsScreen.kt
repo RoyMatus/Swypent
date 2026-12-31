@@ -52,6 +52,7 @@ import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.LocalMenuSkin
 import ru.itoltec.swypent.menu.MenuAlertDialog
 import ru.itoltec.swypent.menu.MenuOutlinedButton
+import ru.itoltec.swypent.menu.MenuCheckbox
 import ru.itoltec.swypent.menu.MenuSliderThumb
 import ru.itoltec.swypent.menu.MenuSliderTrack
 import ru.itoltec.swypent.menu.MenuSwitch
@@ -92,6 +93,8 @@ internal fun SettingsScreen(model: GameViewModel) {
                 SettingsToggle(gameString(R.string.vibration), gameString(R.string.vibration_hint), "vibration",
                     model.vibrationEnabled, model.options::setVibration)
                 VibrationStrengthSetting(model)
+                SettingsDivider(audio)
+                ChatterSetting(model)
             }
             SettingsPanel(gameString(R.string.appearance), gameString(R.string.appearance_hint),
                 Icons.Outlined.Palette, appearance) {
@@ -161,6 +164,19 @@ private fun StartingLevelSetting(model: GameViewModel) {
             modifier = Modifier.fillMaxWidth().testTag("startingLevel"))
         Text(gameString(R.string.next_level, GameRules.fruitsUntilNextLevel(0, model.startingLevel)),
             color = menuUiPalette().muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun ChatterSetting(model: GameViewModel) {
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("chatter")
+        .toggleable(model.chatter.enabled, interactionSource = interaction, indication = null,
+            role = Role.Checkbox, onValueChange = model.options::setChatter),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(gameString(R.string.snake_chatter), Modifier.weight(1f), color = menuUiPalette().text,
+            fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        MenuCheckbox(model.chatter.enabled, onCheckedChange = null, interactionSource = interaction)
     }
 }
 

@@ -22,6 +22,12 @@ tasks.named<dev.detekt.gradle.Detekt>("detekt") {
     }
 }
 
+tasks.withType<Test>().configureEach {
+    inputs.file("src/main/assets/chatter/voice.bin").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(rootProject.fileTree("tools/chatter") { include("*.txt") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 tasks.register<JacocoReport>("jacocoDebugUnitTestReport") {
     dependsOn("testDebugUnitTest")
     executionData(layout.buildDirectory.file("jacoco/testDebugUnitTest.exec"))

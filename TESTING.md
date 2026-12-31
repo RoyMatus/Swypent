@@ -8,6 +8,7 @@ Choose an explicit emulator serial and keep device evidence outside a worktree s
 | Tap, rejected/released/cancelled swipe, hold delay and tempo | GestureControllerTest and SnakeLifecycleTest |
 | Save/restore, active time and result deduplication | SnakeLifecycleTest and StartingLevelTest |
 | Seven-track cycles, single track, off and frozen gap | PlaylistClockTest |
+| [Offline snake network](tools/chatter/README.md), read-only tool calls, voice selection, loss and record reactions, unchanged playfield | SnakeChatterTest, ChatterCorpusTest, SnakeChatterIntegrationTest, AndroidSnakeVoiceTest, ChatterLayoutTest. Check actual RU/EN speech by ear on a device with installed offline voices in airplane mode. |
 | Launch, menu, play, back and Continue | SmokeTest and LaunchIntroTest |
 | Theme surfaces, scale, background and vibration | JVM menu/geometry tests, StartingLevelTest, BackgroundStorageTest, VibrationSettingsTest and portrait acceptance |
 | Licenses and system link sharing | LegalScreenTest and ShareDialogInteractionTest |

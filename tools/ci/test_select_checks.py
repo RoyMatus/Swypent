@@ -10,6 +10,19 @@ from verify_android_results import verify
 
 
 class SelectionTests(unittest.TestCase):
+    def test_chatter_sources_and_both_corpora_run_voice_and_session_checks(self):
+        package = "app/src/main/java/ru/itoltec/swypent/"
+        for path in ("tools/chatter/ru.txt", "tools/chatter/en.txt", "app/src/main/assets/chatter/voice.bin",
+                     package + "audio/AndroidSnakeVoice.kt", package + "chatter/ChatterController.kt",
+                     package + "chatter/SnakeChatter.kt", package + "chatter/SnakeNetwork.kt"):
+            with self.subTest(path=path):
+                result = select([path])
+                self.assertEqual("selected", result["mode"])
+                for test in ("ChatterCorpusTest", "SnakeChatterTest"):
+                    self.assertIn("ru.itoltec.swypent.chatter." + test, result["jvm"].split(","))
+                for test in ("AndroidSnakeVoiceTest", "ChatterLayoutTest", "SnakeChatterIntegrationTest", "SmokeTest"):
+                    self.assertIn("ru.itoltec.swypent." + test, result["android"].split(","))
+
     def test_board_fruit_image_runs_pixel_check_and_smoke(self):
         result = select(['app/src/main/res/drawable-nodpi/board_fruit_nord_apple.png'])
         self.assertEqual('selected', result['mode'])
