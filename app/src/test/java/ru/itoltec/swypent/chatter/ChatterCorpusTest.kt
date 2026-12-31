@@ -36,7 +36,12 @@ class ChatterCorpusTest {
                     assertTrue(line, words.size <= 12 && words.size == words.distinct().size)
                 }
             }
-            assertTrue((seen - originals).size > 400)
+            assertTrue("$language must have over a thousand distinct reactions", seen.size > 1_000)
+            assertTrue((seen - originals).size > 800)
+            val vocabulary = seen.flatMap { it.lowercase().split(' ') }
+                .map { it.trim('.', ',', '?', '!', '…') }.toSet()
+            val minimumWords = if (language == "ru") 550 else 480
+            assertTrue("$language has only ${vocabulary.size} distinct words", vocabulary.size >= minimumWords)
         }
     }
 

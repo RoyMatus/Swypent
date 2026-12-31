@@ -54,7 +54,7 @@ internal class SnakeChatter(
     private var previous: Reaction? = null
     private var previousAt = 0L
     private var speakAfter = 0L
-    private val history = ArrayDeque<String>()
+    private val recentEndings = ArrayDeque<String>()
 
     fun react(event: Reaction): Remark? {
         val now = clock()
@@ -63,14 +63,16 @@ internal class SnakeChatter(
         previous = event
         previousAt = now
         if (topic == null) return null
-        val line = network.lines(language, topic, random).firstOrNull { it !in history }
+        val line = network.lines(language, topic, random).firstOrNull { ending(it) !in recentEndings }
         return line?.let {
-            if (history.size == HISTORY_SIZE) history.removeFirst()
-            history.addLast(it)
+            if (recentEndings.size == HISTORY_SIZE) recentEndings.removeFirst()
+            recentEndings.addLast(ending(it))
             speakAfter = now + COOLDOWN_MS
             Remark(topic, it)
         }
     }
+
+    private fun ending(text: String) = text.split(' ').takeLast(ENDING_WORDS).joinToString(" ")
 
     private fun invokeTool(event: Reaction, now: Long): Topic? = when (network.call(event)) {
         GameTool.RECENT_EVENT -> contextFor(event, recentEvent(now))
@@ -105,5 +107,6 @@ internal class SnakeChatter(
         const val COOLDOWN_MS = 4_500L
         const val MEMORY_MS = 15_000L
         const val HISTORY_SIZE = 5
+        const val ENDING_WORDS = 2
     }
 }

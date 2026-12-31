@@ -3,6 +3,7 @@ package ru.itoltec.swypent.chatter
 import java.io.File
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -78,13 +79,14 @@ class SnakeChatterTest {
         assertNotEquals(first.text, chatter.react(Reaction.END)?.text)
     }
 
-    @Test fun generatesLinesWithoutImmediateRepeats() {
-        var last: String? = null
-        repeat(30) {
+    @Test fun recentPunchlinesDoNotRepeatEvenWithDifferentOpenings() {
+        val endings = ArrayDeque<String>()
+        repeat(60) {
             val text = checkNotNull(chatter.react(Reaction.TAIL)).text
-            assertNotEquals(last, text)
-            assertNotEquals("", text)
-            last = text
+            val ending = text.split(' ').takeLast(2).joinToString(" ")
+            assertFalse(ending in endings)
+            if (endings.size == 5) endings.removeFirst()
+            endings.addLast(ending)
             now += 5_000
         }
     }

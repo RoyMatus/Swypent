@@ -1,6 +1,7 @@
 package ru.itoltec.swypent.chatter
 
 import java.nio.ByteBuffer
+import java.util.zip.InflaterInputStream
 import kotlin.math.tanh
 import kotlin.random.Random
 
@@ -29,11 +30,9 @@ internal class SnakeNetwork(bytes: ByteArray) {
         val wordCount = data.short.toInt()
         styles = data.short.toInt()
         threshold = data.float
-        val start = data.position()
-        while (data.get().toInt() != 0) {
-            // Locate the end of the UTF-8 vocabulary.
-        }
-        words = bytes.decodeToString(start, data.position() - 1).split('\n')
+        val vocabulary = ByteArray(data.short.toInt())
+        data.get(vocabulary)
+        words = InflaterInputStream(vocabulary.inputStream()).bufferedReader().use { it.readLines() }
         require(words.size == wordCount)
         seeds = data.matrix(firstStyleSeed + styles)
         vectors = data.matrix(firstWord + wordCount)
@@ -47,7 +46,19 @@ internal class SnakeNetwork(bytes: ByteArray) {
 
     private fun ByteBuffer.matrix(rows: Int): Array<FloatArray> {
         val scale = float
-        return Array(rows) { FloatArray(width) { get() * scale } }
+        var buffer = 0
+        var available = 0
+        return Array(rows) {
+            FloatArray(width) {
+                if (available < BITS) {
+                    buffer = (buffer shl Byte.SIZE_BITS) or get().toUByte().toInt()
+                    available += Byte.SIZE_BITS
+                }
+                available -= BITS
+                val value = (buffer ushr available) and MASK
+                (value - ZERO) * scale
+            }
+        }
     }
 
     fun call(event: Reaction): GameTool? {
@@ -105,7 +116,10 @@ internal class SnakeNetwork(bytes: ByteArray) {
     }
 
     private companion object {
-        const val MAGIC = 0x53565231 // SVR1
+        const val MAGIC = 0x53565232 // SVR2
+        const val BITS = 6
+        const val MASK = (1 shl BITS) - 1
+        const val ZERO = 1 shl (BITS - 1)
         const val LANGUAGES = 2
         const val END = 2
         const val FIRST_STYLE = 3

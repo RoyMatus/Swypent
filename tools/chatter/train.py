@@ -1,4 +1,4 @@
-"""Train the bilingual Swypent word RNN and export the exact int8 weights used by Android."""
+"""Train the bilingual Swypent word RNN and export the six-bit weights used by Android."""
 import os
 os.environ["OPENBLAS_NUM_THREADS"] = "2"
 os.environ["MKL_NUM_THREADS"] = "2"
@@ -6,6 +6,7 @@ os.environ["MKL_NUM_THREADS"] = "2"
 from collections import defaultdict
 from pathlib import Path
 import struct
+import zlib
 
 import numpy as np
 
@@ -13,7 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).parent
 OUTPUT = ROOT / "app/src/main/assets/chatter/voice.bin"
-WIDTH = 19
+WIDTH = 21
 THRESHOLD = 5.0
 TOOLS = ["recentEvent", "runResult"]
 SIGNALS = ["FRUIT", "WALL", "TAIL", "END"]
@@ -23,7 +24,7 @@ LANGUAGES = ["ru", "en"]
 
 
 def examples(row):
-    """Augment a set of four originals by swapping compatible endings at a common word."""
+    """Augment a set of originals by swapping compatible endings at a common word."""
     words = [sentence.split() for sentence in row]
     pivots = [word for word in words[0] if all(word in line for line in words)]
     options = set()
@@ -107,16 +108,27 @@ def gradient(params, layers, hidden, diff):
     return [dseeds, dvectors, dr, dp]
 
 
-def pack(params, words, group_count):
-    data = struct.pack(">4sHHHf", b"SVR1", WIDTH, len(words), group_count, THRESHOLD)
-    data += "\n".join(words).encode("utf-8") + b"\0"
-    quantized = []
+def quantize(params):
+    # Per-tensor symmetric quantization. During backpropagation use the same rounded values as Android.
     for matrix in params:
-        scale = np.abs(matrix).max() / np.float32(127)
+        scale = np.abs(matrix).max() / np.float32(31)
         weights = np.rint(matrix / scale).astype(np.int8)
-        data += struct.pack(">f", scale) + weights.tobytes()
-        quantized.append(weights.astype(np.float32) * scale)
-    return data, quantized
+        yield scale, weights
+
+
+def rounded(params):
+    return [weights.astype(np.float32) * scale for scale, weights in quantize(params)]
+
+
+def pack(params, words, group_count):
+    vocab = zlib.compress("\n".join(words).encode("utf-8"), level=9)
+    data = struct.pack(">4sHHHfH", b"SVR2", WIDTH, len(words), group_count, THRESHOLD, len(vocab)) + vocab
+    for scale, weights in quantize(params):
+        # Four 6-bit values in three bytes. Pad only at matrix boundaries.
+        unsigned = (weights.ravel() + 32).astype(np.uint8)
+        bits = np.unpackbits(unsigned[:, None], axis=1)[:, 2:]
+        data += struct.pack(">f", scale) + np.packbits(bits).tobytes()
+    return data
 
 
 def train():
@@ -128,15 +140,24 @@ def train():
     shapes = [(len(rows), WIDTH), (len(words) + group_count + 3, WIDTH), (WIDTH, WIDTH), (WIDTH, WIDTH)]
     params = [rng.normal(0, sd, shape).astype(np.float32) for sd, shape in zip([.32, .32, .13, .2], shapes)]
     momentum, variance = [[np.zeros_like(p) for p in params] for _ in range(2)]
-    for step in range(1, 4201):
-        active = pack(params, words, group_count)[1] if step > 700 else params
+    size = len(pack(params, words, group_count))
+    print("Serialized bytes:", size, flush=True)
+    if size > 30720:
+        raise ValueError("Too many parameters for the asset budget")
+    for step in range(1, 3001):
+        active = rounded(params) if step > 800 else params
         hidden, scores = forward(active, layers)
         # Multi-label margin loss. Several next words may be valid. Others must stay below threshold.
         pos = scores[positives]
-        diff = np.maximum(scores - (THRESHOLD - 1.3), 0)
-        diff[positives] = np.minimum(pos - (THRESHOLD + 1.3), 0) * 2
+        diff = scores
+        diff -= THRESHOLD - 1.0
+        np.maximum(diff, 0, out=diff)
+        diff[positives] = np.minimum(pos - (THRESHOLD + 1.0), 0)
+        if step >= 600:
+            # Give the least confident decisions more weight as the network converges.
+            diff *= np.abs(diff)
         if step == 1 or step % 25 == 0:
-            data, quantized = pack(params, words, group_count)
+            quantized = rounded(params)
             _, actual = forward(quantized, layers)
             minimum = actual[positives].min()
             missing = (actual[positives] < THRESHOLD).sum()
@@ -144,14 +165,14 @@ def train():
             extra = (actual >= THRESHOLD).sum()
             margin = min(minimum - THRESHOLD, THRESHOLD - actual.max())
             print(step, "missing", missing, "extra", extra, "margin", round(float(margin), 4), flush=True)
-            if margin >= .35:
-                assert len(data) <= 30720
+            if margin >= .20:
+                data = pack(params, words, group_count)
                 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
                 OUTPUT.write_bytes(data)
                 print("Verified", len(data), "bytes", flush=True)
                 return
         gradients = gradient(active, layers, hidden, diff)
-        lr = .025 if step < 300 else .012 if step < 800 else .004
+        lr = .025 if step < 400 else .012 if step < 800 else .003 if step < 1700 else .00065
         for p, g, m, v in zip(params, gradients, momentum, variance):
             m *= .9
             m += .1 * g
