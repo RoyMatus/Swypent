@@ -1,5 +1,6 @@
 package ru.itoltec.swypent.chatter
 
+import java.io.File
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -17,7 +18,14 @@ class SnakeChatterTest {
     private var now = 0L
     private val engine = GameEngine(Random(136))
     private val edge = GameState(listOf(Cell(11, 3), Cell(10, 3), Cell(9, 3)))
-    private val chatter = SnakeChatter(SnakeLines.parse(SAMPLES), Random(136)) { now }
+    private var record = false
+    private var resultCalls = 0
+    private val chatter = SnakeChatter(
+        SnakeNetwork(File("src/main/assets/chatter/voice.bin").readBytes()), "ru", Random(136), { now }
+    ) {
+        resultCalls++
+        record
+    }
 
     @Test fun onlyTurningAwayFromAnImminentWallCountsAsAnEscape() {
         val turn = edge.copy(turns = listOf(Direction.DOWN))
@@ -54,25 +62,30 @@ class SnakeChatterTest {
         assertNotNull(chatter.react(Reaction.FRUIT))
         now += 20
         assertNull(chatter.react(Reaction.WALL))
-        assertEquals(Topic.RECORD, chatter.react(Reaction.RECORD)?.topic)
+        assertEquals(0, resultCalls)
+        record = true
+        assertEquals(Topic.RECORD, chatter.react(Reaction.END)?.topic)
+        assertEquals(1, resultCalls)
         chatter.reset()
         assertEquals(Topic.WALL, chatter.react(Reaction.WALL)?.topic)
     }
 
-    @Test fun generatesNovelLinesWithoutImmediateRepeats() {
+    @Test fun aLossInterruptsFruitButNeverRepeatsTheLastFarewellOnRestart() {
+        assertNotNull(chatter.react(Reaction.FRUIT))
+        val first = checkNotNull(chatter.react(Reaction.END))
+        assertEquals(Topic.LOSS, first.topic)
+        chatter.reset()
+        assertNotEquals(first.text, chatter.react(Reaction.END)?.text)
+    }
+
+    @Test fun generatesLinesWithoutImmediateRepeats() {
         var last: String? = null
         repeat(30) {
             val text = checkNotNull(chatter.react(Reaction.TAIL)).text
             assertNotEquals(last, text)
-            assertNotNull(text.takeUnless { it in SAMPLES })
+            assertNotEquals("", text)
             last = text
             now += 5_000
-        }
-    }
-
-    private companion object {
-        val SAMPLES = Topic.entries.joinToString("\n") {
-            "${it.name}|Well hello tail!|Oh hello friend!|Why hello there!|So hello stranger!"
         }
     }
 }

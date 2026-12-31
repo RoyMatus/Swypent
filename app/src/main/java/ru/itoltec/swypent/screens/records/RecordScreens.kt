@@ -71,10 +71,7 @@ internal fun NewRecordScreen(model: GameViewModel, previousBest: Long) {
     RecordPage(theme, theme.drawables.newRecord, "recordPage", listState) {
         item { RecordHeading(theme, gameString(R.string.record_screen_new)) }
         item { NewRecordScore(theme, result.score, previousBest) }
-        model.chatter.line?.let { remark ->
-            item(key = "recordRemark") { RecordLabel(theme, remark.text, Modifier.testTag("recordRemark")) }
-        }
-        item(key = "recordName") { RecordNameField(theme, result.id, name, listState) { name = it } }
+        item { RecordNameField(theme, result.id, name, listState) { name = it } }
         item {
             RecordButton(theme, RecordPart.PRIMARY, gameString(R.string.record_screen_save),
                 Modifier.testTag("saveRecord")) {

@@ -6,7 +6,7 @@ import android.speech.tts.Voice
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-/** Speech is optional. The displayed line never waits for a service or a result callback. */
+/** Speech is optional. The game never waits for a service or a result callback. */
 internal interface SnakeVoice {
     fun prepare(language: String)
     fun speak(text: String, pitch: Float, rate: Float)
@@ -129,8 +129,7 @@ private class PlatformSpeech(context: Context, initialized: (Boolean) -> Unit) :
 
     override fun select(candidate: Voice) = tts.setVoice(candidate) == TextToSpeech.SUCCESS
 
-    // Queue acceptance is not playback success. Even late failures leave the original text visible,
-    // with no waiting line, replay or alternative synthesis path.
+    // Even late failures must not trigger a retry or alternative synthesis path.
     override fun speak(text: String, pitch: Float, rate: Float): Boolean =
         tts.setPitch(pitch) == TextToSpeech.SUCCESS &&
             tts.setSpeechRate(rate) == TextToSpeech.SUCCESS &&

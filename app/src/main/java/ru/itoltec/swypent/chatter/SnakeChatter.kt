@@ -14,8 +14,10 @@ private const val EXCITED_PITCH = 1.45f
 private const val EXCITED_RATE = 1.15f
 private const val ANNOYED_PITCH = 1.05f
 private const val ANNOYED_RATE = 1.20f
+private const val SAD_PITCH = 1.08f
+private const val SAD_RATE = .88f
 
-internal enum class Reaction { FRUIT, WALL, TAIL, RECORD }
+internal enum class Reaction { FRUIT, WALL, TAIL, END }
 
 /** Single events and the pairs for which the snake has a more specific reaction. */
 internal enum class Topic(val pitch: Float, val rate: Float) {
@@ -23,6 +25,7 @@ internal enum class Topic(val pitch: Float, val rate: Float) {
     WALL(STARTLED_PITCH, STARTLED_RATE),
     TAIL(NEUTRAL_PITCH, NEUTRAL_RATE),
     RECORD(EXCITED_PITCH, EXCITED_RATE),
+    LOSS(SAD_PITCH, SAD_RATE),
     FRUIT_WALL(STARTLED_PITCH, STARTLED_RATE),
     WALL_WALL(ANNOYED_PITCH, ANNOYED_RATE),
     FRUIT_FRUIT(CONTENT_PITCH, CONTENT_RATE),
@@ -40,54 +43,13 @@ internal fun reactionToStep(previous: GameState, next: GameState): Reaction? = w
     else -> null
 }
 
-/** A topic is a tiny first-order word graph. The empty token marks both ends of a sentence. */
-internal class WordChain(private val samples: List<String>) {
-    private val edges = samples.flatMap { sample ->
-        (listOf("") + sample.split(' ') + "").zipWithNext()
-    }.distinct().groupBy({ it.first }, { it.second })
-
-    // Enumerate the bounded paths so tests can review exactly the same choices as the game.
-    fun sentences(): List<String> {
-        val choices = mutableListOf<String>()
-        fun walk(path: List<String>) {
-            for (word in edges.getValue(path.lastOrNull().orEmpty())) {
-                if (word.isEmpty()) {
-                    val line = path.joinToString(" ")
-                    if (line !in samples) choices += line
-                } else if (path.size < MAX_WORDS && word !in path) {
-                    walk(path + word)
-                }
-            }
-        }
-        walk(emptyList())
-        return choices
-    }
-
-    private companion object {
-        const val MAX_WORDS = 12
-    }
-}
-
-internal class SnakeLines private constructor(private val topics: Map<Topic, List<WordChain>>) {
-    fun choose(topic: Topic, recent: Collection<String>, random: Random): String {
-        val phrases = topics.getValue(topic).random(random).sentences()
-        return phrases.filterNot(recent::contains).random(random)
-    }
-
-    companion object {
-        fun parse(source: String): SnakeLines {
-            val topics = source.lineSequence().filter(String::isNotBlank).map { it.split('|') }
-                .groupBy({ Topic.valueOf(it.first()) }, { WordChain(it.drop(1)) })
-            return SnakeLines(topics)
-        }
-    }
-}
-
-/** Only recent committed events provide context. Suppressed events never queue a future caption. */
+/** Keep game history private. Only the tool requested by the network is evaluated. */
 internal class SnakeChatter(
-    private val lines: SnakeLines,
+    private val network: SnakeNetwork,
+    private val language: String,
     private val random: Random,
-    private val clock: () -> Long
+    private val clock: () -> Long,
+    private val runResult: () -> Boolean
 ) {
     private var previous: Reaction? = null
     private var previousAt = 0L
@@ -96,35 +58,47 @@ internal class SnakeChatter(
 
     fun react(event: Reaction): Remark? {
         val now = clock()
-        val context = previous.takeIf { now - previousAt <= MEMORY_MS }
+        val ready = event == Reaction.END || now >= speakAfter
+        val topic = if (ready) invokeTool(event, now) else null
         previous = event
         previousAt = now
-        if (event != Reaction.RECORD && now < speakAfter) return null
-        val topic = when (event) {
-            Reaction.WALL -> when (context) {
-                Reaction.FRUIT -> Topic.FRUIT_WALL
-                Reaction.WALL -> Topic.WALL_WALL
-                else -> Topic.WALL
-            }
-            Reaction.FRUIT -> when (context) {
-                Reaction.WALL -> Topic.WALL_FRUIT
-                Reaction.FRUIT -> Topic.FRUIT_FRUIT
-                else -> Topic.FRUIT
-            }
-            Reaction.RECORD -> Topic.RECORD
-            Reaction.TAIL -> Topic.TAIL
+        if (topic == null) return null
+        val line = network.lines(language, topic, random).firstOrNull { it !in history }
+        return line?.let {
+            if (history.size == HISTORY_SIZE) history.removeFirst()
+            history.addLast(it)
+            speakAfter = now + COOLDOWN_MS
+            Remark(topic, it)
         }
-        val text = lines.choose(topic, history, random)
-        if (history.size == HISTORY_SIZE) history.removeFirst()
-        history.addLast(text)
-        speakAfter = now + COOLDOWN_MS
-        return Remark(topic, text)
     }
 
+    private fun invokeTool(event: Reaction, now: Long): Topic? = when (network.call(event)) {
+        GameTool.RECENT_EVENT -> contextFor(event, recentEvent(now))
+        GameTool.RUN_RESULT -> if (event != Reaction.END) null else if (runResult()) Topic.RECORD else Topic.LOSS
+        null -> null
+    }
+
+    private fun recentEvent(now: Long) = previous.takeIf { now - previousAt <= MEMORY_MS }
+
+    private fun contextFor(event: Reaction, prior: Reaction?): Topic? = when (event) {
+        Reaction.WALL -> when (prior) {
+            Reaction.FRUIT -> Topic.FRUIT_WALL
+            Reaction.WALL -> Topic.WALL_WALL
+            else -> Topic.WALL
+        }
+        Reaction.FRUIT -> when (prior) {
+            Reaction.WALL -> Topic.WALL_FRUIT
+            Reaction.FRUIT -> Topic.FRUIT_FRUIT
+            else -> Topic.FRUIT
+        }
+        Reaction.TAIL -> Topic.TAIL
+        Reaction.END -> null
+    }
+
+    /** Keep recent wording across quick restarts to avoid repeating the same farewell. */
     fun reset() {
         previous = null
         speakAfter = 0L
-        history.clear()
     }
 
     private companion object {

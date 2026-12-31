@@ -31,7 +31,6 @@ import ru.itoltec.swypent.board.MovementSlice
 import ru.itoltec.swypent.board.SnakeBiteCue
 import ru.itoltec.swypent.board.snakeArmorSeed
 import ru.itoltec.swypent.chatter.ChatterController
-import ru.itoltec.swypent.chatter.ChatterMode
 import ru.itoltec.swypent.chatter.Reaction
 import ru.itoltec.swypent.game.Direction
 import ru.itoltec.swypent.game.Food
@@ -87,7 +86,7 @@ class GameViewModel internal constructor(
     /** The standard Android constructor uses a monotonic clock and an automatic game loop. */
     constructor(application: Application) : this(application, null, SystemClock::uptimeMillis, true)
     private val preferences = GameStorage.preferences(application)
-    internal val chatter = ChatterController(application, preferences, clock, snakeVoice)
+    internal val chatter = ChatterController(application, preferences, clock, snakeVoice) { requestRecordName }
     internal val background = CustomBackground(BackgroundStore(java.io.File(application.filesDir, "backgrounds"),
         preferences, java.io.File(application.cacheDir, "background-import")), viewModelScope)
     private val resultStore = ResultStore(preferences)
@@ -534,7 +533,9 @@ class GameViewModel internal constructor(
 
         private fun showResult(announce: Boolean) {
             screen = if (requestRecordName) GameScreen.RECORD else GameScreen.GAME_OVER
-            if (requestRecordName && announce && activeForeground) chatter.announce(Reaction.RECORD)
+            if (announce && activeForeground && game?.boardFull == false) {
+                chatter.announce(Reaction.END)
+            }
         }
 
         fun saveSession() {
@@ -552,7 +553,7 @@ class GameViewModel internal constructor(
             chatter.prepare(language)
         }
 
-        fun chooseChatter(mode: ChatterMode) = chatter.select(mode, language)
+        fun setChatter(enabled: Boolean) = chatter.select(enabled, language)
 
         /** Applies only to future games; a resumed session keeps its own starting level. */
         fun chooseStartingLevel(value: Int) {

@@ -10,12 +10,13 @@ from verify_android_results import verify
 
 
 class SelectionTests(unittest.TestCase):
-    def test_chatter_sources_and_both_corpora_run_voice_and_text_checks(self):
-        for path in ("assets/chatter/ru.txt", "assets/chatter/en.txt", "java/ru/itoltec/swypent/audio/AndroidSnakeVoice.kt",
-                     "java/ru/itoltec/swypent/chatter/ChatterController.kt", "java/ru/itoltec/swypent/chatter/SnakeChatter.kt",
-                     "java/ru/itoltec/swypent/screens/play/ChatterCaption.kt"):
+    def test_chatter_sources_and_both_corpora_run_voice_and_session_checks(self):
+        package = "app/src/main/java/ru/itoltec/swypent/"
+        for path in ("tools/chatter/ru.txt", "tools/chatter/en.txt", "app/src/main/assets/chatter/voice.bin",
+                     package + "audio/AndroidSnakeVoice.kt", package + "chatter/ChatterController.kt",
+                     package + "chatter/SnakeChatter.kt", package + "chatter/SnakeNetwork.kt"):
             with self.subTest(path=path):
-                result = select(["app/src/main/" + path])
+                result = select([path])
                 self.assertEqual("selected", result["mode"])
                 for test in ("ChatterCorpusTest", "SnakeChatterTest"):
                     self.assertIn("ru.itoltec.swypent.chatter." + test, result["jvm"].split(","))

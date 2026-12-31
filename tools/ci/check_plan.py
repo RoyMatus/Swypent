@@ -67,7 +67,7 @@ SOURCE_GROUPS = {
     "audio/AndroidSnakeVoice.kt": ("chatter",),
     "chatter/ChatterController.kt": ("chatter",),
     "chatter/SnakeChatter.kt": ("chatter",),
-    "screens/play/ChatterCaption.kt": ("chatter",),
+    "chatter/SnakeNetwork.kt": ("chatter",),
     "menu/ActionStyle.kt": ("navigation",),
     "menu/AppActionButton.kt": ("navigation",),
     "screens/info/HelpScreen.kt": ("navigation",),
@@ -250,7 +250,7 @@ GROUP_REASONS = {
     "settings": "Settings, palette and starting-level interaction.",
     "lifecycle": "Timer, startup and saved-session lifecycle.",
     "feedback": "Playback gain and gameplay sound/vibration behavior.",
-    "chatter": "Generated reactions, offline speech, captions and session lifecycle.",
+    "chatter": "Generated reactions, offline speech and session lifecycle.",
     "navigation": "Navigation and launch presentation.",
     "intro": "Intro motion and launch presentation.",
     "legal": "Legal text, contacts and sharing.",
@@ -343,9 +343,9 @@ def classify(path: str, root: Path) -> PathRule:
         return PathRule("selected", "Raw resource classified by its app usage.", (group,))
     if path.startswith(RES + "drawable"):
         return PathRule("selected", "App drawable with general visual coverage.", ("visual", "intro"))
+    if path.startswith((ASSETS + "chatter/", "tools/chatter/")):
+        return PathRule("selected", "Local snake network, vocabulary and training material.", ("chatter",))
     if path.startswith(ASSETS):
-        if path.startswith(ASSETS + "chatter/"):
-            return PathRule("selected", "Local snake dialogue corpus.", ("chatter",))
         if "privacy" in name or "license" in path or "legal" in name:
             return PathRule("selected", "Packaged notices and licenses.", ("legal",))
         if "music" in name:

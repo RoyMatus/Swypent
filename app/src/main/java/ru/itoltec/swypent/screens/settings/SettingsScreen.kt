@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Palette
@@ -49,13 +47,12 @@ import kotlin.math.roundToInt
 import ru.itoltec.swypent.R
 import ru.itoltec.swypent.appearance.MosaicShape
 import ru.itoltec.swypent.audio.MAX_VIBRATION_STRENGTH
-import ru.itoltec.swypent.chatter.ChatterMode
 import ru.itoltec.swypent.game.GameRules
 import ru.itoltec.swypent.gameString
 import ru.itoltec.swypent.menu.LocalMenuSkin
 import ru.itoltec.swypent.menu.MenuAlertDialog
 import ru.itoltec.swypent.menu.MenuOutlinedButton
-import ru.itoltec.swypent.menu.MenuRadioButton
+import ru.itoltec.swypent.menu.MenuCheckbox
 import ru.itoltec.swypent.menu.MenuSliderThumb
 import ru.itoltec.swypent.menu.MenuSliderTrack
 import ru.itoltec.swypent.menu.MenuSwitch
@@ -172,22 +169,14 @@ private fun StartingLevelSetting(model: GameViewModel) {
 
 @Composable
 private fun ChatterSetting(model: GameViewModel) {
-    SettingsLabel(gameString(R.string.snake_chatter), gameString(R.string.chatter_hint), Int.MAX_VALUE)
-    Column(Modifier.fillMaxWidth().selectableGroup()) {
-        ChatterMode.entries.forEach { choice ->
-            val label = when (choice) {
-                ChatterMode.OFF -> R.string.chatter_off
-                ChatterMode.TEXT -> R.string.chatter_text
-                ChatterMode.VOICE -> R.string.chatter_voice
-            }
-            val selected = model.chatter.mode == choice
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("chatter_$choice")
-                .selectable(selected, role = Role.RadioButton, onClick = { model.options.chooseChatter(choice) }),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MenuRadioButton(selected, onClick = null)
-                Text(gameString(label), color = menuUiPalette().text, fontSize = 14.sp)
-            }
-        }
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("chatter")
+        .toggleable(model.chatter.enabled, interactionSource = interaction, indication = null,
+            role = Role.Checkbox, onValueChange = model.options::setChatter),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(gameString(R.string.snake_chatter), Modifier.weight(1f), color = menuUiPalette().text,
+            fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        MenuCheckbox(model.chatter.enabled, onCheckedChange = null, interactionSource = interaction)
     }
 }
 

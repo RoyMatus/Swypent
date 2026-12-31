@@ -30,3 +30,10 @@ WALL_FRUIT|Fine, I forgive that turn.|Okay, I trust your steering again.|Yum! I 
 WALL_FRUIT|Is this for bravery?|Oh, is this for good steering?|Wait, is this for dodging walls?|So, is this for keeping my cool?
 WALL_FRUIT|For that, I'd risk another turn.|For dessert, I'd do a loop.|For snacks, I'd take the scenic route.|For more, I'd try it again.
 WALL_FRUIT|So, first a scare, then dessert?|Wait, first a race, then lunch?|Oh, first a stunt, then snacks?|Right, first a turn, then treats?
+LOSS|Oh… I was just getting started.|Aw… I wanted one more bite.|Oh dear… I miss the apples already.|Sigh… I feel a little sad.
+LOSS|So sad… Can we try again?|Oh no… Can we start over?|Aw… Can we go back for a snack?|Oops… Can we play another round?
+LOSS|Oh… My poor tail needs a hug.|Aw… My tummy is still rumbling.|Oh dear… My snack got away.|Oh no… My heart just sank.
+LOSS|Oh well… Time to curl up.|Aw… Time to comfort this tail.|Sigh… Time to dry my eyes.|Oh dear… Time to put lunch on hold.
+LOSS|Aw… Can I drive next time?|Oh dear… Can we practise steering?|Ouch… Can you find the brakes?|Oh no… Can we swap drivers?
+WALL|Phew! Is that how you park?|Yikes! Is this a driving test?|Whoa! Is the wall your best friend?|Oops! Is this a shortcut?
+FRUIT|Wow! Was that on purpose?|Yum! Was this part of your plan?|Oh! Was that a lucky turn?|Nice! Was this a bribe?
